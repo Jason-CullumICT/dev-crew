@@ -1,0 +1,293 @@
+{
+  "meta": {
+    "audit_date": "2026-11-29",
+    "auditor": "dependency_auditor",
+    "model": "haiku-4-5",
+    "version": "1.0"
+  },
+  "summary": {
+    "total_cves": 37,
+    "total_findings": 26,
+    "severity_breakdown": {
+      "critical": 5,
+      "high": 10,
+      "moderate": 10,
+      "low": 1
+    },
+    "packages_analyzed": 3,
+    "total_dependencies": 799,
+    "total_direct": 10,
+    "total_transitive": 789
+  },
+  "packages": {
+    "Source/Backend": {
+      "direct_dependencies": 4,
+      "transitive_dependencies": 408,
+      "total_packages": 412,
+      "cves": {
+        "critical": 2,
+        "high": 5,
+        "moderate": 3,
+        "low": 1,
+        "total": 11
+      },
+      "direct_deps": ["express@4.22.1", "pino@8.17.0", "uuid@9.0.1", "prom-client@15.1.0"],
+      "risk_level": "HIGH"
+    },
+    "Source/Frontend": {
+      "direct_dependencies": 3,
+      "transitive_dependencies": 228,
+      "total_packages": 231,
+      "cves": {
+        "critical": 2,
+        "high": 7,
+        "moderate": 7,
+        "low": 1,
+        "total": 17
+      },
+      "direct_deps": ["react@18.3.1", "react-dom@18.3.1", "react-router-dom@6.26.0"],
+      "critical_issues": ["vitest@2.0.5 (RCE GHSA-5xrq-8626-4rwp)", "tinypool (RCE)"],
+      "risk_level": "CRITICAL"
+    },
+    "platform/orchestrator": {
+      "direct_dependencies": 3,
+      "transitive_dependencies": 153,
+      "total_packages": 156,
+      "cves": {
+        "critical": 2,
+        "high": 3,
+        "moderate": 4,
+        "low": 0,
+        "total": 9
+      },
+      "direct_deps": ["dockerode@4.0.4", "express@4.21.0", "multer@1.4.5-lts.1"],
+      "critical_issues": ["protobufjs (12 CVEs, ACE)", "proxy-addr (IP spoofing)"],
+      "risk_level": "HIGH"
+    }
+  },
+  "critical_vulnerabilities": [
+    {
+      "id": "DEP-001",
+      "title": "Vitest UI Server Remote File Read & Execution",
+      "cve": "GHSA-5xrq-8626-4rwp",
+      "package": "vitest@2.0.5",
+      "severity": "critical",
+      "cvss_score": 9.8,
+      "affected_package": "Source/Frontend",
+      "fixable": true,
+      "fix_command": "npm update vitest@latest",
+      "escalate_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-002",
+      "title": "Tinypool Prototype Pollution → RCE",
+      "package": "tinypool",
+      "severity": "critical",
+      "affected_package": "Source/Frontend",
+      "fixable": true,
+      "fix_command": "npm update vitest@latest (auto-resolves)",
+      "escalate_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-003",
+      "title": "protobufjs Multiple Code Injection Vectors",
+      "package": "protobufjs",
+      "severity": "critical",
+      "cve_count": 12,
+      "affected_package": "platform/orchestrator",
+      "fixable": true,
+      "fix_command": "npm update @grpc/grpc-js",
+      "escalate_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-004",
+      "title": "proxy-addr IP Spoofing",
+      "cve": "GHSA-27r3-jxmh-p828",
+      "package": "proxy-addr",
+      "severity": "critical",
+      "affected_packages": [
+        "Source/Backend",
+        "Source/Frontend",
+        "platform/orchestrator"
+      ],
+      "fixable": true,
+      "fix_command": "npm update express@4.22.3+",
+      "escalate_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-005",
+      "title": "Handlebars Multiple JS Injection Vectors",
+      "package": "handlebars",
+      "severity": "critical",
+      "cve_count": 11,
+      "affected_package": "Source/Backend",
+      "fixable": true,
+      "fix_command": "npm audit fix",
+      "escalate_to": "TheGuardians"
+    }
+  ],
+  "high_severity_findings": [
+    {
+      "id": "DEP-006",
+      "title": "body-parser Denial of Service",
+      "package": "body-parser",
+      "severity": "high",
+      "cvss_score": 7.5
+    },
+    {
+      "id": "DEP-007",
+      "title": "brace-expansion Multiple DoS Vectors",
+      "package": "brace-expansion",
+      "severity": "high",
+      "cve_count": 7
+    },
+    {
+      "id": "DEP-008",
+      "title": "browserslist Unbounded Memory Growth → OOM",
+      "package": "browserslist",
+      "severity": "high",
+      "affected_packages": ["Source/Backend", "Source/Frontend"]
+    },
+    {
+      "id": "DEP-009",
+      "title": "form-data CRLF Injection",
+      "package": "form-data",
+      "severity": "high",
+      "cvss_score": 7.5,
+      "escalate_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-010",
+      "title": "js-yaml Quadratic DoS",
+      "package": "js-yaml",
+      "severity": "high",
+      "cve_count": 4
+    },
+    {
+      "id": "DEP-011",
+      "title": "vite High Severity",
+      "package": "vite@5.4.0",
+      "severity": "high",
+      "affected_package": "Source/Frontend"
+    },
+    {
+      "id": "DEP-012",
+      "title": "nanoid High Severity",
+      "package": "nanoid",
+      "severity": "high",
+      "affected_package": "Source/Frontend"
+    },
+    {
+      "id": "DEP-013",
+      "title": "postcss High Severity",
+      "package": "postcss",
+      "severity": "high",
+      "affected_package": "Source/Frontend"
+    },
+    {
+      "id": "DEP-014",
+      "title": "source-map-js High Severity",
+      "package": "source-map-js",
+      "severity": "high",
+      "affected_package": "Source/Frontend"
+    },
+    {
+      "id": "DEP-015",
+      "title": "ws High Severity",
+      "package": "ws",
+      "severity": "high",
+      "affected_package": "Source/Frontend"
+    }
+  ],
+  "outdated_packages": [
+    {
+      "id": "DEP-027",
+      "package": "express",
+      "current": "4.22.1",
+      "latest": "5.3.0",
+      "wanted": "4.22.3",
+      "severity": "P3",
+      "recommendation": "Update to 4.22.3 for security patches (proxy-addr, body-parser)"
+    },
+    {
+      "id": "DEP-028",
+      "package": "pino",
+      "current": "8.17.0",
+      "wanted": "8.21.0",
+      "latest": "10.4.0",
+      "severity": "P3",
+      "recommendation": "Consider major version upgrade with testing"
+    },
+    {
+      "id": "DEP-029",
+      "package": "uuid",
+      "current": "9.0.1",
+      "latest": "14.0.3",
+      "severity": "P2",
+      "gap_major_versions": 5,
+      "recommendation": "Update immediately (buffer bounds CVE + 5-version gap)"
+    }
+  ],
+  "dependency_tree": {
+    "total_packages": 799,
+    "direct_dependencies": 10,
+    "transitive_dependencies": 789,
+    "risk_assessment": "Large supply chain surface (789 transitive deps); Backend + Frontend share common build deps",
+    "duplicate_packages": "No critical duplicates; multiple @types/* variants (dev-only)"
+  },
+  "remediation": {
+    "immediate_p1": [
+      "Frontend: npm update vitest@latest",
+      "All packages: npm update express@4.22.3+",
+      "Orchestrator: npm update @grpc/grpc-js",
+      "Backend: npm audit fix (handlebars)"
+    ],
+    "short_term_p2": [
+      "Frontend: npm update vite@latest",
+      "Backend: npm update uuid@14.0.3+",
+      "All: npm audit fix"
+    ],
+    "medium_term_p3": [
+      "Backend: Plan pino 8→10 upgrade",
+      "Frontend: Monitor react-router-dom ecosystem",
+      "All: License audit (npx license-checker)"
+    ],
+    "ongoing": [
+      "Enable Dependabot on GitHub",
+      "Add npm audit to CI/CD",
+      "Add npm audit to pre-commit hooks"
+    ]
+  },
+  "escalations": [
+    {
+      "finding": "Vitest UI RCE (DEP-001)",
+      "team": "TheGuardians",
+      "action": "Security review if UI exposed in CI"
+    },
+    {
+      "finding": "Tinypool RCE (DEP-002)",
+      "team": "TheGuardians",
+      "action": "Dev dependency RCE exploitability assessment"
+    },
+    {
+      "finding": "protobufjs ACE (DEP-003)",
+      "team": "TheGuardians",
+      "action": "Orchestrator gRPC + agent execution risk"
+    },
+    {
+      "finding": "proxy-addr bypass (DEP-004)",
+      "team": "TheGuardians",
+      "action": "IP spoofing in reverse proxy configurations"
+    },
+    {
+      "finding": "form-data CRLF (DEP-009)",
+      "team": "TheGuardians",
+      "action": "Request smuggling potential"
+    },
+    {
+      "finding": "Handlebars XSS (DEP-005)",
+      "team": "TheGuardians",
+      "action": "Template injection if user input processed"
+    }
+  ]
+}

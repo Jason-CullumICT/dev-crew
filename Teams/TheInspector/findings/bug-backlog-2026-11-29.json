@@ -1,0 +1,446 @@
+{
+  "meta": {
+    "audit_date": "2026-11-29",
+    "run_id": "run-20261129-101347",
+    "branch": "audit/inspector-2026-11-29-f0287f",
+    "grade": "D",
+    "grading_rationale": "6 P1 findings — exceeds C threshold (max_p1: 2). Grade D per inspector.config.yml.",
+    "prior_audit": null,
+    "first_audit": true,
+    "specialists": ["quality-oracle", "dependency-auditor", "performance-profiler (static)", "chaos-monkey (static)"]
+  },
+  "summary": {
+    "total_findings": 34,
+    "p1": 6,
+    "p2": 14,
+    "p3": 10,
+    "p4": 2,
+    "escalations_to_guardians": 6,
+    "fixed": 0,
+    "new": 34,
+    "still_open": 0,
+    "regressed": 0
+  },
+  "escalations": [
+    {
+      "id": "DEP-001",
+      "title": "Vitest UI Server Remote File Read & Code Execution",
+      "severity": "P1",
+      "cvss": 9.8,
+      "cve": "GHSA-5xrq-8626-4rwp",
+      "package": "vitest@2.0.5",
+      "workspace": "Source/Frontend",
+      "escalate_to": "TheGuardians",
+      "reason": "RCE in test toolchain — exploitable from network",
+      "fix": "cd Source/Frontend && npm update vitest@latest",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-002",
+      "title": "Tinypool Prototype Pollution → Remote Code Execution",
+      "severity": "P1",
+      "package": "tinypool",
+      "workspace": "Source/Frontend",
+      "escalate_to": "TheGuardians",
+      "reason": "Prototype pollution RCE via vitest worker pool",
+      "fix": "cd Source/Frontend && npm update vitest@latest",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-003",
+      "title": "protobufjs Multiple Code Injection Vectors (12 CVEs)",
+      "severity": "P1",
+      "package": "protobufjs",
+      "workspace": "platform/orchestrator",
+      "escalate_to": "TheGuardians",
+      "reason": "ACE vectors in orchestrator gRPC layer — orchestrator handles agent execution",
+      "fix": "cd platform/orchestrator && npm update @grpc/grpc-js",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-004",
+      "title": "proxy-addr IP Spoofing — Authentication Bypass",
+      "severity": "P1",
+      "cve": "GHSA-27r3-jxmh-p828",
+      "package": "proxy-addr",
+      "workspaces": ["Source/Backend", "Source/Frontend", "platform/orchestrator"],
+      "escalate_to": "TheGuardians",
+      "reason": "auth bypass — matches security_trigger in inspector.config.yml",
+      "fix": "npm update express@4.22.3+ (all workspaces)",
+      "status": "NEW",
+      "cross_ref": ["DEP-006"]
+    },
+    {
+      "id": "DEP-005",
+      "title": "Handlebars Multiple JS/Template Injection Vectors (11 CVEs)",
+      "severity": "P1",
+      "package": "handlebars",
+      "workspace": "Source/Backend",
+      "escalate_to": "TheGuardians",
+      "reason": "injection — matches security_trigger in inspector.config.yml",
+      "fix": "cd Source/Backend && npm audit fix",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-009",
+      "title": "form-data CRLF Injection (Request Smuggling)",
+      "severity": "P2",
+      "package": "form-data",
+      "cvss": 7.5,
+      "workspace": "transitive (all packages)",
+      "escalate_to": "TheGuardians",
+      "reason": "injection + request smuggling vector — matches security_trigger",
+      "fix": "npm audit fix (all workspaces)",
+      "status": "NEW"
+    }
+  ],
+  "p1_findings": [
+    {
+      "id": "QO-001",
+      "title": "Traceability Enforcer Blindspot — Specifications/ Not Validated",
+      "severity": "P1",
+      "category": "spec-drift",
+      "source": "quality-oracle",
+      "file": "tools/traceability-enforcer.py",
+      "detail": "Enforcer targets only Plans/*/requirements.md. Specifications/dev-workflow-platform.md (69 FRs) and Specifications/tiered-merge-pipeline.md (10 FRs) are entirely outside scope. Architecture rule unenforced for 79 requirements.",
+      "recommendation": "Annotate spec files with scope header OR expand enforcer coverage",
+      "route_to": "requirements-reviewer + TheFixer",
+      "cross_ref": ["QO-004"],
+      "status": "NEW"
+    }
+  ],
+  "p2_findings": [
+    {
+      "id": "QO-002",
+      "title": "Missing dependency_check_duration Histogram (FR-dependency-metrics)",
+      "severity": "P2",
+      "category": "spec-drift",
+      "source": "quality-oracle",
+      "file": "Source/Backend/src/metrics.ts",
+      "line": 40,
+      "detail": "FR-dependency-metrics requires 4 Prometheus metrics; only 3 implemented. dependency_check_duration_seconds histogram absent.",
+      "recommendation": "Add Histogram in metrics.ts, instrument dependency.ts, add test in metrics.test.ts",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-003",
+      "title": "Route Handlers Bypass Service Layer — Direct Store Calls",
+      "severity": "P2",
+      "category": "architecture-violation",
+      "source": "quality-oracle",
+      "files": [
+        "Source/Backend/src/routes/workItems.ts",
+        "Source/Backend/src/routes/workflow.ts",
+        "Source/Backend/src/routes/intake.ts"
+      ],
+      "detail": "CLAUDE.md rule violated: routes call workItemStore directly. 8 direct store operations across 3 route files.",
+      "recommendation": "Extract workItemService.ts; routes call service layer only",
+      "route_to": "TheFixer",
+      "cross_ref": ["Chaos-01"],
+      "status": "NEW"
+    },
+    {
+      "id": "QO-004",
+      "title": "FR-TMP-001..010 Tiered-Merge-Pipeline Spec Unimplemented",
+      "severity": "P2",
+      "category": "spec-drift",
+      "source": "quality-oracle",
+      "file": "Specifications/tiered-merge-pipeline.md",
+      "detail": "10 requirements exist in canonical spec; zero FR-TMP-* traceability comments in Source/. Status unknown.",
+      "recommendation": "If in platform/, annotate spec. If unstarted, create Plans entry.",
+      "route_to": "requirements-reviewer",
+      "cross_ref": ["QO-001"],
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-006",
+      "title": "body-parser Denial of Service",
+      "severity": "P2",
+      "category": "CVE-high",
+      "source": "dependency-auditor",
+      "package": "body-parser",
+      "cvss": 7.5,
+      "workspaces": ["Source/Backend", "Source/Frontend", "platform/orchestrator"],
+      "fix": "npm update express@4.22.3+ (auto-resolves body-parser)",
+      "route_to": "TheFixer",
+      "cross_ref": ["DEP-004"],
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-007",
+      "title": "brace-expansion — 7 DoS Vectors",
+      "severity": "P2",
+      "category": "CVE-high",
+      "source": "dependency-auditor",
+      "package": "brace-expansion",
+      "fix": "npm audit fix",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-008",
+      "title": "browserslist Unbounded Memory Growth → OOM",
+      "severity": "P2",
+      "category": "CVE-high",
+      "source": "dependency-auditor",
+      "package": "browserslist",
+      "workspaces": ["Source/Backend", "Source/Frontend"],
+      "fix": "npm audit fix",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-010",
+      "title": "js-yaml Quadratic DoS — 4 CVEs",
+      "severity": "P2",
+      "category": "CVE-high",
+      "source": "dependency-auditor",
+      "package": "js-yaml",
+      "fix": "npm audit fix",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-011",
+      "title": "vite High Severity CVE",
+      "severity": "P2",
+      "category": "CVE-high",
+      "source": "dependency-auditor",
+      "package": "vite@5.4.0",
+      "workspace": "Source/Frontend",
+      "fix": "npm update vite@latest",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-012",
+      "title": "nanoid High Severity CVE",
+      "severity": "P2",
+      "category": "CVE-high",
+      "source": "dependency-auditor",
+      "package": "nanoid",
+      "workspace": "Source/Frontend",
+      "fix": "npm audit fix",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-013",
+      "title": "postcss High Severity CVE",
+      "severity": "P2",
+      "category": "CVE-high",
+      "source": "dependency-auditor",
+      "package": "postcss",
+      "workspace": "Source/Frontend",
+      "fix": "npm audit fix",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-014",
+      "title": "source-map-js High Severity CVE",
+      "severity": "P2",
+      "category": "CVE-high",
+      "source": "dependency-auditor",
+      "package": "source-map-js",
+      "workspace": "Source/Frontend",
+      "fix": "npm audit fix",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-015",
+      "title": "ws High Severity CVE",
+      "severity": "P2",
+      "category": "CVE-high",
+      "source": "dependency-auditor",
+      "package": "ws",
+      "workspace": "Source/Frontend",
+      "fix": "npm audit fix",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-029",
+      "title": "uuid 9 → 14 (5-version gap + buffer bounds CVE)",
+      "severity": "P2",
+      "category": "outdated",
+      "source": "dependency-auditor",
+      "package": "uuid@9.0.1",
+      "workspace": "Source/Backend",
+      "fix": "cd Source/Backend && npm update uuid@14.0.3+",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-005",
+      "title": "7 Recently-Modified Frontend Files Without Tests",
+      "severity": "P3",
+      "category": "untested",
+      "source": "quality-oracle",
+      "files": [
+        "Source/Frontend/src/components/Layout.tsx",
+        "Source/Frontend/src/components/PriorityBadge.tsx",
+        "Source/Frontend/src/components/StatusBadge.tsx",
+        "Source/Frontend/src/components/TypeBadge.tsx",
+        "Source/Frontend/src/hooks/useDashboard.ts",
+        "Source/Frontend/src/hooks/useWorkItems.ts",
+        "Source/Frontend/src/pages/DebugPortalPage.tsx"
+      ],
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-006",
+      "title": "Duplicate Test Files for WorkItemDetailPage and WorkItemListPage",
+      "severity": "P3",
+      "category": "test-coverage",
+      "source": "quality-oracle",
+      "files": [
+        "Source/Frontend/tests/WorkItemDetailPage.test.tsx",
+        "Source/Frontend/tests/pages/WorkItemDetailPage.test.tsx",
+        "Source/Frontend/tests/WorkItemListPage.test.tsx",
+        "Source/Frontend/tests/pages/WorkItemListPage.test.tsx"
+      ],
+      "recommendation": "Merge each pair; keep tests/pages/ versions as authoritative",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-027",
+      "title": "express pinned below security patch (4.22.1 → 4.22.3)",
+      "severity": "P3",
+      "category": "outdated",
+      "source": "dependency-auditor",
+      "package": "express@4.22.1",
+      "fix": "npm update express",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-028",
+      "title": "pino 8.17.0 → 10.4.0 (major version gap)",
+      "severity": "P3",
+      "category": "outdated",
+      "source": "dependency-auditor",
+      "package": "pino@8.17.0",
+      "fix": "Plan major version upgrade with testing",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "Perf-01",
+      "title": "GET /api/work-items — Unbounded Map Iteration (No Pagination Limit)",
+      "severity": "P3",
+      "category": "performance",
+      "source": "performance-profiler",
+      "file": "Source/Backend/src/routes/workItems.ts",
+      "detail": "No server-side limit on work item list response. May breach 100ms p95 budget under load.",
+      "recommendation": "Add pagination or configurable limit to GET /api/work-items",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "Perf-02",
+      "title": "Missing Runtime Input Validation — TypeScript Types Erased at Runtime",
+      "severity": "P3",
+      "category": "performance",
+      "source": "performance-profiler",
+      "detail": "Request body validation relies on TypeScript types which are stripped at compile time. No runtime schema validation (zod, joi, etc.) detected.",
+      "recommendation": "Add request body validation middleware (zod recommended)",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "Chaos-01",
+      "title": "Concurrent State Transition TOCTOU — No Mutex on In-Memory Store",
+      "severity": "P3",
+      "category": "resilience",
+      "source": "chaos-monkey",
+      "file": "Source/Backend/src/store/workItemStore.ts",
+      "detail": "VALID_STATUS_TRANSITIONS check is synchronous but two concurrent requests could both pass the check before either commits the update. Low exploitability in Node.js single-thread model but possible under async await patterns.",
+      "recommendation": "Add check-and-set guard or use atomic state transition pattern in service layer",
+      "route_to": "TheFixer",
+      "cross_ref": ["QO-003"],
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-016..026",
+      "title": "10 Moderate-Severity Transitive Dependency CVEs",
+      "severity": "P3",
+      "category": "CVE-moderate",
+      "source": "dependency-auditor",
+      "detail": "10 moderate CVEs across transitive dependencies. See Teams/TheInspector/findings/dependency-audit-2026-11-29.md for full list.",
+      "fix": "npm audit fix (all workspaces)",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p4_findings": [
+    {
+      "id": "QO-007",
+      "title": "eslint-disable-next-line Without Rationale Comments",
+      "severity": "P4",
+      "category": "pattern-violation",
+      "source": "quality-oracle",
+      "files": [
+        "Source/Frontend/src/hooks/useWorkItems.ts:63",
+        "Source/Frontend/src/components/DependencyPicker.tsx:82"
+      ],
+      "recommendation": "Add inline comment explaining why suppression is intentional",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-low",
+      "title": "1 Low-Severity Transitive Dependency CVE",
+      "severity": "P4",
+      "category": "CVE-low",
+      "source": "dependency-auditor",
+      "detail": "Monitor only. No immediate action required.",
+      "route_to": "monitor",
+      "status": "NEW"
+    }
+  ],
+  "positive_observations": [
+    "All 13 FR-WF-001..013 plan requirements traced — traceability enforcer passes clean",
+    "All FR-dependency-* requirements traced",
+    "Zero console.log in production source (backend or frontend)",
+    "No hardcoded secrets found in Source/",
+    "All catch blocks properly log errors with context (no silent swallowing)",
+    "No files over 500 lines",
+    "All backend route files have corresponding test files",
+    "Frontend production source files all have Verifies comments",
+    "No GPL/AGPL in direct dependencies",
+    "All direct dependencies small surface (10 direct, well-understood)"
+  ],
+  "cross_reference_map": [
+    {
+      "root_cause": "Express version pinned to 4.22.1",
+      "affected_findings": ["DEP-004", "DEP-006"],
+      "specialists": ["dependency-auditor"],
+      "single_fix": "npm update express@4.22.3+ (all workspaces)"
+    },
+    {
+      "root_cause": "vitest@2.0.5 ships tinypool vulnerability",
+      "affected_findings": ["DEP-001", "DEP-002"],
+      "specialists": ["dependency-auditor"],
+      "single_fix": "npm update vitest@latest in Source/Frontend"
+    },
+    {
+      "root_cause": "Specifications/ files not annotated with scope (platform vs Source/)",
+      "affected_findings": ["QO-001", "QO-004"],
+      "specialists": ["quality-oracle"],
+      "single_fix": "Add scope header to dev-workflow-platform.md and tiered-merge-pipeline.md"
+    },
+    {
+      "root_cause": "No service layer + no runtime validation",
+      "affected_findings": ["QO-003", "Chaos-01", "Perf-02"],
+      "specialists": ["quality-oracle", "chaos-monkey", "performance-profiler"],
+      "single_fix": "Extract workItemService.ts + add zod validation middleware"
+    }
+  ]
+}

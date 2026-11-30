@@ -1,0 +1,242 @@
+{
+  "meta": {
+    "audit_id": "inspector-2026-11-30-ef3e4a",
+    "date": "2026-11-30",
+    "branch": "audit/inspector-2026-11-30-ef3e4a",
+    "grade": "D",
+    "generated_by": "TheInspector team-leader (claude-sonnet-4-6)",
+    "report_path": "Teams/TheInspector/findings/audit-2026-11-30-D.html"
+  },
+  "summary": {
+    "p1_total": 4,
+    "p2_total": 7,
+    "p3_total": 4,
+    "p4_total": 1,
+    "escalations_to_guardians": 4,
+    "spec_coverage_pct": 98.9
+  },
+  "escalations": [
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "title": "protobufjs — Code Injection, Prototype Pollution, Unbounded Recursion (12+ CVEs)",
+      "category": "injection",
+      "specialist": "dependency-auditor",
+      "cwe": ["CWE-94", "CWE-643", "CWE-400"],
+      "escalate_to": "TheGuardians",
+      "escalate_trigger": "injection",
+      "affected_files": [
+        "portal/Backend/package.json",
+        "platform/orchestrator/package.json"
+      ],
+      "exploit_scenario": "Attacker provides crafted .proto schema or serialized buffer; code-generation path evaluates arbitrary JS in field defaults. Prototype pollution gadgets overwrite Object.prototype for privilege escalation.",
+      "fix": "cd portal/Backend && npm update protobufjs; cd platform/orchestrator && npm update protobufjs",
+      "status": "NEW",
+      "cross_ref": ["DEP-002"]
+    },
+    {
+      "id": "DEP-002",
+      "severity": "P1",
+      "title": "proxy-addr — IP Spoofing via IPv4-Mapped IPv6 Trust Subnet (GHSA-78hx-mqc9-5h9q)",
+      "category": "auth-bypass",
+      "specialist": "dependency-auditor",
+      "cwe": ["CWE-290"],
+      "escalate_to": "TheGuardians",
+      "escalate_trigger": "auth bypass",
+      "affected_files": [
+        "portal/Backend/package.json",
+        "platform/orchestrator/package.json"
+      ],
+      "exploit_scenario": "Attacker sends HTTP with X-Forwarded-For containing ::ffff:127.0.0.1; proxy-addr grants loopback trust level, bypassing IP-based access controls.",
+      "fix": "cd portal/Backend && npm update proxy-addr; cd platform/orchestrator && npm update proxy-addr",
+      "status": "NEW",
+      "cross_ref": ["DEP-001"]
+    },
+    {
+      "id": "DEP-003",
+      "severity": "P1",
+      "title": "handlebars — JavaScript Injection via AST Type Confusion (CVSS 9.8, GHSA-2w6w-674q-4c4q)",
+      "category": "injection",
+      "specialist": "dependency-auditor",
+      "cwe": ["CWE-94", "CWE-843"],
+      "cvss": 9.8,
+      "escalate_to": "TheGuardians",
+      "escalate_trigger": "injection",
+      "affected_files": [
+        "Source/Backend/package.json"
+      ],
+      "exploit_scenario": "Attacker submits crafted Handlebars template string to any endpoint that calls compile() with user data; AST type confusion allows injecting arbitrary JS nodes executed during render.",
+      "fix": "cd Source/Backend && npm update handlebars",
+      "fix_version": ">=4.7.9",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-004",
+      "severity": "P1",
+      "title": "tinypool — Prototype Pollution → RCE (GHSA-chhf-mfrp-4hfr)",
+      "category": "injection",
+      "specialist": "dependency-auditor",
+      "cwe": ["CWE-1321"],
+      "escalate_to": "TheGuardians",
+      "escalate_trigger": "injection",
+      "affected_files": [
+        "Source/Frontend/package.json",
+        "portal/Backend/package.json",
+        "portal/Frontend/package.json"
+      ],
+      "exploit_scenario": "Prototype pollution gadget in tinypool worker options construction; attacker who can influence run() options (via JSON deserialization or env injection) overwrites Object.prototype → RCE in worker pool.",
+      "fix": "cd Source/Frontend && npm update vitest; cd portal/Frontend && npm update vitest; cd portal/Backend && npm update tinypool",
+      "fix_version": "vitest >=5.1.2",
+      "status": "NEW",
+      "cross_ref": ["DEP-005"]
+    }
+  ],
+  "backlog": [
+    {
+      "id": "QO-001",
+      "severity": "P2",
+      "title": "FR-TMP-008 untraced — worker container prerequisites have no // Verifies: comment",
+      "category": "spec-drift",
+      "specialist": "quality-oracle",
+      "file": "platform/orchestrator/Dockerfile.worker",
+      "spec_ref": "Specifications/tiered-merge-pipeline.md:102",
+      "fix": "Add '# Verifies: FR-TMP-008' comment to Dockerfile.worker",
+      "effort": "XS (minutes)",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-002",
+      "severity": "P2",
+      "title": "Traceability enforcer source_dirs excludes portal/ — 76 false negative FRs in CI",
+      "category": "architecture-violation",
+      "specialist": "quality-oracle",
+      "file": "tools/traceability-enforcer.py",
+      "line": 78,
+      "fix": "Add 'portal' to source_dirs list in traceability-enforcer.py, or thread inspector.config.yml source.dirs into the enforcer",
+      "effort": "S (1 hour)",
+      "status": "NEW",
+      "cross_ref": ["QO-005"]
+    },
+    {
+      "id": "QO-003",
+      "severity": "P2",
+      "title": "Duplicate test files for WorkItemDetailPage and WorkItemListPage",
+      "category": "test-coverage",
+      "specialist": "quality-oracle",
+      "files": [
+        "tests/WorkItemDetailPage.test.tsx",
+        "tests/pages/WorkItemDetailPage.test.tsx",
+        "tests/WorkItemListPage.test.tsx",
+        "tests/pages/WorkItemListPage.test.tsx"
+      ],
+      "fix": "Merge unique test cases into tests/pages/ versions, then delete root-level duplicates",
+      "effort": "M (half day)",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-005",
+      "severity": "P2",
+      "title": "@vitest/mocker <4.1.12 — Code injection via unauthenticated manual mock registration (GHSA-qxg6-89mg-rqv8)",
+      "category": "injection",
+      "specialist": "dependency-auditor",
+      "cwe": ["CWE-94", "CWE-306"],
+      "affected_files": ["Source/Frontend/package.json"],
+      "fix": "npm update vitest (updates @vitest/mocker as transitive)",
+      "status": "NEW",
+      "cross_ref": ["DEP-004"]
+    },
+    {
+      "id": "DEP-006",
+      "severity": "P2",
+      "title": "body-parser <1.20.6 — Invalid limit silently disables request size enforcement (DoS)",
+      "category": "denial-of-service",
+      "specialist": "dependency-auditor",
+      "affected_files": ["Source/Backend/package.json"],
+      "fix": "cd Source/Backend && npm update body-parser",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-007",
+      "severity": "P2",
+      "title": "brace-expansion — Exponential-time expansion of consecutive {} groups causes process hang (CWE-400)",
+      "category": "denial-of-service",
+      "specialist": "dependency-auditor",
+      "cwe": ["CWE-400"],
+      "affected_files": ["Source/Backend/package.json"],
+      "fix": "cd Source/Backend && npm update brace-expansion",
+      "fix_version": ">=1.1.16",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-008",
+      "severity": "P2",
+      "title": "React Router @remix-run/router 1.3.0–1.23.2 — Protocol-relative URL open redirect (CWE-601)",
+      "category": "open-redirect",
+      "specialist": "dependency-auditor",
+      "cwe": ["CWE-601"],
+      "affected_files": ["Source/Frontend/package.json"],
+      "fix": "cd Source/Frontend && npm update react-router-dom",
+      "fix_version": "@remix-run/router >=1.23.3",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-004",
+      "severity": "P3",
+      "title": "workflow-engine.md has no FR IDs — traceability requires plan-level indirection",
+      "category": "spec-drift",
+      "specialist": "quality-oracle",
+      "file": "Specifications/workflow-engine.md",
+      "fix": "Add 'Traces to: Plans/self-judging-workflow/requirements.md' header, or add FR-WF-XXX identifiers directly",
+      "effort": "S",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-005",
+      "severity": "P3",
+      "title": "DebugPortalPage uses prose traceability ref — enforcer regex won't match it",
+      "category": "pattern-violation",
+      "specialist": "quality-oracle",
+      "file": "Source/Frontend/src/pages/DebugPortalPage.tsx",
+      "line": 1,
+      "fix": "Replace '// Verifies: dev-crew debug portal' with a real FR ID or '// Not traced: internal dev tooling'",
+      "effort": "XS",
+      "status": "NEW",
+      "cross_ref": ["QO-002"]
+    },
+    {
+      "id": "DEP-P3-01",
+      "severity": "P3",
+      "title": "@babel/core — CWE-22 Path Traversal",
+      "category": "path-traversal",
+      "specialist": "dependency-auditor",
+      "cwe": ["CWE-22"],
+      "affected_files": ["multiple projects"],
+      "fix": "npm update @babel/core to >=7.30.0 across all projects",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-P3-02",
+      "severity": "P3",
+      "title": "60+ moderate CVEs across transitive dependencies",
+      "category": "moderate-vulns",
+      "specialist": "dependency-auditor",
+      "affected_files": ["portal/Backend/package.json (46 moderate)", "Source/Frontend/package.json", "portal/Frontend/package.json", "Source/Backend/package.json"],
+      "fix": "Run 'npm audit fix' across all projects; verify no breaking changes",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-006",
+      "severity": "P4",
+      "title": "eslint-disable without explanation in useWorkItems.ts and DependencyPicker.tsx",
+      "category": "nit",
+      "specialist": "quality-oracle",
+      "files": [
+        "Source/Frontend/src/hooks/useWorkItems.ts:63",
+        "Source/Frontend/src/components/DependencyPicker.tsx:82"
+      ],
+      "fix": "Add one-line comment explaining why react-hooks/exhaustive-deps is suppressed",
+      "effort": "XS",
+      "status": "NEW"
+    }
+  ]
+}

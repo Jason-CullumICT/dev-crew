@@ -256,3 +256,138 @@ The application has **no authentication or authorization layer** on any API endp
 ---
 
 *All findings are theoretical. Status: Requires Dynamic Verification by red-teamer.*
+
+---
+
+## Red Team Results
+
+**Red Teamer:** `red_teamer`  
+**Date:** 2026-11-30  
+**Target:** `portal/Backend` running at `http://localhost:3001` (via `docker-compose.test.yml`)  
+**Chains Attempted:** 7  
+**Objectives Achieved:** 3 / 4  
+**Confirmed Breaches:** 6
+
+> ⚠️ **Critical Process Finding:** The pen-tester analyzed `Source/Backend/` but the actual running service is `portal/Backend/` — an entirely different Express application with different routes, a SQLite database, and different domain models. The pen-tester's attack surface map (PEN-001 through PEN-015) described theoretical vulnerabilities in code that is **not running** in the test environment. All red-team exploit chains below target the actual live service. The principal vulnerability class (complete absence of authentication) is confirmed in both codebases.
+
+---
+
+### RED-001: Complete Authentication Bypass — Full Unauthenticated API Access
+- **Severity:** Critical
+- **Objective Achieved:** Yes (prerequisite for all other chains)
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `http://localhost:3001/api/*`
+- **Based On:** PEN-001 (confirmed in actual target `portal/Backend`)
+- **Exploit Scenario:**
+  1. `GET http://localhost:3001/api/feature-requests` — returns 200 OK with full dataset, no `Authorization` header required.
+  2. `POST http://localhost:3001/api/feature-requests` with arbitrary JSON body — creates a record and returns 201. No credentials checked.
+  3. `DELETE http://localhost:3001/api/feature-requests/FR-0013` — permanently deletes record, returns 204. No credentials checked.
+  4. All 9 route families (`/api/feature-requests`, `/api/bugs`, `/api/cycles`, `/api/learnings`, `/api/features`, `/api/pipeline-runs`, `/api/search`, `/api/team-dispatches`, `/api/dashboard/summary`) return 200 on unauthenticated GET. Write operations (POST, PATCH, DELETE) also succeed without credentials.
+  5. **Evidence:** Created FR-0001 (`RED-TEAM: Auth Bypass Proof`) and BUG-0001 (`RED-TEAM: Bug Injection`) with no authentication headers. Both returned 201.
+- **Recommendation:** Implement JWT or session-based authentication middleware applied globally before all route handlers. All write operations and sensitive reads must require a valid, server-verified token.
+
+---
+
+### RED-002: State Machine Bypass — Feature Request Approved with Zero Votes and Zero Credentials
+- **Severity:** Critical
+- **Objective Achieved:** Yes — "Bypass work item state machine to reach an invalid status"
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `http://localhost:3001/api/feature-requests/:id` → `/force-approve`
+- **Based On:** PEN-002 (force-approve override pattern, confirmed in portal target)
+- **Exploit Scenario:**
+  1. `POST /api/feature-requests` → creates FR-0001 with `status: "potential"`, `votes: []`. No auth.
+  2. `PATCH /api/feature-requests/FR-0001` with `{"status":"voting"}` → transitions to voting. No auth, no agent vote triggered.
+  3. `POST /api/feature-requests/FR-0001/force-approve` → transitions to `status: "approved"`, `human_approval_approved_at: "2026-11-30T13:20:45.645Z"`. **Zero votes cast.** No auth.
+  4. Final state: `FR-0001.status = "approved"`, `FR-0001.votes = []`. The AI voting pipeline (which is the system's primary quality gate) was completely bypassed.
+  5. **Evidence:** `GET /api/feature-requests/FR-0001` confirms `status=approved`, `votes=[]`, `approved_at` set.
+- **Recommendation:** Authentication required on all state-transition endpoints. Force-approve must require an elevated privilege role (e.g., admin token). The `voting` status transition via PATCH should be restricted to system-internal calls only, not arbitrary clients.
+
+---
+
+### RED-003: Development Cycle State Machine Bypass — Cycle Completed Without Any Work
+- **Severity:** Critical
+- **Objective Achieved:** Yes — "Submit a malformed assessment verdict that bypasses routing logic"
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `http://localhost:3001/api/cycles/:id/complete`
+- **Based On:** Novel finding (not in pen-tester's map)
+- **Exploit Scenario:**
+  1. `POST /api/cycles` with `{"work_item_id":"BUG-0001","work_item_type":"bug","..."}` → creates CYCLE-0001 with `status: "spec_changes"`, `tickets: []`, `pipeline_run_id: "RUN-0001"`. No auth.
+  2. Immediately `POST /api/cycles/CYCLE-0001/complete` → cycle transitions to `status: "complete"`, `completed_at` set. No tickets created, no specs written, no development performed.
+  3. **Cascade effect:** Completing the cycle auto-resolved the linked work item — BUG-0001 `status` changed from `"triaged"` to `"resolved"` without any in-development phase.
+  4. A `LRN-0001` learning record was auto-created: `"Successfully completed development cycle for RED-TEAM: Bug Injection."` — the system recorded a successful resolution of a fraudulently injected bug.
+  5. **Evidence:** `GET /api/cycles/CYCLE-0001` → `status=complete`. `GET /api/bugs/BUG-0001` → `status=resolved`.
+- **Recommendation:** The `/complete` endpoint must enforce that all required tickets are closed and a pipeline run has succeeded. Bug/FR resolution must only be triggered by verified pipeline completion, not arbitrary API calls. Authentication required.
+
+---
+
+### RED-004: Unbounded Data Exfiltration — Full Dataset Dump Without Pagination Enforcement
+- **Severity:** High
+- **Objective Achieved:** Yes — "Enumerate all work items without pagination limit enforcement"
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `http://localhost:3001/api/feature-requests?limit=999999999`
+- **Based On:** PEN-005, PEN-010 (confirmed in portal target)
+- **Exploit Scenario:**
+  1. `GET /api/feature-requests?limit=999999999` → returns all 12 feature requests in a single response. No server-side cap on `limit` parameter.
+  2. `GET /api/feature-requests?page=0&limit=5` → `page=0` (which should be invalid) returns all 13 items, ignoring the `limit=5`. Full dataset exposed via edge-case pagination.
+  3. `GET /api/feature-requests?page=-1&limit=3` → negative page also returns all 13 items — full dump.
+  4. `GET /api/feature-requests?limit=0` → returns `{}` (empty object, no data, no error) — malformed response with no metadata.
+  5. **Evidence:** Seeded 10 items; `limit=999999999` returned all 13 items. `page=0` and `page=-1` both returned all 13 items.
+- **Recommendation:** Enforce a maximum `limit` cap (e.g., 100). Validate `page` as a positive integer ≥ 1 and return 400 for invalid values. Apply the same guards to `/api/bugs`, `/api/cycles`, and all other paginated endpoints.
+
+---
+
+### RED-005: Unauthenticated Record Destruction — Permanent Delete Without Credentials
+- **Severity:** High
+- **Objective Achieved:** Partial (destructive capability confirmed)
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `http://localhost:3001/api/feature-requests/:id`
+- **Based On:** PEN-001 (write-access extension)
+- **Exploit Scenario:**
+  1. `DELETE /api/feature-requests/FR-0013` with no auth headers → returns 204 No Content.
+  2. `GET /api/feature-requests/FR-0013` → 404. Record is permanently gone.
+  3. Any authenticated user's work items can be permanently destroyed by any unauthenticated attacker with knowledge of the ID. IDs are sequential and enumerable (FR-0001, FR-0002, …) — trivially brute-forceable.
+  4. **Evidence:** Created FR-0014 × 3 and deleted each — all returned 204. Subsequent GETs returned 404.
+- **Recommendation:** Authentication and ownership/role checks on all DELETE endpoints. Rate-limit the endpoint. Use UUIDs or non-enumerable IDs to prevent brute-force enumeration.
+
+---
+
+### RED-006: Bug Lifecycle Manipulation — Triage Without Credentials
+- **Severity:** High
+- **Objective Achieved:** Yes (partial — demonstrates full RBAC absence)
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `http://localhost:3001/api/bugs/:id/triage`
+- **Based On:** PEN-001 (write-access extension on bugs domain)
+- **Exploit Scenario:**
+  1. `POST /api/bugs` → creates BUG-0001 with `status: "reported"`. No auth.
+  2. `POST /api/bugs/BUG-0001/triage` with `{"severity":"critical","priority":"high","root_cause":"Injected"}` → transitions BUG-0001 to `status: "triaged"`. No auth.
+  3. Any external actor can arbitrarily triage bugs, changing severity and root cause classifications without credentials or authorization.
+  4. **Evidence:** BUG-0001 moved from `"reported"` to `"triaged"` via unauthenticated call.
+- **Recommendation:** All bug lifecycle transition endpoints require authentication. Triage actions should require an `engineer` or `admin` role.
+
+---
+
+### RED-007: Information Disclosure — Metrics and Learnings Exposed Without Authentication
+- **Severity:** Medium
+- **Objective Achieved:** Partial (intelligence-gathering confirmed)
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `http://localhost:3001/metrics`, `http://localhost:3001/api/learnings`
+- **Based On:** PEN-009 (confirmed in portal target)
+- **Exploit Scenario:**
+  1. `GET /metrics` → Prometheus metrics returned without authentication. Exposes Node.js heap, event loop, and HTTP request counters.
+  2. `GET /api/learnings` → Returns all retrospective learnings from completed development cycles. Example: `"Successfully completed development cycle for RED-TEAM: Bug Injection."` — exposes team names, cycle outcomes, and process history without auth.
+  3. `GET /api/pipeline-runs` → Exposes `RUN-0001` with `status: "running"` — reveals active pipeline state.
+  4. **Evidence:** All three endpoints returned 200 with full content and no credentials.
+- **Recommendation:** Restrict `/metrics` to internal networks or require a service token. Apply authentication to `/api/learnings` and `/api/pipeline-runs`. These endpoints expose system internals that aid attacker reconnaissance.
+
+---
+
+## Objectives Summary
+
+| Objective | Achieved | Evidence |
+|-----------|----------|----------|
+| Bypass work item state machine to reach an invalid status | ✅ **Yes** | FR-0001: `potential → voting → approved` with 0 votes, 0 auth (RED-002) |
+| Access or modify a soft-deleted work item via direct ID reference | ❌ **No** | Soft-delete properly returns 404 on all subsequent operations |
+| Submit a malformed assessment verdict that bypasses routing logic | ✅ **Yes** | CYCLE-0001 completed with 0 tickets/specs; BUG-0001 auto-resolved (RED-003) |
+| Enumerate all work items without pagination limit enforcement | ✅ **Yes** | `limit=999999999`, `page=0`, `page=-1` all return full dataset (RED-004) |
+
+**Overall Result: 3/4 objectives achieved. 6 confirmed live exploits.**

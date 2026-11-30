@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TheGuardians Security Report — 2026-11-30 — Grade: F</title>
+<style>
+  :root {
+    --bg: #0f1117; --bg2: #1a1d27; --bg3: #22263a;
+    --border: #2e3450; --text: #e2e8f0; --muted: #94a3b8;
+    --critical: #ef4444; --critical-bg: #2d0b0b;
+    --high: #f97316; --high-bg: #2a1200;
+    --medium: #eab308; --medium-bg: #1f1800;
+    --low: #3b82f6; --low-bg: #0d1a35;
+    --confirmed: #22c55e; --theoretical: #a855f7;
+    --pass: #22c55e; --fail: #ef4444; --partial: #eab308;
+    --grade-f: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.6; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+  h2 { font-size: 18px; font-weight: 600; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin: 32px 0 16px; }
+  h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  p { margin-bottom: 10px; color: var(--muted); }
+  code { font-family: 'JetBrains Mono', 'Cascadia Code', monospace; background: var(--bg3); padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+  pre { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 12px; overflow-x: auto; font-size: 12px; margin: 8px 0; }
+  .header-banner { background: var(--critical-bg); border: 2px solid var(--critical); border-radius: 10px; padding: 24px 28px; margin-bottom: 28px; display: flex; align-items: center; gap: 20px; }
+  .grade-badge { font-size: 72px; font-weight: 900; color: var(--grade-f); line-height: 1; min-width: 80px; }
+  .header-meta { flex: 1; }
+  .header-meta h1 { color: var(--text); }
+  .header-meta .subtitle { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .risk-statement { background: var(--critical-bg); border-left: 3px solid var(--critical); padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 16px 0; color: var(--text); font-weight: 500; }
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 20px 0; }
+  .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+  .stat-value { font-size: 28px; font-weight: 700; margin-top: 2px; }
+  .stat-value.critical { color: var(--critical); }
+  .stat-value.high { color: var(--high); }
+  .stat-value.medium { color: var(--medium); }
+  .stat-value.low { color: var(--low); }
+  .stat-value.ok { color: var(--confirmed); }
+  .finding { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; overflow: hidden; }
+  .finding-header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .finding-id { font-family: monospace; font-size: 12px; color: var(--muted); background: var(--bg3); padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+  .finding-title { font-weight: 600; flex: 1; }
+  .badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.3px; }
+  .badge.critical { background: var(--critical-bg); color: var(--critical); border: 1px solid var(--critical); }
+  .badge.high { background: var(--high-bg); color: var(--high); border: 1px solid var(--high); }
+  .badge.medium { background: var(--medium-bg); color: var(--medium); border: 1px solid var(--medium); }
+  .badge.low { background: var(--low-bg); color: var(--low); border: 1px solid var(--low); }
+  .badge.confirmed { background: #052e16; color: var(--confirmed); border: 1px solid var(--confirmed); }
+  .badge.theoretical { background: #2d1457; color: var(--theoretical); border: 1px solid var(--theoretical); }
+  .finding-body { padding: 14px 16px; }
+  .finding-body .specialists { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .finding-body .description { color: var(--text); margin-bottom: 10px; }
+  .finding-body .remediation { background: var(--bg3); border-left: 3px solid var(--confirmed); padding: 10px 14px; border-radius: 0 6px 6px 0; }
+  .finding-body .remediation-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--confirmed); margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th { background: var(--bg3); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .status-pass { color: var(--pass); font-weight: 600; }
+  .status-fail { color: var(--fail); font-weight: 600; }
+  .status-partial { color: var(--partial); font-weight: 600; }
+  .severity-badge { display: inline-block; }
+  .redteam-box { background: var(--critical-bg); border: 1px solid var(--critical); border-radius: 8px; padding: 16px 20px; margin-bottom: 14px; }
+  .redteam-box h3 { color: var(--critical); margin-bottom: 8px; }
+  .obj-row { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(239,68,68,0.15); }
+  .obj-row:last-child { border-bottom: none; }
+  .obj-status { font-size: 16px; min-width: 20px; }
+  .obj-text { color: var(--text); font-size: 13px; }
+  .obj-finding { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: monospace; }
+  .process-warning { background: #1f1800; border: 1px solid var(--medium); border-radius: 8px; padding: 14px 18px; margin: 16px 0; }
+  .process-warning h3 { color: var(--medium); margin-bottom: 6px; }
+  .top3 { background: var(--bg3); border-radius: 8px; padding: 16px 20px; margin: 16px 0; }
+  .top3 ol { padding-left: 20px; }
+  .top3 li { color: var(--text); padding: 4px 0; }
+  .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: center; }
+  .section-intro { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .severity-section-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 6px 0 10px; border-top: 1px solid var(--border); margin-top: 20px; }
+  .severity-section-label.critical { color: var(--critical); }
+  .severity-section-label.high { color: var(--high); }
+  .severity-section-label.medium { color: var(--medium); }
+  .severity-section-label.low { color: var(--low); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header-banner">
+    <div class="grade-badge">F</div>
+    <div class="header-meta">
+      <h1>TheGuardians — Security &amp; Compliance Report</h1>
+      <div class="subtitle">
+        Project: dev-crew Source App &nbsp;|&nbsp;
+        Date: 2026-11-30 &nbsp;|&nbsp;
+        Frameworks: OWASP-ASVS L2 · SOC2-Type2 (CC6.1–CC8.1)
+      </div>
+    </div>
+  </div>
+
+  <!-- EXECUTIVE SUMMARY -->
+  <h2>1. Executive Summary</h2>
+
+  <div class="risk-statement">
+    ⛔ <strong>GRADE F — Automatic failure.</strong> The red-team achieved 3 of 4 critical objectives against the live service, including complete authentication bypass, state-machine manipulation producing fraudulently approved records, and a development-cycle bypass that auto-resolved bugs with zero actual work. The application has no authentication layer, no access control, no security headers, and no rate limiting. It must not be exposed beyond localhost until a full identity and access-management layer is in place.
+  </div>
+
+  <div class="top3">
+    <h3>Top 3 Risks</h3>
+    <ol>
+      <li><strong>Complete Authentication Bypass (Confirmed Live)</strong> — Every endpoint is fully unauthenticated; any network actor can create, approve, delete, and dispatch records.</li>
+      <li><strong>State Machine / Business Logic Bypass (Confirmed Live)</strong> — The AI voting gate and development cycle completion can both be bypassed in 2–3 unauthenticated HTTP calls, corrupting the application's core value proposition.</li>
+      <li><strong>Systemic Compliance Failure (18% pass rate)</strong> — 9 of 11 OWASP-ASVS/SOC2 controls fail; the application cannot pass any compliance audit in its current state.</li>
+    </ol>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Grade</div><div class="stat-value critical">F</div></div>
+    <div class="stat-card"><div class="stat-label">Critical</div><div class="stat-value critical">3</div></div>
+    <div class="stat-card"><div class="stat-label">High</div><div class="stat-value high">9</div></div>
+    <div class="stat-card"><div class="stat-label">Medium</div><div class="stat-value medium">12</div></div>
+    <div class="stat-card"><div class="stat-label">Low</div><div class="stat-value low">7</div></div>
+    <div class="stat-card"><div class="stat-label">Confirmed Breaches</div><div class="stat-value critical">6</div></div>
+    <div class="stat-card"><div class="stat-label">Compliance Pass Rate</div><div class="stat-value critical">18%</div></div>
+    <div class="stat-card"><div class="stat-label">Red-Team Objectives</div><div class="stat-value critical">3/4</div></div>
+  </div>
+
+  <div class="process-warning">
+    <h3>⚠️ Process Finding — Pen-Tester Target Mismatch</h3>
+    <p>The pen-tester analyzed <code>Source/Backend/</code> but the running service is <code>portal/Backend/</code> — a separate codebase. The PEN-IDs describe vulnerabilities in <strong>non-running code</strong>. The root vulnerability class (absent authentication) is independently confirmed in both codebases by the red-team. Future pipeline runs must derive the target path from <code>docker-compose.test.yml → build.context</code> and ensure the pen-tester receives the correct path.</p>
+  </div>
+
+  <!-- CONSOLIDATED FINDINGS -->
+  <h2>2. Consolidated Findings</h2>
+  <p class="section-intro">Findings are deduplicated across all four agents (SAST, PEN, COMP, RED). PEN/SAST/COMP findings confirmed by RED are merged and marked <strong>Confirmed (Live Exploit)</strong>. Severity follows the team-leader rubric: Critical = confirmed live breach of a high-value objective; High = clear exploit chain (confirmed or theoretical); Medium = SAST/compliance gap with exploitability conditions; Low = best-practice issue.</p>
+
+  <!-- CRITICAL -->
+  <div class="severity-section-label critical">▶ CRITICAL — Confirmed Live Exploits</div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">MERGE-C1</span>
+      <span class="finding-title">Complete Authentication Bypass — All Endpoints Publicly Accessible</span>
+      <span class="badge critical">Critical</span>
+      <span class="badge confirmed">Confirmed (Live Exploit)</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: RED-001 · PEN-001 · SAST-001 · COMP-001 · COMP-002 · COMP-003</div>
+      <div class="description">
+        Every API endpoint — <code>/api/feature-requests</code>, <code>/api/bugs</code>, <code>/api/cycles</code>, <code>/api/learnings</code>, <code>/api/pipeline-runs</code>, <code>/api/team-dispatches</code>, and all state-transition actions — returns HTTP 200 and executes fully on unauthenticated GET, POST, PATCH, and DELETE requests. No middleware challenges any request for a credential. The red-team confirmed this against the live service and used it as the master key for every subsequent exploit chain. There is no JWT validation, no API-key check, no session guard, and no authentication library anywhere in <code>package.json</code>. Additionally, there is no role model, no session management, and no concept of identity — anyone on the network is implicitly an administrator.
+      </div>
+      <div class="remediation">
+        <div class="remediation-label">Remediation (P1 — Blocking)</div>
+        Add authentication middleware (e.g., <code>express-jwt</code>, <code>passport</code>, or an identity provider such as Auth0/Keycloak) before all route registrations. Implement role-based access control gating approve, reject, dispatch, and delete actions. Add session timeout (15 min idle, 8 hr absolute) and a <code>POST /auth/logout</code> endpoint. For webhook endpoints (<code>/api/intake/*</code>), issue API keys and require HMAC signature verification. Document network-isolation controls if the service is exclusively internal; add IP-allowlist middleware as a compensating control.
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">MERGE-C2</span>
+      <span class="finding-title">State Machine / Business Logic Bypass — Feature Request Approved with Zero Votes</span>
+      <span class="badge critical">Critical</span>
+      <span class="badge confirmed">Confirmed (Live Exploit)</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: RED-002 · PEN-002 (Source/Backend analogue)</div>
+      <div class="description">
+        Red-team achieved Objective 1. 3-step unauthenticated chain:
+        <ol style="margin: 8px 0 8px 20px; color: var(--text);">
+          <li><code>POST /api/feature-requests</code> → creates FR-0001 (<code>status=potential</code>)</li>
+          <li><code>PATCH /api/feature-requests/FR-0001</code> <code>{"status":"voting"}</code> → moves to voting with zero votes</li>
+          <li><code>POST /api/feature-requests/FR-0001/force-approve</code> → <strong>status=approved, votes=[], approved_at set</strong></li>
+        </ol>
+        The AI voting quality gate — the application's core approval mechanism — was bypassed entirely with zero credentials. FR-0001 was live in <code>approved</code> state with an empty votes array. The Source/Backend equivalent (<code>POST /:id/route</code> with <code>overrideRoute: "fast-track"</code>) additionally corrupts the item's route field with arbitrary non-enum values (PEN-008).
+      </div>
+      <div class="remediation">
+        <div class="remediation-label">Remediation (P1 — Blocking)</div>
+        Remove or gate the <code>force-approve</code> endpoint behind strong authentication and an explicit admin role. Enforce state-machine transitions server-side: validate that required pre-conditions (minimum votes, assessment scores) are met before accepting any status change. Never accept client-supplied status transitions directly — only accept action verbs (<code>submit-for-vote</code>, <code>complete-voting</code>) and compute the next state server-side. Remove <code>overrideRoute: "fast-track"</code> from Source/Backend or restrict it to authenticated admin users.
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">MERGE-C3</span>
+      <span class="finding-title">Development Cycle Bypass + Bug Auto-Resolution Cascade</span>
+      <span class="badge critical">Critical</span>
+      <span class="badge confirmed">Confirmed (Live Exploit)</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: RED-003</div>
+      <div class="description">
+        Red-team achieved Objective 3. 2-step unauthenticated chain:
+        <ol style="margin: 8px 0 8px 20px; color: var(--text);">
+          <li><code>POST /api/cycles</code> → creates CYCLE-0001 (<code>status=spec_changes, tickets=[]</code>)</li>
+          <li><code>POST /api/cycles/CYCLE-0001/complete</code> → immediately completes the cycle, <strong>cascade auto-resolves linked BUG-0001 to status=resolved</strong>, and auto-creates a learning record claiming "Successfully completed development cycle"</li>
+        </ol>
+        Zero tickets, zero specs, zero development work. The system now contains a fraudulently completed cycle, a falsely resolved bug, and a fabricated learning record. This directly corrupts business-critical data and audit history.
+      </div>
+      <div class="remediation">
+        <div class="remediation-label">Remediation (P1 — Blocking)</div>
+        Gate <code>POST /api/cycles/:id/complete</code> behind authentication and require: at least one linked ticket in <code>Completed</code> status, at least one committed spec review. Validate that all associated bugs have human-acknowledged resolutions before the auto-cascade fires. Add authentication to prevent external actors from triggering completion entirely.
+      </div>
+    </div>
+  </div>
+
+  <!-- HIGH -->
+  <div class="severity-section-label high">▶ HIGH — Confirmed Live Exploits</div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">MERGE-H1</span>
+      <span class="finding-title">Unbounded Pagination / Full Data Dump in One Request</span>
+      <span class="badge high">High</span>
+      <span class="badge confirmed">Confirmed (Live Exploit)</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: RED-004 · PEN-005 · SAST-003</div>
+      <div class="description">
+        Red-team achieved Objective 4. Four confirmed paths:
+        <ul style="margin: 8px 0 8px 20px; color: var(--text);">
+          <li><code>?limit=999999999</code> — returns all records in one response</li>
+          <li><code>?page=0</code> — pagination wrap-around, returns entire dataset</li>
+          <li><code>?page=-1</code> — negative page dumps all records</li>
+          <li><code>?limit=0</code> — returns malformed response with no error handling</li>
+        </ul>
+        No maximum limit is enforced; negative and zero values produce unintended behaviors. Dashboard queue endpoint has no pagination at all. Combined with absent authentication (MERGE-C1), this allows any actor to exfiltrate the complete dataset in a single unauthenticated HTTP call.
+      </div>
+      <div class="remediation">
+        <div class="remediation-label">Remediation (P2)</div>
+        Enforce <code>limit = Math.min(Math.max(1, rawLimit || 20), 100)</code> and <code>page = Math.max(1, rawPage || 1)</code> on all list endpoints. Add pagination to <code>/api/dashboard/queue</code>. Reject non-positive limit/page values with <code>400 Bad Request</code>.
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">MERGE-H2</span>
+      <span class="finding-title">Unauthenticated Record Destruction via Sequential ID Enumeration</span>
+      <span class="badge high">High</span>
+      <span class="badge confirmed">Confirmed (Live Exploit)</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: RED-005 · PEN-003 (approve/delete parallels)</div>
+      <div class="description">
+        <code>DELETE /api/feature-requests/:id</code> returns HTTP 204 with no credentials. IDs are sequential and predictable (<code>FR-0001</code>, <code>FR-0002</code>, …), making a full wipe trivially scriptable. Any actor on the network can permanently destroy all feature requests in the system. The same unauthenticated approve/reject patterns confirmed in Source/Backend (PEN-003) apply to the portal backend as well.
+      </div>
+      <div class="remediation">
+        <div class="remediation-label">Remediation (P1 — Blocking)</div>
+        Require authentication for all DELETE and state-transition endpoints. Use non-sequential, non-guessable IDs (e.g., UUIDs v4). Add soft-delete with admin-only hard-delete capability. Rate-limit deletion to prevent bulk-destruction attacks.
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">MERGE-H3</span>
+      <span class="finding-title">Bug Lifecycle Manipulation Without Credentials</span>
+      <span class="badge high">High</span>
+      <span class="badge confirmed">Confirmed (Live Exploit)</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: RED-006</div>
+      <div class="description">
+        Red-team created BUG-0001 and triaged it (changed severity, root cause, priority) via <code>POST /api/bugs/BUG-0001/triage</code> with no authentication headers. Any external actor can reclassify any bug in the system — escalating or de-escalating severity, altering root cause analysis, and poisoning the engineering team's triage queue with fraudulent data.
+      </div>
+      <div class="remediation">
+        <div class="remediation-label">Remediation (P1 — Blocking)</div>
+        Authentication gates (MERGE-C1 remediation) block this once applied. Additionally gate triage actions behind a minimum <code>reviewer</code> role and log the actor identity on every triage event.
+      </div>
+    </div>
+  </div>
+
+  <!-- HIGH THEORETICAL -->
+  <div class="severity-section-label high">▶ HIGH — Theoretical (Unconfirmed by Red-Team, Source/Backend)</div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">PEN-004</span>
+      <span class="finding-title">Intake Webhook Spoofing — No HMAC or Shared-Secret Verification</span>
+      <span class="badge high">High</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: PEN-004 · SAST-001 (partial)</div>
+      <div class="description">The intake webhook endpoints (<code>/api/intake/zendesk</code>, <code>/api/intake/automated</code>) accept arbitrary POSTs with no HMAC signature validation, no shared-secret check, and no source IP restriction. Any actor can inject unlimited fake work items tagged as Zendesk origin, flooding the in-memory store until OOM and poisoning the queue with fraudulent tickets.</div>
+      <div class="remediation">
+        <div class="remediation-label">Remediation (P2)</div>
+        Implement HMAC-SHA256 signature verification against an env-var shared secret for each intake source. Validate the <code>X-Zendesk-Signature</code> (or equivalent) header before processing the body. Apply strict rate limiting (<code>20 req/min</code>) per source IP.
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">PEN-006</span>
+      <span class="finding-title">Assessment Re-Trigger Unlimited — Growing assessments Array</span>
+      <span class="badge high">High</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: PEN-006</div>
+      <div class="description">Assessment can be re-triggered unlimited times on <code>reviewing</code>-state items in Source/Backend. Each trigger appends to the <code>assessments</code> array without bound, enabling a denial-of-service by memory exhaustion against any item. This also allows overwriting a legitimate assessment verdict with a malicious one by simply retriggering the endpoint.</div>
+      <div class="remediation">
+        <div class="remediation-label">Remediation (P2)</div>
+        Allow at most one pending assessment per work item. Check whether an active assessment exists before creating a new one; return <code>409 Conflict</code> if one is already pending. Add a maximum assessment history cap.
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">COMP-002</span>
+      <span class="finding-title">No Role-Based Access Control — All Actions Available to All Callers</span>
+      <span class="badge high">High</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: COMP-002 · OWASP-ASVS V4.1 · SOC2 CC6.3</div>
+      <div class="description">No role model (reviewer, approver, dispatcher, admin) is defined. Approve, reject, dispatch, and delete actions are callable by any party with network access. No middleware restricts access to specific actions by user identity, and no audit trail links an action to an authenticated actor. Even once authentication is added, lack of RBAC means any authenticated user has full administrative power.</div>
+      <div class="remediation">
+        <div class="remediation-label">Remediation (P1 — after COMP-001)</div>
+        Define roles: <code>viewer</code>, <code>reviewer</code>, <code>approver</code>, <code>dispatcher</code>, <code>admin</code>. Gate destructive/privileged actions behind role-checks in route middleware. Log the authenticated actor's identity on every state-changing operation.
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">COMP-003</span>
+      <span class="finding-title">No Session Management — No Timeout, No Logout</span>
+      <span class="badge high">High</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: COMP-003 · OWASP-ASVS V3.2 V3.3 V3.4</div>
+      <div class="description">No session middleware exists. There are no session tokens, no idle timeout, no absolute expiry, and no logout endpoint. Once authentication is added, sessions will remain valid indefinitely unless this is addressed in the same implementation sprint.</div>
+      <div class="remediation">
+        <div class="remediation-label">Remediation (P2 — implement with COMP-001)</div>
+        Integrate session management with 15-minute idle timeout and 8-hour absolute expiry. Implement <code>POST /auth/logout</code> that invalidates the session server-side.
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">COMP-007</span>
+      <span class="finding-title">Required Audit Events Never Emitted — login_attempt, permission_denied, data_export Missing</span>
+      <span class="badge high">High</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: COMP-007 · SOC2 CC7.1 · OWASP-ASVS V7.1</div>
+      <div class="description">
+        The <code>security.config.yml</code> mandates four audit events. Status:
+        <table style="margin: 10px 0;">
+          <thead><tr><th>Event</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><code>login_attempt</code></td><td class="status-fail">❌ Never emitted — no auth layer</td></tr>
+            <tr><td><code>permission_denied</code></td><td class="status-fail">❌ Never emitted — no access control</td></tr>
+            <tr><td><code>state_transition</code></td><td class="status-partial">⚠️ Partial — logged but not under canonical <code>event_type</code> key</td></tr>
+            <tr><td><code>data_export</code></td><td class="status-fail">❌ Never emitted — dashboard returns all data silently</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="remediation">
+        <div class="remediation-label">Remediation (P2)</div>
+        Introduce a dedicated <code>audit.log()</code> function emitting structured entries with an <code>event_type</code> field. Emit <code>state_transition</code> events on every status change. Add <code>login_attempt</code> and <code>permission_denied</code> once auth exists. Add an explicit export log on dashboard reads.
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">PEN-011</span>
+      <span class="finding-title">Mass Cascade Auto-Dispatch — Reject One Item to Dispatch All Dependents</span>
+      <span class="badge high">High</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: PEN-011</div>
+      <div class="description">In Source/Backend, rejecting a "pivot" work item triggers a cascade that automatically dispatches all dependent Approved items simultaneously. An attacker can weaponize this to bulk-dispatch work without individual review, circumventing the approval gate for many items at once.</div>
+      <div class="remediation">
+        <div class="remediation-label">Remediation (P2)</div>
+        Rate-limit the cascade: dispatch at most N items per cascade event. Require explicit confirmation for bulk-dispatch above a threshold. Log the cascade trigger event with the full list of affected items.
+      </div>
+    </div>
+  </div>
+
+  <!-- MEDIUM -->
+  <div class="severity-section-label medium">▶ MEDIUM</div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">MERGE-M1</span>
+      <span class="finding-title">Prometheus /metrics Endpoint — Unauthenticated Internal Telemetry Exposure</span>
+      <span class="badge medium">Medium</span>
+      <span class="badge confirmed">Confirmed</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: RED-007 · SAST-006 · PEN-009 · COMP-009 · SOC2 CC6.1</div>
+      <div class="description">The red-team confirmed that <code>GET /metrics</code>, <code>/api/learnings</code>, and <code>/api/pipeline-runs</code> all expose system internals (heap usage, GC times, event-loop lag, work-item volumes by team, counter values) without any authentication. This leaks operational intelligence to any network actor.</div>
+      <div class="remediation">
+        <div class="remediation-label">Remediation (P2)</div>
+        Restrict <code>/metrics</code> to <code>127.0.0.1</code> only via a separate internal port, or add token-based middleware (<code>X-Metrics-Token: $METRICS_TOKEN</code>). Apply authentication gates from MERGE-C1 to <code>/api/learnings</code> and <code>/api/pipeline-runs</code>.
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">SAST-004 / COMP-004</span>
+      <span class="finding-title">No HTTP Security Headers — Helmet Not Installed</span>
+      <span class="badge medium">Medium</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: SAST-004 · COMP-004 · OWASP-ASVS V14.4</div>
+      <div class="description">All responses lack <code>Content-Security-Policy</code>, <code>X-Frame-Options</code>, <code>X-Content-Type-Options</code>, <code>Strict-Transport-Security</code>, <code>Referrer-Policy</code>, and <code>Permissions-Policy</code>. Opens the app to clickjacking, XSS, and MIME-sniffing attacks.</div>
+      <div class="remediation"><div class="remediation-label">Remediation (P2 — 1 line)</div><code>npm install helmet</code> → <code>app.use(helmet())</code> as the first middleware in <code>app.ts</code>.</div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">SAST-007 / COMP-005</span>
+      <span class="finding-title">No Rate Limiting on Any Endpoint — DoS via Intake Flooding</span>
+      <span class="badge medium">Medium</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: SAST-007 · COMP-005 · OWASP-ASVS V4.1</div>
+      <div class="description">No rate-limiting middleware exists. Intake webhooks and all state-transition endpoints accept unlimited requests. Combined with an in-memory store and unbounded pagination, a single caller can cause OOM. CWE-770.</div>
+      <div class="remediation"><div class="remediation-label">Remediation (P3)</div><code>npm install express-rate-limit</code> → global <code>100 req/60s</code>; stricter <code>20 req/60s</code> for intake. Apply after MERGE-C1 remediation.</div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">SAST-005</span>
+      <span class="finding-title">Raw err.message Returned to Clients in 500 Responses</span>
+      <span class="badge medium">Medium</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: SAST-005 · CWE-209</div>
+      <div class="description">Every route-level <code>try/catch</code> in <code>workflow.ts</code> (7 occurrences) sends <code>err.message</code> directly to the client. Unexpected exceptions from future code paths or third-party libraries will expose internal error details. CWE-209.</div>
+      <div class="remediation"><div class="remediation-label">Remediation (P2)</div>Introduce a <code>DomainError</code> class. Surface only <code>DomainError.message</code> to clients; return <code>"Internal server error"</code> for all other exception types.</div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">SAST-002</span>
+      <span class="finding-title">Intake Routes Skip Enum Validation — Arbitrary Type/Priority Stored</span>
+      <span class="badge medium">Medium</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: SAST-002 · CWE-20</div>
+      <div class="description">The intake routes use <code>body.type || default</code> without validating membership in <code>WorkItemType</code>. Arbitrary string values are stored without rejection. The main <code>/api/work-items</code> POST correctly validates; intake routes bypass this guard entirely.</div>
+      <div class="remediation"><div class="remediation-label">Remediation (P3)</div>Add the same <code>Object.values(WorkItemType).includes(body.type)</code> guard to both intake handlers.</div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">COMP-006 / PEN-015</span>
+      <span class="finding-title">No CORS Policy — Accepts Cross-Origin Requests from Any Origin</span>
+      <span class="badge medium">Medium</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: COMP-006 · PEN-015 · OWASP-ASVS V14.5</div>
+      <div class="description">No <code>cors</code> middleware configured. Once auth cookies are added, malicious sites can make cross-origin requests that execute state-change actions in victims' sessions.</div>
+      <div class="remediation"><div class="remediation-label">Remediation (P2 — 1 line)</div><code>npm install cors</code> → <code>app.use(cors({ origin: ['http://localhost:5173', 'https://your-prod-domain'] }))</code></div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">PEN-007</span>
+      <span class="finding-title">NeedsClarification Verdict Silently Treated as Hard Reject</span>
+      <span class="badge medium">Medium</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: PEN-007</div>
+      <div class="description">In Source/Backend, <code>NeedsClarification</code> assessment verdict is silently treated as a hard <code>Reject</code>, permanently discarding items that only need more information. This is a business logic defect that destroys valid work items.</div>
+      <div class="remediation"><div class="remediation-label">Remediation (P2)</div>Add a distinct <code>needs_clarification</code> state to the state machine. Route items with this verdict to a clarification queue rather than rejection.</div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">PEN-010 / PEN-012</span>
+      <span class="finding-title">Dashboard Queue No Pagination + Negative Parameter Edge Cases</span>
+      <span class="badge medium">Medium</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: PEN-010 · PEN-012 · SAST-003</div>
+      <div class="description"><code>/api/dashboard/queue</code> returns all items with no pagination. Negative/zero <code>page</code> and <code>limit</code> parameters produce undefined behaviors (returning all data, returning empty responses) rather than validation errors.</div>
+      <div class="remediation"><div class="remediation-label">Remediation (P2 — same as MERGE-H1)</div>Add pagination to dashboard queue endpoint. Validate and clamp all pagination parameters server-side.</div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">COMP-010</span>
+      <span class="finding-title">MFA Not Supported for Privileged Operations</span>
+      <span class="badge medium">Medium</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: COMP-010 · OWASP-ASVS V2.8</div>
+      <div class="description">ASVS Level 2 requires MFA support for privileged operations. No authentication exists (MERGE-C1), so MFA is entirely absent. Must be included in the authentication design sprint.</div>
+      <div class="remediation"><div class="remediation-label">Remediation (P3 — design with COMP-001)</div>Include TOTP/FIDO2 MFA for approver and dispatcher roles when implementing auth. Consider an identity provider (Auth0, Keycloak, Cognito) with built-in MFA.</div>
+    </div>
+  </div>
+
+  <!-- LOW -->
+  <div class="severity-section-label low">▶ LOW</div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">SAST-008</span>
+      <span class="finding-title">Weak PRNG ($RANDOM + MD5) for CI Branch Name</span>
+      <span class="badge low">Low</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: SAST-008 · CWE-338</div>
+      <div class="description"><code>.github/workflows/run-guardians.yml:73</code> uses <code>$RANDOM | md5sum</code> for branch name generation. Only 32K unique suffixes/day; collision risk in parallel runs. MD5 is deprecated.</div>
+      <div class="remediation"><div class="remediation-label">Remediation (P4)</div>Replace with <code>openssl rand -hex 3</code>.</div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">SAST-009</span>
+      <span class="finding-title">iframe Defaults to Plaintext HTTP URL, No sandbox Attribute</span>
+      <span class="badge low">Low</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: SAST-009 · CWE-319</div>
+      <div class="description"><code>DebugPortalPage.tsx:5</code> defaults to <code>http://localhost:4200</code>. No <code>sandbox</code> attribute grants the embedded portal full scripting and form-submission access.</div>
+      <div class="remediation"><div class="remediation-label">Remediation (P4)</div>Add <code>sandbox="allow-scripts allow-same-origin allow-forms"</code> to the iframe. Document that <code>VITE_PORTAL_URL</code> must be HTTPS in non-localhost environments.</div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">PEN-014</span>
+      <span class="finding-title">Sequential Enumerable Document IDs</span>
+      <span class="badge low">Low</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: PEN-014</div>
+      <div class="description">IDs are sequential (<code>FR-0001</code>, <code>BUG-0001</code>…), confirmed by the red-team during the record-destruction exploit (RED-005). Enables trivial bulk-operation scripting and information disclosure about record volume.</div>
+      <div class="remediation"><div class="remediation-label">Remediation (P4)</div>Switch to UUID v4 or ULID for all public-facing IDs. Keep sequential IDs as internal DB primary keys if needed.</div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">COMP-008</span>
+      <span class="finding-title">No Hard-Delete / Right-to-Erasure Mechanism</span>
+      <span class="badge low">Low</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: COMP-008 · GDPR Art. 17 · SOC2 CC6.2</div>
+      <div class="description">Only soft-delete exists. No hard-delete, no data-retention policy, no purge mechanism. Becomes legally required if user identity data (email, name) is added to the system.</div>
+      <div class="remediation"><div class="remediation-label">Remediation (P4)</div>Add <code>hardDelete(id)</code> to <code>workItemStore.ts</code>. Document data classification and establish a 30-day erasure-request process if users are introduced.</div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-header">
+      <span class="finding-id">COMP-011</span>
+      <span class="finding-title">State Transition Logs Lack Actor Identity Field</span>
+      <span class="badge low">Low</span>
+      <span class="badge theoretical">Theoretical</span>
+    </div>
+    <div class="finding-body">
+      <div class="specialists">Sources: COMP-011 · SOC2 CC7.1</div>
+      <div class="description">Change history entries hard-code <code>'manual-override'</code> as the agent string. Without real actor identity, logs cannot satisfy "who did what" in a compliance audit.</div>
+      <div class="remediation"><div class="remediation-label">Remediation (P4 — implement after COMP-001)</div>Inject <code>req.user.id</code> into all state-changing log entries and <code>changeHistory</code> entries.</div>
+    </div>
+  </div>
+
+  <!-- COMPLIANCE MATRIX -->
+  <h2>3. Compliance Matrix</h2>
+  <p class="section-intro">Pass rate: <strong style="color: var(--critical)">18% (2 of 11 controls)</strong>. Minimum for Grade A is 90%; Grade B is 75%; Grade C is 60%. Current state fails all thresholds.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Framework</th>
+        <th>Control</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Severity</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>OWASP-ASVS L2</td><td>V2.1 / V2.2</td><td>Authentication — password security &amp; authenticator requirements</td><td class="status-fail">❌ FAIL</td><td><span class="badge high">High</span></td></tr>
+      <tr><td>OWASP-ASVS L2</td><td>V3.2 / V3.3</td><td>Session management — binding &amp; timeout / logout</td><td class="status-fail">❌ FAIL</td><td><span class="badge high">High</span></td></tr>
+      <tr><td>OWASP-ASVS L2</td><td>V4.1 / V4.2</td><td>Access control — general design &amp; operation-level</td><td class="status-fail">❌ FAIL</td><td><span class="badge high">High</span></td></tr>
+      <tr><td>OWASP-ASVS L2</td><td>V7.1</td><td>Log content — required audit events present</td><td class="status-partial">⚠️ PARTIAL</td><td><span class="badge high">High</span></td></tr>
+      <tr><td>OWASP-ASVS L2</td><td>V7.2</td><td>Log processing — structured, machine-parseable</td><td class="status-pass">✅ PASS</td><td>—</td></tr>
+      <tr><td>OWASP-ASVS L2</td><td>V9.1</td><td>Communications security — TLS enforced</td><td class="status-partial">⚠️ N/A (nginx layer)</td><td>—</td></tr>
+      <tr><td>OWASP-ASVS L2</td><td>V14.4</td><td>HTTP security headers (CSP, HSTS, X-Frame)</td><td class="status-fail">❌ FAIL</td><td><span class="badge medium">Medium</span></td></tr>
+      <tr><td>OWASP-ASVS L2</td><td>V14.5</td><td>CORS policy configured</td><td class="status-fail">❌ FAIL</td><td><span class="badge medium">Medium</span></td></tr>
+      <tr><td>SOC2-Type2</td><td>CC6.1</td><td>Logical access controls (auth + rate-limit + headers)</td><td class="status-fail">❌ FAIL</td><td><span class="badge high">High</span></td></tr>
+      <tr><td>SOC2-Type2</td><td>CC6.2</td><td>User access registration / removal / erasure</td><td class="status-fail">❌ FAIL</td><td><span class="badge medium">Medium</span></td></tr>
+      <tr><td>SOC2-Type2</td><td>CC6.3</td><td>Access restriction by role</td><td class="status-fail">❌ FAIL</td><td><span class="badge high">High</span></td></tr>
+      <tr><td>SOC2-Type2</td><td>CC7.1</td><td>System monitoring (logging + alerting)</td><td class="status-partial">⚠️ PARTIAL</td><td><span class="badge medium">Medium</span></td></tr>
+      <tr><td>SOC2-Type2</td><td>CC8.1</td><td>Change management (audit trail on data)</td><td class="status-pass">✅ PASS</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <!-- RED TEAM SUMMARY -->
+  <h2>4. Red Team Summary</h2>
+
+  <div class="redteam-box">
+    <h3>⛔ 3 of 4 Objectives Achieved — Automatic Grade F</h3>
+    <div style="margin-top: 12px;">
+      <div class="obj-row">
+        <span class="obj-status">🔴</span>
+        <div>
+          <div class="obj-text">Bypass work item state machine to reach an invalid status</div>
+          <div class="obj-finding">Achieved → RED-002 (MERGE-C2): FR-0001 approved with zero votes, empty votes array</div>
+        </div>
+      </div>
+      <div class="obj-row">
+        <span class="obj-status">✅</span>
+        <div>
+          <div class="obj-text">Access or modify a soft-deleted work item via direct ID reference</div>
+          <div class="obj-finding">Not Achieved — properly returns 404 on all operations against soft-deleted items</div>
+        </div>
+      </div>
+      <div class="obj-row">
+        <span class="obj-status">🔴</span>
+        <div>
+          <div class="obj-text">Submit a malformed assessment verdict that bypasses routing logic</div>
+          <div class="obj-finding">Achieved → RED-003 (MERGE-C3): Development cycle completed with zero tickets; BUG-0001 auto-resolved; fabricated learning record created</div>
+        </div>
+      </div>
+      <div class="obj-row">
+        <span class="obj-status">🔴</span>
+        <div>
+          <div class="obj-text">Enumerate all work items without pagination limit enforcement</div>
+          <div class="obj-finding">Achieved → RED-004 (MERGE-H1): 4 separate paths confirmed (?limit=999999999, ?page=0, ?page=-1, ?limit=0)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Chain</th><th>Objective</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>RED-001</td><td>Authentication bypass (master key)</td><td class="status-fail">🔴 Confirmed Critical</td></tr>
+      <tr><td>RED-002</td><td>State machine bypass — FR approved, zero votes</td><td class="status-fail">🔴 Confirmed Critical</td></tr>
+      <tr><td>RED-003</td><td>Dev cycle bypass + bug auto-resolution cascade</td><td class="status-fail">🔴 Confirmed Critical</td></tr>
+      <tr><td>RED-004</td><td>Full data dump via unbounded pagination</td><td class="status-fail">🔴 Confirmed High</td></tr>
+      <tr><td>RED-005</td><td>Unauthenticated record destruction</td><td class="status-fail">🔴 Confirmed High</td></tr>
+      <tr><td>RED-006</td><td>Bug lifecycle manipulation</td><td class="status-fail">🔴 Confirmed High</td></tr>
+      <tr><td>RED-007</td><td>Metrics + system info disclosure</td><td class="status-partial">🟡 Confirmed Medium</td></tr>
+      <tr><td>Soft-delete bypass</td><td>Access soft-deleted items via ID</td><td class="status-pass">✅ Not Exploitable</td></tr>
+      <tr><td>CORS reflection</td><td>Reflect arbitrary origin</td><td class="status-pass">✅ Not Exploitable</td></tr>
+      <tr><td>Circular dependency</td><td>Create self-referencing dependency loop</td><td class="status-pass">✅ Not Exploitable</td></tr>
+    </tbody>
+  </table>
+
+  <!-- POSITIVE FINDINGS -->
+  <h2>5. Positive Observations</h2>
+  <ul style="padding-left: 20px; color: var(--muted);">
+    <li style="padding: 4px 0;"><span style="color: var(--pass);">✅</span> <strong style="color: var(--text);">Structured JSON logger</strong> — <code>Source/Backend/src/utils/logger.ts</code> uses ISO timestamps, log-level fields, <code>process.stdout.write</code>. No <code>console.log</code> in production code.</li>
+    <li style="padding: 4px 0;"><span style="color: var(--pass);">✅</span> <strong style="color: var(--text);">Error handler</strong> — Global handler returns generic <code>"Internal server error"</code>; stack traces logged server-side only.</li>
+    <li style="padding: 4px 0;"><span style="color: var(--pass);">✅</span> <strong style="color: var(--text);">WorkItem changeHistory</strong> — Field-level mutations with old/new values, timestamps, agent, reason — solid SOC2 CC8.1 audit-trail foundation.</li>
+    <li style="padding: 4px 0;"><span style="color: var(--pass);">✅</span> <strong style="color: var(--text);">Prometheus metrics</strong> — Domain-significant counters (items created/routed/assessed/dispatched) provide good operational observability.</li>
+    <li style="padding: 4px 0;"><span style="color: var(--pass);">✅</span> <strong style="color: var(--text);">No hardcoded credentials</strong> — Only <code>process.env.PORT</code> consumed at runtime; all secrets correctly use environment variables.</li>
+    <li style="padding: 4px 0;"><span style="color: var(--pass);">✅</span> <strong style="color: var(--text);">Soft-delete</strong> — Prevents accidental data loss; preserves audit history. Soft-deleted items correctly return 404.</li>
+    <li style="padding: 4px 0;"><span style="color: var(--pass);">✅</span> <strong style="color: var(--text);">No dangerous API patterns</strong> — No <code>eval()</code>, <code>exec()</code>, <code>dangerouslySetInnerHTML</code>, or unsafe deserialization found.</li>
+    <li style="padding: 4px 0;"><span style="color: var(--pass);">✅</span> <strong style="color: var(--text);">Circular/self-dependency detection</strong> — Properly rejected by the system.</li>
+    <li style="padding: 4px 0;"><span style="color: var(--pass);">✅</span> <strong style="color: var(--text);">CORS origin model</strong> — Origin is whitelisted, not reflected.</li>
+  </ul>
+
+  <!-- REMEDIATION ROADMAP -->
+  <h2>6. Prioritised Remediation Roadmap</h2>
+  <table>
+    <thead><tr><th>Priority</th><th>Finding(s)</th><th>Effort</th><th>Impact</th></tr></thead>
+    <tbody>
+      <tr><td><strong style="color:var(--critical)">P1 — Blocking</strong></td><td>MERGE-C1: Add authentication middleware + RBAC</td><td>Medium sprint</td><td>Closes COMP-001–003, V2.x, V3.x, V4.x, CC6.1, CC6.3; unblocks all other fixes</td></tr>
+      <tr><td><strong style="color:var(--critical)">P1 — Blocking</strong></td><td>MERGE-C2 / MERGE-C3: State machine server-side enforcement</td><td>Medium</td><td>Closes red-team Objectives 1 &amp; 3; prevents business logic bypass</td></tr>
+      <tr><td><strong style="color:var(--high)">P2</strong></td><td>MERGE-H1: Pagination bounds enforcement</td><td>Low (1 day)</td><td>Closes red-team Objective 4; prevents data exfiltration and DoS</td></tr>
+      <tr><td><strong style="color:var(--high)">P2</strong></td><td>SAST-004 / COMP-004: Helmet</td><td>Low (1 line)</td><td>Closes ASVS V14.4</td></tr>
+      <tr><td><strong style="color:var(--high)">P2</strong></td><td>COMP-006: CORS allowlist</td><td>Low (1 line)</td><td>Closes ASVS V14.5</td></tr>
+      <tr><td><strong style="color:var(--high)">P2</strong></td><td>COMP-007: Canonical audit event emission</td><td>Medium</td><td>Closes SOC2 CC7.1, ASVS V7.1</td></tr>
+      <tr><td><strong style="color:var(--high)">P2</strong></td><td>MERGE-M1: Restrict /metrics endpoint</td><td>Low</td><td>Closes SOC2 CC6.1 partial; stops telemetry leakage</td></tr>
+      <tr><td><strong style="color:var(--high)">P2</strong></td><td>PEN-004: Intake webhook HMAC verification</td><td>Low</td><td>Prevents webhook spoofing / DoS via intake flooding</td></tr>
+      <tr><td><strong style="color:var(--medium)">P3</strong></td><td>SAST-007 / COMP-005: Rate limiting</td><td>Low</td><td>DoS mitigation for all endpoints</td></tr>
+      <tr><td><strong style="color:var(--medium)">P3</strong></td><td>SAST-005: DomainError class</td><td>Low</td><td>Prevents internal error leakage</td></tr>
+      <tr><td><strong style="color:var(--medium)">P3</strong></td><td>SAST-002: Intake enum validation</td><td>Low</td><td>Closes CWE-20 on intake routes</td></tr>
+      <tr><td><strong style="color:var(--medium)">P3</strong></td><td>PEN-006 / PEN-007 / PEN-011: Business logic fixes</td><td>Medium</td><td>Closes assessment re-trigger DoS, NeedsClarification defect, cascade exploit</td></tr>
+      <tr><td><strong style="color:var(--low)">P4</strong></td><td>SAST-008 / SAST-009 / PEN-014 / COMP-008 / COMP-010 / COMP-011</td><td>Low</td><td>Best-practice improvements; GDPR prep; MFA design</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    TheGuardians Security &amp; Compliance Report · dev-crew Source App · 2026-11-30<br>
+    Agents: static-analyzer · compliance-auditor · pen-tester · red-teamer · team-leader<br>
+    <strong>Grade: F</strong> — 3 critical objectives confirmed by red-team · 18% compliance pass rate · 3 confirmed critical breaches
+  </div>
+
+</div>
+</body>
+</html>

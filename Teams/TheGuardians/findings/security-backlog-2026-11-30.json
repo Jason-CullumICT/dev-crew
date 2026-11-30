@@ -1,0 +1,326 @@
+{
+  "generated": "2026-11-30",
+  "grade": "F",
+  "summary": {
+    "critical": 3,
+    "high": 9,
+    "medium": 12,
+    "low": 7,
+    "compliance_pass_rate_pct": 18,
+    "red_team_objectives_achieved": 3,
+    "red_team_objectives_total": 4,
+    "confirmed_breaches": 6,
+    "theoretical_findings": 25
+  },
+  "grading_rationale": "Automatic F: red-team achieved 3 of 4 critical objectives (confirmed live exploits RED-002, RED-003, RED-004). Compliance pass rate 18% — below all passing thresholds (A=90%, B=75%, C=60%).",
+  "process_note": "Pen-tester analyzed Source/Backend/ but the running service is portal/Backend/. PEN-IDs describe vulnerabilities in non-running code. The root vulnerability class (absent authentication) is independently confirmed in both codebases by red-team. Future runs must derive target path from docker-compose.test.yml.",
+  "findings": [
+    {
+      "id": "MERGE-C1",
+      "title": "Complete Authentication Bypass — All Endpoints Publicly Accessible",
+      "severity": "Critical",
+      "status": "Confirmed (Live Exploit)",
+      "source": "red-teamer, pen-tester, static-analyzer, compliance-auditor",
+      "source_ids": ["RED-001", "PEN-001", "SAST-001", "COMP-001", "COMP-002", "COMP-003"],
+      "cwe": ["CWE-306"],
+      "owasp": "A01: Broken Access Control, A07: Identification and Authentication Failures",
+      "remediation": "Add authentication middleware (express-jwt, passport, or identity provider) before all route registrations. Implement RBAC with roles: viewer, reviewer, approver, dispatcher, admin. Add session timeout (15 min idle, 8 hr absolute) and POST /auth/logout. For webhooks, require HMAC signature verification with shared secret from env vars."
+    },
+    {
+      "id": "MERGE-C2",
+      "title": "State Machine / Business Logic Bypass — Feature Request Approved with Zero Votes",
+      "severity": "Critical",
+      "status": "Confirmed (Live Exploit)",
+      "source": "red-teamer, pen-tester",
+      "source_ids": ["RED-002", "PEN-002", "PEN-008"],
+      "cwe": ["CWE-284", "CWE-693"],
+      "owasp": "A01: Broken Access Control",
+      "remediation": "Remove or gate force-approve endpoint behind authentication and admin role. Enforce state-machine transitions server-side with pre-condition validation (minimum votes, assessment scores). Accept only action verbs, never direct status values. Remove overrideRoute fast-track or restrict to authenticated admins."
+    },
+    {
+      "id": "MERGE-C3",
+      "title": "Development Cycle Bypass + Bug Auto-Resolution Cascade",
+      "severity": "Critical",
+      "status": "Confirmed (Live Exploit)",
+      "source": "red-teamer",
+      "source_ids": ["RED-003"],
+      "cwe": ["CWE-284"],
+      "owasp": "A01: Broken Access Control",
+      "remediation": "Gate POST /api/cycles/:id/complete behind authentication. Require at least one linked ticket in Completed status and at least one committed spec review before accepting completion. Validate that associated bugs have human-acknowledged resolutions before the auto-cascade fires."
+    },
+    {
+      "id": "MERGE-H1",
+      "title": "Unbounded Pagination / Full Data Dump in One Request",
+      "severity": "High",
+      "status": "Confirmed (Live Exploit)",
+      "source": "red-teamer, pen-tester, static-analyzer",
+      "source_ids": ["RED-004", "PEN-005", "PEN-010", "PEN-012", "SAST-003"],
+      "cwe": ["CWE-400", "CWE-20"],
+      "owasp": "A01: Broken Access Control",
+      "remediation": "Enforce limit = Math.min(Math.max(1, rawLimit || 20), 100) and page = Math.max(1, rawPage || 1) on all list endpoints. Add pagination to /api/dashboard/queue. Reject non-positive limit/page values with 400 Bad Request."
+    },
+    {
+      "id": "MERGE-H2",
+      "title": "Unauthenticated Record Destruction via Sequential ID Enumeration",
+      "severity": "High",
+      "status": "Confirmed (Live Exploit)",
+      "source": "red-teamer, pen-tester",
+      "source_ids": ["RED-005", "PEN-003"],
+      "cwe": ["CWE-306", "CWE-284"],
+      "owasp": "A01: Broken Access Control",
+      "remediation": "Require authentication for all DELETE and state-transition endpoints. Switch to UUID v4 or ULID for all public-facing IDs. Add soft-delete with admin-only hard-delete capability. Rate-limit deletion operations."
+    },
+    {
+      "id": "MERGE-H3",
+      "title": "Bug Lifecycle Manipulation Without Credentials",
+      "severity": "High",
+      "status": "Confirmed (Live Exploit)",
+      "source": "red-teamer",
+      "source_ids": ["RED-006"],
+      "cwe": ["CWE-306"],
+      "owasp": "A01: Broken Access Control",
+      "remediation": "Authentication gates from MERGE-C1 block this once applied. Gate triage actions behind a minimum reviewer role. Log actor identity on every triage event."
+    },
+    {
+      "id": "PEN-004",
+      "title": "Intake Webhook Spoofing — No HMAC or Shared-Secret Verification",
+      "severity": "High",
+      "status": "Theoretical",
+      "source": "pen-tester",
+      "source_ids": ["PEN-004"],
+      "cwe": ["CWE-345"],
+      "owasp": "A08: Software and Data Integrity Failures",
+      "remediation": "Implement HMAC-SHA256 signature verification against an env-var shared secret for each intake source. Validate the X-Zendesk-Signature (or equivalent) header. Apply strict rate limiting (20 req/min) per source IP."
+    },
+    {
+      "id": "PEN-006",
+      "title": "Assessment Re-Trigger Unlimited — Growing assessments Array",
+      "severity": "High",
+      "status": "Theoretical",
+      "source": "pen-tester",
+      "source_ids": ["PEN-006"],
+      "cwe": ["CWE-400"],
+      "owasp": "A01: Broken Access Control",
+      "remediation": "Allow at most one pending assessment per work item. Check for existing active assessment before creating new one; return 409 Conflict if one is pending. Add maximum assessment history cap."
+    },
+    {
+      "id": "COMP-002",
+      "title": "No Role-Based Access Control — All Actions Available to All Callers",
+      "severity": "High",
+      "status": "Theoretical",
+      "source": "compliance-auditor",
+      "source_ids": ["COMP-002"],
+      "framework": "OWASP-ASVS V4.1 / V4.2, SOC2 CC6.3",
+      "remediation": "Define roles: viewer, reviewer, approver, dispatcher, admin. Gate destructive/privileged actions behind role-checks in route middleware. Log authenticated actor identity on every state-changing operation."
+    },
+    {
+      "id": "COMP-003",
+      "title": "No Session Management — No Timeout, No Logout",
+      "severity": "High",
+      "status": "Theoretical",
+      "source": "compliance-auditor",
+      "source_ids": ["COMP-003"],
+      "framework": "OWASP-ASVS V3.2 / V3.3 / V3.4",
+      "remediation": "Implement session management with 15-minute idle timeout and 8-hour absolute expiry when adding authentication. Implement POST /auth/logout that invalidates the session server-side."
+    },
+    {
+      "id": "COMP-007",
+      "title": "Required Audit Events Never Emitted — login_attempt, permission_denied, data_export Missing",
+      "severity": "High",
+      "status": "Theoretical",
+      "source": "compliance-auditor",
+      "source_ids": ["COMP-007"],
+      "framework": "SOC2 CC7.1, OWASP-ASVS V7.1",
+      "remediation": "Introduce a dedicated audit.log() function emitting structured entries with an event_type field. Emit state_transition events on every status change. Add login_attempt and permission_denied once auth exists. Add explicit export log on dashboard reads."
+    },
+    {
+      "id": "PEN-011",
+      "title": "Mass Cascade Auto-Dispatch — Reject One Item to Dispatch All Dependents",
+      "severity": "High",
+      "status": "Theoretical",
+      "source": "pen-tester",
+      "source_ids": ["PEN-011"],
+      "cwe": ["CWE-284"],
+      "owasp": "A01: Broken Access Control",
+      "remediation": "Rate-limit cascade: dispatch at most N items per cascade event. Require explicit confirmation for bulk-dispatch above a threshold. Log the cascade trigger event with the full list of affected items."
+    },
+    {
+      "id": "MERGE-M1",
+      "title": "Prometheus /metrics Endpoint — Unauthenticated Internal Telemetry Exposure",
+      "severity": "Medium",
+      "status": "Confirmed",
+      "source": "red-teamer, static-analyzer, pen-tester, compliance-auditor",
+      "source_ids": ["RED-007", "SAST-006", "PEN-009", "COMP-009"],
+      "cwe": ["CWE-200"],
+      "framework": "SOC2 CC6.1, OWASP-ASVS V4.1",
+      "remediation": "Restrict /metrics to 127.0.0.1 only via a separate internal port, or add token-based middleware (X-Metrics-Token: $METRICS_TOKEN). Apply authentication to /api/learnings and /api/pipeline-runs."
+    },
+    {
+      "id": "SAST-004",
+      "title": "No HTTP Security Headers — Helmet Not Installed",
+      "severity": "Medium",
+      "status": "Theoretical",
+      "source": "static-analyzer, compliance-auditor",
+      "source_ids": ["SAST-004", "COMP-004"],
+      "cwe": ["CWE-693"],
+      "framework": "OWASP-ASVS V14.4",
+      "remediation": "npm install helmet && app.use(helmet()) as the first middleware in app.ts."
+    },
+    {
+      "id": "SAST-007",
+      "title": "No Rate Limiting on Any Endpoint — DoS via Intake Flooding",
+      "severity": "Medium",
+      "status": "Theoretical",
+      "source": "static-analyzer, compliance-auditor",
+      "source_ids": ["SAST-007", "COMP-005"],
+      "cwe": ["CWE-770"],
+      "framework": "OWASP-ASVS V4.1",
+      "remediation": "npm install express-rate-limit. Apply global 100 req/60s and stricter 20 req/60s for intake endpoints."
+    },
+    {
+      "id": "SAST-005",
+      "title": "Raw err.message Returned to Clients in 500 Responses",
+      "severity": "Medium",
+      "status": "Theoretical",
+      "source": "static-analyzer",
+      "source_ids": ["SAST-005"],
+      "cwe": ["CWE-209"],
+      "file": "Source/Backend/src/routes/workflow.ts",
+      "remediation": "Introduce a DomainError class. Surface only DomainError.message to clients; return 'Internal server error' for all other exception types."
+    },
+    {
+      "id": "SAST-002",
+      "title": "Intake Routes Skip Enum Validation — Arbitrary Type/Priority Stored",
+      "severity": "Medium",
+      "status": "Theoretical",
+      "source": "static-analyzer",
+      "source_ids": ["SAST-002"],
+      "cwe": ["CWE-20"],
+      "file": "Source/Backend/src/routes/intake.ts",
+      "remediation": "Add Object.values(WorkItemType).includes(body.type) guard to both intake handlers, matching the validation in routes/workItems.ts."
+    },
+    {
+      "id": "COMP-006",
+      "title": "No CORS Policy — Accepts Cross-Origin Requests from Any Origin",
+      "severity": "Medium",
+      "status": "Theoretical",
+      "source": "compliance-auditor, pen-tester",
+      "source_ids": ["COMP-006", "PEN-015"],
+      "framework": "OWASP-ASVS V14.5",
+      "remediation": "npm install cors && app.use(cors({ origin: ['http://localhost:5173'] }))."
+    },
+    {
+      "id": "PEN-007",
+      "title": "NeedsClarification Verdict Silently Treated as Hard Reject",
+      "severity": "Medium",
+      "status": "Theoretical",
+      "source": "pen-tester",
+      "source_ids": ["PEN-007"],
+      "cwe": ["CWE-840"],
+      "remediation": "Add a distinct needs_clarification state to the state machine. Route items with this verdict to a clarification queue rather than rejection."
+    },
+    {
+      "id": "COMP-010",
+      "title": "MFA Not Supported for Privileged Operations",
+      "severity": "Medium",
+      "status": "Theoretical",
+      "source": "compliance-auditor",
+      "source_ids": ["COMP-010"],
+      "framework": "OWASP-ASVS V2.8",
+      "remediation": "Include TOTP/FIDO2 MFA for approver and dispatcher roles when implementing auth. Consider Auth0, Keycloak, or Cognito with built-in MFA."
+    },
+    {
+      "id": "PEN-010",
+      "title": "Dashboard Queue No Pagination",
+      "severity": "Medium",
+      "status": "Theoretical",
+      "source": "pen-tester",
+      "source_ids": ["PEN-010"],
+      "cwe": ["CWE-400"],
+      "remediation": "Add pagination parameters to /api/dashboard/queue endpoint, identical to workItems pagination pattern."
+    },
+    {
+      "id": "PEN-012",
+      "title": "Negative/Zero Pagination Parameters Produce Unexpected Behaviors",
+      "severity": "Medium",
+      "status": "Theoretical",
+      "source": "pen-tester",
+      "source_ids": ["PEN-012"],
+      "cwe": ["CWE-20"],
+      "remediation": "Validate and clamp all pagination parameters: reject non-positive values with 400 Bad Request."
+    },
+    {
+      "id": "SAST-008",
+      "title": "Weak PRNG ($RANDOM + MD5) for CI Branch Name",
+      "severity": "Low",
+      "status": "Theoretical",
+      "source": "static-analyzer",
+      "source_ids": ["SAST-008"],
+      "cwe": ["CWE-338"],
+      "file": ".github/workflows/run-guardians.yml:73",
+      "remediation": "Replace $RANDOM | md5sum with openssl rand -hex 3."
+    },
+    {
+      "id": "SAST-009",
+      "title": "iframe Defaults to Plaintext HTTP URL, No sandbox Attribute",
+      "severity": "Low",
+      "status": "Theoretical",
+      "source": "static-analyzer",
+      "source_ids": ["SAST-009"],
+      "cwe": ["CWE-319"],
+      "file": "Source/Frontend/src/pages/DebugPortalPage.tsx:5",
+      "remediation": "Add sandbox='allow-scripts allow-same-origin allow-forms' to the iframe. Document VITE_PORTAL_URL must be HTTPS in non-localhost environments."
+    },
+    {
+      "id": "PEN-014",
+      "title": "Sequential Enumerable Document IDs",
+      "severity": "Low",
+      "status": "Theoretical",
+      "source": "pen-tester",
+      "source_ids": ["PEN-014"],
+      "cwe": ["CWE-200"],
+      "remediation": "Switch to UUID v4 or ULID for all public-facing IDs."
+    },
+    {
+      "id": "COMP-008",
+      "title": "No Hard-Delete / Right-to-Erasure Mechanism",
+      "severity": "Low",
+      "status": "Theoretical",
+      "source": "compliance-auditor",
+      "source_ids": ["COMP-008"],
+      "framework": "GDPR Art. 17, SOC2 CC6.2",
+      "remediation": "Add hardDelete(id) to workItemStore.ts. Document data classification and establish a 30-day erasure-request process if users are introduced."
+    },
+    {
+      "id": "COMP-011",
+      "title": "State Transition Logs Lack Actor Identity Field",
+      "severity": "Low",
+      "status": "Theoretical",
+      "source": "compliance-auditor",
+      "source_ids": ["COMP-011"],
+      "framework": "SOC2 CC7.1, OWASP-ASVS V7.1",
+      "remediation": "Inject req.user.id into all state-changing log entries and changeHistory entries once authentication is in place."
+    }
+  ],
+  "compliance_matrix": {
+    "total_controls": 11,
+    "passed": 2,
+    "failed": 9,
+    "partial": 2,
+    "pass_rate_pct": 18,
+    "details": [
+      { "framework": "OWASP-ASVS L2", "control": "V2.1/V2.2", "description": "Authentication", "status": "FAIL" },
+      { "framework": "OWASP-ASVS L2", "control": "V3.2/V3.3", "description": "Session management", "status": "FAIL" },
+      { "framework": "OWASP-ASVS L2", "control": "V4.1/V4.2", "description": "Access control", "status": "FAIL" },
+      { "framework": "OWASP-ASVS L2", "control": "V7.1", "description": "Audit events", "status": "PARTIAL" },
+      { "framework": "OWASP-ASVS L2", "control": "V7.2", "description": "Structured logging", "status": "PASS" },
+      { "framework": "OWASP-ASVS L2", "control": "V14.4", "description": "HTTP security headers", "status": "FAIL" },
+      { "framework": "OWASP-ASVS L2", "control": "V14.5", "description": "CORS policy", "status": "FAIL" },
+      { "framework": "SOC2-Type2", "control": "CC6.1", "description": "Logical access controls", "status": "FAIL" },
+      { "framework": "SOC2-Type2", "control": "CC6.2", "description": "User access registration/removal", "status": "FAIL" },
+      { "framework": "SOC2-Type2", "control": "CC6.3", "description": "Access restriction by role", "status": "FAIL" },
+      { "framework": "SOC2-Type2", "control": "CC7.1", "description": "System monitoring", "status": "PARTIAL" },
+      { "framework": "SOC2-Type2", "control": "CC8.1", "description": "Change management audit trail", "status": "PASS" }
+    ]
+  }
+}

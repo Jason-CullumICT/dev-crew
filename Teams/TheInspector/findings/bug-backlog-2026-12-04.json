@@ -1,0 +1,401 @@
+{
+  "audit_id": "run-20261204-031007",
+  "audit_date": "2026-12-04",
+  "grade": "D",
+  "branch": "audit/inspector-2026-12-04-6789ab",
+  "report_html": "Teams/TheInspector/findings/audit-2026-12-04-D.html",
+  "summary": {
+    "total_findings": 29,
+    "p1": 7,
+    "p2": 15,
+    "p3": 6,
+    "p4": 1,
+    "escalated_to_guardians": 6,
+    "fixed_since_prior": 0,
+    "spec_coverage_active_plan": "100% (ghost coverage on FR-dependency-search)",
+    "spec_coverage_real": "93%"
+  },
+  "grading_applied": {
+    "threshold_A": { "max_p1": 0, "max_p2": 3, "min_spec_coverage": 80 },
+    "threshold_B": { "max_p1": 0, "max_p2": 8, "min_spec_coverage": 60 },
+    "threshold_C": { "max_p1": 2, "max_p2": 15, "min_spec_coverage": 40 },
+    "threshold_D": { "max_p1": 999 },
+    "actual_p1": 7,
+    "actual_p2": 15,
+    "result": "D — 7 P1 findings exceed C threshold of max_p1=2"
+  },
+  "escalations": [
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "category": "CVE / Authorization Bypass",
+      "title": "proxy-addr IP Spoofing — CVSS 9.1",
+      "package": "proxy-addr < 2.0.8",
+      "cves": ["CWE-290", "CWE-348", "CWE-697"],
+      "cvss": 9.1,
+      "affected_projects": ["Source/Backend", "platform/orchestrator", "portal/Backend", "portal/Frontend"],
+      "fix": "npm update proxy-addr to >=2.0.8",
+      "escalate_to": "TheGuardians",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-002",
+      "severity": "P1",
+      "category": "CVE / Code Injection",
+      "title": "Handlebars JavaScript Injection via @partial-block — CVSS 8.1",
+      "package": "handlebars >= 4.0.0 <= 4.7.8",
+      "cves": ["CWE-94", "CWE-843"],
+      "cvss": 8.1,
+      "affected_projects": ["Source/Backend"],
+      "fix": "npm update handlebars to >4.7.8",
+      "escalate_to": "TheGuardians",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-003",
+      "severity": "P1",
+      "category": "CVE / Command Injection",
+      "title": "cross-spawn Command Injection on Windows",
+      "package": "cross-spawn >= 7.0.0 < 7.1.0",
+      "cves": ["CWE-78"],
+      "affected_projects": ["Source/Backend", "platform/orchestrator", "portal/Backend", "portal/Frontend"],
+      "fix": "npm update cross-spawn to >=7.1.0",
+      "escalate_to": "TheGuardians",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-004",
+      "severity": "P1",
+      "category": "CVE / Remote Code Execution",
+      "title": "Tinypool Prototype Pollution → RCE",
+      "package": "tinypool <= 2.1.0",
+      "cves": ["CWE-1321"],
+      "affected_projects": ["Source/Frontend", "portal/Backend", "portal/Frontend"],
+      "fix": "npm update tinypool to >2.1.0",
+      "escalate_to": "TheGuardians",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-005",
+      "severity": "P1",
+      "category": "CVE / Code Injection",
+      "title": "Protobufjs Code Injection via bytes field defaults",
+      "package": "protobufjs <= 7.5.5",
+      "cves": ["CWE-94"],
+      "affected_projects": ["platform/orchestrator", "portal/Backend"],
+      "fix": "npm update protobufjs to >7.5.5",
+      "escalate_to": "TheGuardians",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-006",
+      "severity": "P1",
+      "category": "CVE / Code Injection + Path Traversal",
+      "title": "Vitest unauthenticated mock injection + path traversal (Direct Dependency)",
+      "package": "vitest >= 2.1.0-beta.7 < 4.1.12",
+      "cves": ["CWE-94", "CWE-116", "CWE-306", "CWE-22"],
+      "affected_projects": ["Source/Frontend", "portal/Frontend", "portal/Backend"],
+      "fix": "npm update vitest to >=4.1.12 (or v5)",
+      "escalate_to": "TheGuardians",
+      "status": "NEW"
+    }
+  ],
+  "fixer_backlog": [
+    {
+      "id": "QO-001",
+      "severity": "P1",
+      "category": "spec-drift / unimplemented-endpoint",
+      "title": "FR-dependency-search route not wired — DependencyPicker non-functional",
+      "file": "Source/Backend/src/app.ts",
+      "failure_scenario": "User opens DependencyPicker → GET /api/search → 404 → feature non-functional",
+      "recommendation": "Create Source/Backend/src/routes/search.ts; register in app.ts; implement until search.test.ts passes",
+      "assignee": "TheFixer",
+      "priority": "block-deployment",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-002",
+      "severity": "P2",
+      "category": "architecture-violation",
+      "title": "Route handlers bypass service layer (~20 direct store call sites)",
+      "file": "Source/Backend/src/routes/workItems.ts, workflow.ts, intake.ts",
+      "failure_scenario": "Store semantic change must be tracked across each route individually → missed cases and regressions",
+      "recommendation": "Create workItemService.ts wrapping store; update all 3 route files",
+      "assignee": "TheFixer",
+      "priority": "this-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-003",
+      "severity": "P2",
+      "category": "pattern-violation",
+      "title": "Traceability enforcer non-deterministic (selects target by filesystem mtime)",
+      "file": "tools/traceability-enforcer.py:49-57",
+      "failure_scenario": "Touch any plan's requirements.md → enforcer silently switches target → 7 false-positive CI failures",
+      "recommendation": "Pin CLAUDE.md gate to --plan self-judging-workflow; tighten regex to FR-[A-Z]+-\\d+",
+      "assignee": "solo-session",
+      "priority": "next-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-004",
+      "severity": "P2",
+      "category": "spec-drift",
+      "title": "FR-TMP-* in platform/ outside enforcer scope; FR-TMP-008 missing Verifies comment",
+      "file": "tools/traceability-enforcer.py:78 / platform/Dockerfile.worker",
+      "failure_scenario": "Agent removes Playwright install step → enforcer sees no failure → E2E silently broken",
+      "recommendation": "Add platform/ to source_dirs; add // Verifies: FR-TMP-008 to Dockerfile.worker; regenerate spec-drift-report.json",
+      "assignee": "solo-session",
+      "priority": "next-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-007",
+      "severity": "P2",
+      "category": "CVE / DoS",
+      "title": "body-parser DoS via trailing bytes in compressed request (CVSS 7.5)",
+      "package": "body-parser < 1.20.9",
+      "affected_projects": ["Source/Backend", "platform/orchestrator", "portal/Backend"],
+      "fix": "npm update body-parser to >=1.20.9",
+      "assignee": "TheFixer",
+      "priority": "this-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-008",
+      "severity": "P2",
+      "category": "CVE / DoS",
+      "title": "browserslist unbounded memory growth + prototype-pollution crash",
+      "package": "browserslist <= 4.28.6",
+      "affected_projects": ["Source/Backend", "Source/Frontend"],
+      "fix": "npm update browserslist to >4.28.6",
+      "assignee": "TheFixer",
+      "priority": "next-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-009",
+      "severity": "P2",
+      "category": "CVE / DoS",
+      "title": "brace-expansion — 5 DoS vectors (exponential, OOM, quadratic processing)",
+      "package": "brace-expansion < 1.1.21",
+      "affected_projects": ["Source/Backend", "Source/Frontend"],
+      "fix": "npm update brace-expansion to >=1.1.21",
+      "assignee": "TheFixer",
+      "priority": "this-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-010",
+      "severity": "P2",
+      "category": "CVE / Resource Leak",
+      "title": "form-data open file descriptor leak in error conditions",
+      "package": "form-data",
+      "affected_projects": ["Source/Frontend", "portal/Backend", "portal/Frontend"],
+      "fix": "npm update form-data to latest stable",
+      "assignee": "TheFixer",
+      "priority": "next-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-011",
+      "severity": "P2",
+      "category": "CVE / Code Injection",
+      "title": "js-yaml arbitrary code execution via YAML gadget chains",
+      "package": "js-yaml",
+      "affected_projects": ["Source/Backend", "portal/Backend"],
+      "fix": "npm update js-yaml to latest stable",
+      "assignee": "TheFixer",
+      "priority": "next-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-012",
+      "severity": "P2",
+      "category": "CVE / Open Redirect",
+      "title": "React Router open redirect via protocol-relative URL (CWE-601)",
+      "package": "@remix-run/router >= 1.3.0 < 1.23.3",
+      "affected_projects": ["Source/Frontend"],
+      "fix": "npm update react-router-dom to >=6.23.3",
+      "assignee": "TheFixer",
+      "priority": "next-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-013",
+      "severity": "P2",
+      "category": "CVE / ReDoS",
+      "title": "path-to-regexp ReDoS via crafted route patterns (CVSS 7.5)",
+      "package": "path-to-regexp < 0.1.13",
+      "affected_projects": ["platform/orchestrator"],
+      "fix": "npm update path-to-regexp to >=0.1.13",
+      "assignee": "TheFixer",
+      "priority": "next-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-014",
+      "severity": "P2",
+      "category": "CVE / Weak Randomness",
+      "title": "nanoid insufficient entropy on some platforms",
+      "package": "nanoid",
+      "affected_projects": ["Source/Frontend"],
+      "fix": "npm update nanoid to latest stable",
+      "assignee": "TheFixer",
+      "priority": "next-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-015",
+      "severity": "P2",
+      "category": "CVE / Code Injection",
+      "title": "postcss arbitrary file read + code injection via source map URL",
+      "package": "postcss",
+      "affected_projects": ["Source/Frontend"],
+      "fix": "npm update postcss to latest stable",
+      "assignee": "TheFixer",
+      "priority": "next-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-016",
+      "severity": "P2",
+      "category": "CVE / Prototype Pollution",
+      "title": "source-map-js prototype pollution in JSON key parsing",
+      "package": "source-map-js",
+      "affected_projects": ["Source/Frontend"],
+      "fix": "npm update source-map-js to latest stable",
+      "assignee": "TheFixer",
+      "priority": "next-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-017",
+      "severity": "P2",
+      "category": "CVE / Protocol Bypass",
+      "title": "ws WebSocket message masking/compression protocol bypass",
+      "package": "ws",
+      "affected_projects": ["Source/Frontend"],
+      "fix": "npm update ws to latest stable",
+      "assignee": "TheFixer",
+      "priority": "next-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-019",
+      "severity": "P2",
+      "category": "Outdated",
+      "title": "vitest v2.0.5 — 3 major versions behind v5; spans 3 known security fixes",
+      "package": "vitest@2.0.5 (available: v5.1.2+)",
+      "affected_projects": ["Source/Frontend"],
+      "fix": "npm update vitest to ^5.1.2",
+      "assignee": "TheFixer",
+      "priority": "next-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-005",
+      "severity": "P3",
+      "category": "architecture-violation",
+      "title": "OpenTelemetry not implemented (CLAUDE.md architecture rule)",
+      "file": "Source/Backend/package.json",
+      "recommendation": "Add @opentelemetry/sdk-node + auto-instrumentations-node, or document exemption in CLAUDE.md",
+      "assignee": "TheFixer or solo-session",
+      "priority": "next-sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-006",
+      "severity": "P3",
+      "category": "doc-stale",
+      "title": "spec-drift-report.json stale — false 0% FR-TMP coverage",
+      "file": "spec-drift-report.json",
+      "recommendation": "Delete or regenerate with expanded scanner covering both Source/ and platform/",
+      "assignee": "solo-session",
+      "priority": "backlog",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-007",
+      "severity": "P3",
+      "category": "pattern-violation",
+      "title": "eslint-disable suppressions without inline justification",
+      "file": "Source/Frontend/src/hooks/useWorkItems.ts:63 / Source/Frontend/src/components/DependencyPicker.tsx:82",
+      "recommendation": "Add inline comment explaining why the dep-array suppression is safe",
+      "assignee": "TheFixer",
+      "priority": "backlog",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-018",
+      "severity": "P3",
+      "category": "CVE / Info Disclosure",
+      "title": "@babel/core arbitrary file read via sourceMappingURL path traversal",
+      "package": "@babel/core <= 7.29.0",
+      "affected_projects": ["Source/Backend", "Source/Frontend", "portal/Backend", "portal/Frontend"],
+      "fix": "npm update @babel/core to >7.29.0",
+      "assignee": "TheFixer",
+      "priority": "backlog",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-020",
+      "severity": "P3",
+      "category": "Supply Chain Risk",
+      "title": "portal/Backend has 62 CVEs (5 critical) — heaviest dep footprint",
+      "file": "portal/Backend/package.json",
+      "recommendation": "Audit whether portal/Backend should mirror Source/Backend dep tree; consolidate",
+      "assignee": "TheFixer",
+      "priority": "backlog",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-021",
+      "severity": "P3",
+      "category": "Dep Duplication",
+      "title": "Multiple vitest + jest versions across projects",
+      "affected_projects": ["Source/Frontend", "portal/Frontend", "portal/Backend"],
+      "recommendation": "Standardize on single vitest version across all projects",
+      "assignee": "TheFixer",
+      "priority": "backlog",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-008",
+      "severity": "P4",
+      "category": "traceability",
+      "title": "Config/tooling files lack Verifies comments (nit)",
+      "file": "Source/Frontend/vite.config.ts + 3 others",
+      "recommendation": "Optional — no production impact",
+      "assignee": "TheFixer",
+      "priority": "backlog",
+      "status": "NEW"
+    }
+  ],
+  "cross_reference_map": [
+    {
+      "root_cause": "Stale Express middleware stack",
+      "findings": ["DEP-001", "DEP-007", "DEP-009"],
+      "single_fix": "npm update proxy-addr body-parser brace-expansion across all projects",
+      "resolves": "1 P1 + 2 P2 across 4 projects"
+    },
+    {
+      "root_cause": "Test-infrastructure CVE cluster",
+      "findings": ["DEP-004", "DEP-006", "DEP-019"],
+      "single_fix": "Upgrade vitest >=4.1.12 (or v5), tinypool >2.1.0 in all test projects",
+      "resolves": "2 P1 + 1 P2 across 3 projects"
+    },
+    {
+      "root_cause": "Traceability tooling blindspot",
+      "findings": ["QO-003", "QO-004", "QO-006"],
+      "single_fix": "Pin enforcer --plan flag; expand to platform/; regenerate spec-drift-report.json",
+      "resolves": "3 P2/P3 — improves CI reliability permanently"
+    },
+    {
+      "root_cause": "Missing service layer abstraction",
+      "findings": ["QO-001", "QO-002"],
+      "single_fix": "Create workItemService.ts + searchService.ts; wire both into routes",
+      "resolves": "1 P1 + 1 P2 — reduces future store-change blast radius"
+    }
+  ]
+}

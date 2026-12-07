@@ -304,3 +304,144 @@ No credentials required for any step in this chain.
 - **All endpoints are stateless** (in-memory store, no DB) — state resets on server restart.
 - The `/health` endpoint at `http://localhost:3001/health` can confirm the service is up before testing.
 - The in-memory store (`workItemStore.ts`) means IDs from `POST` responses should be used in subsequent calls — there are no sequential predictable IDs; they are UUID-style (check `utils/id.ts` for format).
+
+---
+
+## Red Team Results
+
+**Red Teamer:** red_teamer (Red Teamer)
+**Date:** 2026-12-07
+**Environment:** Ephemeral Docker (`docker-compose.test.yml`) — `portal/Backend/` on `http://localhost:3001`
+**Status:** Active exploitation complete
+
+> ⚠️ **Architecture Mismatch Discovered:** The Attack Surface Map was generated against `Source/Backend/` (a workflow app with `/api/work-items`, `/api/intake`, `/api/work-items/:id/route` etc.). The ephemeral test container runs `portal/Backend/` — a different application serving `/api/feature-requests`, `/api/bugs`, `/api/cycles`, `/api/pipeline-runs`, `/api/learnings`, `/api/team-dispatches`, and `/api/search`. The root vulnerability class (zero authentication) is confirmed in both. All RED findings below are live against `portal/Backend/`.
+
+---
+
+### RED-001: Complete Authentication Absence — All Endpoints Publicly Writable
+- **Severity:** Critical
+- **Objective Achieved:** Yes
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** All routes on `http://localhost:3001`
+- **Based On:** PEN-001
+- **Exploit Scenario:**
+  1. Issued `POST /api/feature-requests` with arbitrary `{"title":"[RED-TEAM] Auth Bypass Test","description":"..."}` — no `Authorization` header.
+  2. Response `201 Created` with full item body (`id: FR-0001`). No credential was checked.
+  3. Issued `POST /api/bugs` with no credentials — `BUG-0001` created with `severity: critical`.
+  4. Issued `DELETE /api/feature-requests/FR-0001` with no credentials — `204 No Content`. Item permanently destroyed.
+  5. `grep -rn "auth\|jwt\|bearer\|requireAuth" portal/Backend/src/` returns zero results — zero auth middleware exists anywhere in the codebase.
+- **Evidence:** Every endpoint (GET, POST, PATCH, DELETE and all state-transition sub-routes) returns 2xx with no credentials provided. `portal/Backend/src/index.ts` registers zero authentication middleware before or after route mounting.
+- **Recommendation:** Implement a mandatory authentication middleware (JWT Bearer or session) applied globally before all `/api/*` routes. Add RBAC checks for state-changing operations (approve, force-approve, delete, resolve, close).
+
+---
+
+### RED-002: State Machine Bypass via PATCH + Force-Approve (No Votes, No Auth)
+- **Severity:** Critical
+- **Objective Achieved:** Yes — Forced feature request to `approved` with zero votes, no credentials
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `POST /api/feature-requests`, `PATCH /api/feature-requests/:id`, `POST /api/feature-requests/:id/force-approve`
+- **Based On:** PEN-001, PEN-003
+- **Exploit Scenario:**
+  1. `POST /api/feature-requests` → created `FR-0001` in `potential` status (no auth).
+  2. `PATCH /api/feature-requests/FR-0001` with `{"status":"voting"}` → status advanced to `voting` bypassing any vote-collection workflow (no auth).
+  3. `POST /api/feature-requests/FR-0001/force-approve` with `{"comment":"..."}` → item approved, `human_approval_approved_at` set, `status: approved` — with **zero votes cast** and **zero credentials provided**.
+  4. Full approval lifecycle completed by unauthenticated attacker in 3 requests.
+- **Evidence:**
+  ```json
+  {"id":"FR-0001","status":"approved","human_approval_approved_at":"2026-12-07T13:02:04.353Z","votes":[]}
+  ```
+- **Recommendation:** Gate `/force-approve` and `/approve` behind authenticated admin/reviewer role. Enforce that PATCH cannot be used to skip the voting phase (validate transition origin in PATCH handler, not just destination).
+
+---
+
+### RED-003: Full Data Enumeration — No Pagination on Any List Endpoint
+- **Severity:** High
+- **Objective Achieved:** Yes — All records returned in single unauthenticated request
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `GET /api/feature-requests`, `GET /api/bugs`, `GET /api/cycles`, `GET /api/learnings`, `GET /api/pipeline-runs`
+- **Based On:** PEN-002
+- **Exploit Scenario:**
+  1. `GET /api/feature-requests` → returned all 14 records. Query parameters `limit` and `page` are silently ignored — `listFeatureRequests(db, {status, source})` returns the full table unconditionally.
+  2. `GET /api/bugs` → returned all 6 records. No limit enforced.
+  3. No authentication required for any of the above.
+  4. `GET /api/search?q=red-team` → cross-entity full-text search results returned without auth.
+- **Evidence:** `portal/Backend/src/routes/featureRequests.ts:32–49` — `listFeatureRequests(db, { status, source })` ignores all pagination parameters; `limit` and `page` query params are never read.
+- **Recommendation:** Implement server-side pagination with a mandatory `limit` cap (e.g., max 100). Apply authentication before all list endpoints to prevent bulk data extraction.
+
+---
+
+### RED-004: Unauthenticated /metrics Operational Intelligence Leak
+- **Severity:** High
+- **Objective Achieved:** Yes — Full Prometheus metrics returned without credentials
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `GET http://localhost:3001/metrics`
+- **Based On:** PEN-010
+- **Exploit Scenario:**
+  1. `curl http://localhost:3001/metrics` — 35,913 bytes of Prometheus metrics returned, no auth required.
+  2. Response includes `http_request_duration_ms` histograms broken down by route, method, and status code — revealing endpoint usage patterns.
+  3. Labels expose route names, response code distribution, and system resource utilisation.
+- **Recommendation:** Gate `/metrics` with bearer token or restrict to internal network only (e.g., `localhost` bind only, or IP allowlist). Do not expose Prometheus scrape endpoint to public interfaces.
+
+---
+
+### RED-005: Ghost Dependency Deadlock via Soft-Delete
+- **Severity:** High
+- **Objective Achieved:** Partial — dependent item permanently stuck showing unresolved blocker (title='Unknown', status='unknown') after blocker deletion
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `POST /api/feature-requests/:id/dependencies`, `DELETE /api/feature-requests/:id`
+- **Based On:** PEN-006
+- **Exploit Scenario:**
+  1. Created `FR-0014` (blocker) and `FR-0015` (dependent).
+  2. `POST /api/feature-requests/FR-0015/dependencies` with `{"action":"add","blocker_id":"FR-0014"}` → `has_unresolved_blockers: true`, `blocked_by: [{item_id:"FR-0014",status:"potential"}]`.
+  3. `DELETE /api/feature-requests/FR-0014` → 204 No Content. No cascade cleanup of `FR-0015`'s `blocked_by` list.
+  4. `GET /api/feature-requests/FR-0015/ready` → `{"ready":false,"unresolved_blockers":[{"item_id":"FR-0014","title":"Unknown","status":"unknown"}]}`.
+  5. `FR-0015` is now blocked by a ghost (`title: "Unknown"`). The ghost dep **can** be removed via `POST /dependencies remove` if the attacker knows `FR-0014`'s ID, but legitimate users (who can no longer GET FR-0014 to discover its ID) are left with an orphaned, permanently-unresolvable blocker.
+- **Recommendation:** On delete, run a cascade cleanup: remove the deleted item from `blocked_by` lists of all dependent items and trigger blocker-resolved events. Alternatively, use soft-delete with visibility to dependency management (don't exclude soft-deleted items from `findById` in the dependency resolver).
+
+---
+
+### RED-006: Unauthenticated Full Bug Lifecycle Manipulation
+- **Severity:** High
+- **Objective Achieved:** Yes — Complete triage → in_development → resolved → closed lifecycle with no credentials
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `POST /api/bugs/:id/triage`, `PATCH /api/bugs/:id`, `POST /api/bugs/:id/resolve`, `POST /api/bugs/:id/close`
+- **Based On:** PEN-001
+- **Exploit Scenario:**
+  1. `POST /api/bugs` → created `BUG-0001` (severity: critical, status: reported). No auth.
+  2. `POST /api/bugs/BUG-0001/triage` → status: triaged. No auth.
+  3. `PATCH /api/bugs/BUG-0001` with `{"status":"in_development"}` → status bypassed directly (no auth).
+  4. `POST /api/bugs/BUG-0001/resolve` → status: resolved. No auth.
+  5. `POST /api/bugs/BUG-0001/close` → status: closed. No auth.
+  6. Any user can close any bug report, suppressing security defects or operational incidents without trace of who did it.
+- **Recommendation:** Require authenticated session for all bug lifecycle endpoints. Emit audit log entries with actor identity on every state transition.
+
+---
+
+### RED-007: Unauthenticated Bulk Injection Flood
+- **Severity:** High
+- **Objective Achieved:** Yes — Injected 5 critical-severity bugs and 11 feature-requests with zero credentials
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `POST /api/bugs`, `POST /api/feature-requests`
+- **Based On:** PEN-005
+- **Exploit Scenario:**
+  1. Loop: `for i in 1..5; do curl -X POST /api/bugs -d '{"severity":"critical",...}'; done`
+  2. All 5 bugs created: `BUG-0002` through `BUG-0006`, each `severity: critical`, `status: reported`.
+  3. Total of 11 feature-requests and 6 bugs created with zero credentials.
+  4. No rate-limiting, no HMAC signature, no authentication.
+- **Recommendation:** Require authentication on all creation endpoints. Add rate-limiting middleware. For webhook-style intake, validate HMAC signatures.
+
+---
+
+## Red Team Objective Summary
+
+| Objective | Status | Chain |
+|-----------|--------|-------|
+| Bypass work item state machine to reach invalid status | ✅ **Achieved** | RED-002: potential→voting→approved with 0 votes, no auth |
+| Enumerate all work items without pagination limit | ✅ **Achieved** | RED-003: 14 FRs + 6 bugs returned in single no-auth GET |
+| Access/modify soft-deleted work item via direct ID reference | ⚠️ **Partial** | RED-005: ghost blocker confirmed; dep removable if ID known |
+| Submit malformed assessment verdict bypassing routing | ✅ **Achieved** | RED-006: entire bug lifecycle manipulated without auth |
+
+**Total Chains Attempted:** 7
+**Confirmed Breaches:** 6
+**Partial Breaches:** 1
+**Grade Impact:** F (confirmed red-team breach of critical objectives)

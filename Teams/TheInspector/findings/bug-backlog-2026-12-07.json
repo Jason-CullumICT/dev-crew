@@ -1,0 +1,417 @@
+{
+  "audit_id": "run-20261207-112356",
+  "audit_date": "2026-12-07",
+  "branch": "audit/inspector-2026-12-07-7c9c21",
+  "grade": "D",
+  "specialists_run": ["quality-oracle", "dependency-auditor"],
+  "specialists_skipped": {
+    "performance-profiler": "Services offline — static mode not yet run",
+    "chaos-monkey": "Services offline — requires both backend and frontend"
+  },
+  "totals": {
+    "p1": 8,
+    "p2": 19,
+    "p3": 25,
+    "p4": 1,
+    "total": 53
+  },
+  "escalations": [
+    {
+      "id": "ESC-001",
+      "source_finding": "DEP-002",
+      "package": "handlebars",
+      "severity": "P1",
+      "trigger": "injection",
+      "summary": "Handlebars AST injection via @partial-block — if templates process user-controlled input, arbitrary JS execution is possible",
+      "file": "Source/Backend/package.json",
+      "action": "ESCALATE → TheGuardians: audit whether handlebars templates accept user input",
+      "escalation_team": "TheGuardians"
+    },
+    {
+      "id": "ESC-002",
+      "source_finding": "DEP-003",
+      "package": "proxy-addr",
+      "severity": "P1",
+      "trigger": "auth bypass",
+      "summary": "proxy-addr IP spoofing via IPv4-mapped IPv6 — if used for access control decisions, any client can bypass IP restrictions",
+      "file": "Source/Backend/package.json",
+      "action": "ESCALATE → TheGuardians: determine if proxy-addr governs access control, not just logging",
+      "escalation_team": "TheGuardians"
+    },
+    {
+      "id": "ESC-003",
+      "source_finding": "DEP-009",
+      "package": "postcss",
+      "severity": "P1",
+      "trigger": "injection",
+      "summary": "postcss XSS via unescaped </style> in CSS stringify output — if CSS is generated from untrusted sources, XSS is possible",
+      "file": "Source/Frontend/package.json",
+      "action": "ESCALATE → TheGuardians: audit CSS generation pipeline for untrusted input",
+      "escalation_team": "TheGuardians"
+    },
+    {
+      "id": "ESC-004",
+      "source_finding": "DEP-011",
+      "package": "protobufjs",
+      "severity": "P1",
+      "trigger": "injection",
+      "summary": "protobufjs code injection via bytes field defaults in generated toObject() — untrusted protobuf messages can achieve RCE",
+      "file": "platform/orchestrator/package.json",
+      "action": "ESCALATE → TheGuardians: determine if protobuf messages originate from untrusted sources",
+      "escalation_team": "TheGuardians"
+    },
+    {
+      "id": "ESC-005",
+      "source_finding": "DEP-012",
+      "package": "proxy-addr",
+      "severity": "P1",
+      "trigger": "auth bypass",
+      "summary": "proxy-addr IP spoofing in Orchestrator — same vector as ESC-002, different workspace",
+      "file": "platform/orchestrator/package.json",
+      "action": "ESCALATE → TheGuardians: same as ESC-002, verify orchestrator access control",
+      "escalation_team": "TheGuardians"
+    }
+  ],
+  "findings": {
+    "p1": [
+      {
+        "id": "QO-001",
+        "source": "quality-oracle",
+        "severity": "P1",
+        "category": "spec-drift",
+        "title": "70 main-spec FRs have zero implementation traceability",
+        "file": "Specifications/dev-workflow-platform.md",
+        "status": "NEW",
+        "summary": "FR-001..FR-069 (Specifications/dev-workflow-platform.md) have no // Verifies: FR-0XX comments in Source/. Spec coverage is 15.7% (13/83 FRs traced). Either the spec is superseded and needs archiving, or 70 requirements are genuinely unimplemented.",
+        "recommendation": "Decision required: archive superseded spec sections OR add traceability comments for every implemented feature",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "DEP-001",
+        "source": "dependency-auditor",
+        "severity": "P1",
+        "category": "critical-cve",
+        "title": "cross-spawn: Windows RCE when spawning batch files",
+        "file": "Source/Backend/package.json",
+        "status": "NEW",
+        "summary": "cross-spawn allows command injection when spawning batch files on Windows. Any code path that uses cross-spawn with untrusted input is vulnerable to RCE.",
+        "recommendation": "npm update cross-spawn in Source/Backend",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "DEP-002",
+        "source": "dependency-auditor",
+        "severity": "P1",
+        "category": "critical-cve",
+        "title": "handlebars: AST injection via @partial-block → arbitrary JS execution",
+        "file": "Source/Backend/package.json",
+        "status": "NEW",
+        "escalation": "ESC-001",
+        "summary": "handlebars allows JavaScript injection via @partial-block AST type confusion. If any template accepts user-controlled input, full code execution is possible.",
+        "recommendation": "npm update handlebars in Source/Backend; audit all template call sites for user input",
+        "routing": "[ESCALATE → TheGuardians] + TheFixer"
+      },
+      {
+        "id": "DEP-003",
+        "source": "dependency-auditor",
+        "severity": "P1",
+        "category": "critical-cve",
+        "title": "proxy-addr: IP spoofing via IPv4-mapped IPv6 (Backend)",
+        "file": "Source/Backend/package.json",
+        "status": "NEW",
+        "escalation": "ESC-002",
+        "summary": "proxy-addr mishandles IPv4-mapped IPv6 addresses, allowing IP-based access control bypass. Any Express middleware using req.ip or proxy-addr for trust decisions is affected.",
+        "recommendation": "npm update proxy-addr in Source/Backend; verify no IP-based access control is in use",
+        "routing": "[ESCALATE → TheGuardians] + TheFixer"
+      },
+      {
+        "id": "DEP-009",
+        "source": "dependency-auditor",
+        "severity": "P1",
+        "category": "critical-cve",
+        "title": "postcss: XSS via unescaped </style> in CSS stringify output (Frontend)",
+        "file": "Source/Frontend/package.json",
+        "status": "NEW",
+        "escalation": "ESC-003",
+        "summary": "postcss fails to escape </style> tags in CSS stringify output, enabling XSS if CSS is generated from any untrusted source.",
+        "recommendation": "npm update postcss in Source/Frontend; audit CSS generation for untrusted input",
+        "routing": "[ESCALATE → TheGuardians] + TheFixer"
+      },
+      {
+        "id": "DEP-010",
+        "source": "dependency-auditor",
+        "severity": "P1",
+        "category": "critical-cve",
+        "title": "nanoid: non-secure generators loop indefinitely with negative size (Frontend)",
+        "file": "Source/Frontend/package.json",
+        "status": "NEW",
+        "summary": "nanoid non-secure generators enter an infinite loop on negative size arguments, causing application hang. Also implies weak randomness in affected code paths.",
+        "recommendation": "npm update nanoid in Source/Frontend",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "DEP-011",
+        "source": "dependency-auditor",
+        "severity": "P1",
+        "category": "critical-cve",
+        "title": "protobufjs: code injection via bytes field defaults in generated toObject() (Orchestrator)",
+        "file": "platform/orchestrator/package.json",
+        "status": "NEW",
+        "escalation": "ESC-004",
+        "summary": "protobufjs generated toObject() uses unsafe eval-like bytes field defaults, enabling code injection from crafted protobuf messages.",
+        "recommendation": "npm update protobufjs in platform/orchestrator; audit if protobuf messages originate from untrusted sources",
+        "routing": "[ESCALATE → TheGuardians] + TheFixer"
+      },
+      {
+        "id": "DEP-012",
+        "source": "dependency-auditor",
+        "severity": "P1",
+        "category": "critical-cve",
+        "title": "proxy-addr: IP spoofing via IPv4-mapped IPv6 (Orchestrator)",
+        "file": "platform/orchestrator/package.json",
+        "status": "NEW",
+        "escalation": "ESC-005",
+        "summary": "Same proxy-addr vulnerability as DEP-003, affecting platform/orchestrator. Cross-workspace update needed.",
+        "recommendation": "npm update proxy-addr in platform/orchestrator",
+        "routing": "[ESCALATE → TheGuardians] + TheFixer"
+      }
+    ],
+    "p2": [
+      {
+        "id": "QO-002",
+        "source": "quality-oracle",
+        "severity": "P2",
+        "category": "spec-drift",
+        "title": "Traceability enforcer never scans Specifications/ — reports false PASSED",
+        "file": "tools/traceability-enforcer.py",
+        "line": 49,
+        "status": "NEW",
+        "summary": "The enforcer only reads the most-recent Plans/*/requirements.md. It ignores Specifications/ entirely, so the CLAUDE.md gate 'python3 tools/traceability-enforcer.py' reports PASSED while 84% of spec FRs are untraced.",
+        "recommendation": "Extend enforcer to also scan Specifications/*.md for requirement IDs; add --specs flag or warning",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "QO-003",
+        "source": "quality-oracle",
+        "severity": "P2",
+        "category": "architecture-violation",
+        "title": "Direct store access from route handlers — service layer bypassed",
+        "file": "Source/Backend/src/routes/workItems.ts",
+        "line": 44,
+        "status": "NEW",
+        "summary": "workItems.ts, workflow.ts, and intake.ts call store.* methods directly in Express handlers, violating CLAUDE.md 'No direct DB calls from route handlers — use the service layer.' State-machine validation logic is also inline in workflow.ts (374 lines).",
+        "recommendation": "Create workItemService.ts with store wrappers; extract state-machine to workflowService.ts (pure functions)",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "QO-004",
+        "source": "quality-oracle",
+        "severity": "P2",
+        "category": "test-coverage",
+        "title": "Duplicate test files for WorkItemDetailPage and WorkItemListPage",
+        "file": "Source/Frontend/tests/WorkItemDetailPage.test.tsx",
+        "status": "NEW",
+        "summary": "Two test files each cover WorkItemDetailPage.tsx (58 vs 50 assertions) and WorkItemListPage.tsx (48 vs 30 assertions). The tests/pages/ files are more complete; top-level duplicates create maintenance confusion.",
+        "recommendation": "Consolidate to tests/pages/ as canonical; delete top-level duplicates after migrating unique cases",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "DEP-004",
+        "source": "dependency-auditor",
+        "severity": "P2",
+        "category": "high-cve",
+        "title": "body-parser: DoS via silent size enforcement disable (Backend)",
+        "file": "Source/Backend/package.json",
+        "status": "NEW",
+        "summary": "Invalid limit value silently disables body size enforcement, enabling unbounded request sizes and memory exhaustion DoS.",
+        "recommendation": "npm update body-parser in Source/Backend",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "DEP-005",
+        "source": "dependency-auditor",
+        "severity": "P2",
+        "category": "high-cve",
+        "title": "brace-expansion: zero-step sequence causes process hang (Backend)",
+        "file": "Source/Backend/package.json",
+        "status": "NEW",
+        "summary": "Specific brace-expansion patterns cause infinite loops, enabling DoS via crafted input.",
+        "recommendation": "npm update brace-expansion in Source/Backend",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "DEP-006",
+        "source": "dependency-auditor",
+        "severity": "P2",
+        "category": "high-cve",
+        "title": "browserslist: unbounded memory growth, no cache eviction (Backend)",
+        "file": "Source/Backend/package.json",
+        "status": "NEW",
+        "summary": "browserslist caches all query results without eviction, causing OOM on distinct queries.",
+        "recommendation": "npm update browserslist in Source/Backend",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "DEP-007",
+        "source": "dependency-auditor",
+        "severity": "P2",
+        "category": "high-cve",
+        "title": "form-data: CRLF injection in multipart field names/filenames (Backend)",
+        "file": "Source/Backend/package.json",
+        "status": "NEW",
+        "summary": "CRLF sequences in multipart field names or filenames enable header injection and request smuggling.",
+        "recommendation": "npm update form-data in Source/Backend",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "DEP-008",
+        "source": "dependency-auditor",
+        "severity": "P2",
+        "category": "high-cve",
+        "title": "js-yaml: quadratic-complexity DoS via repeated aliases (Backend)",
+        "file": "Source/Backend/package.json",
+        "status": "NEW",
+        "summary": "Crafted YAML with repeated anchor/alias patterns causes quadratic parse time, enabling DoS.",
+        "recommendation": "npm update js-yaml in Source/Backend",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "DEP-013",
+        "source": "dependency-auditor",
+        "severity": "P2",
+        "category": "high-cve",
+        "title": "@grpc/grpc-js: server crash on malformed requests (Orchestrator)",
+        "file": "platform/orchestrator/package.json",
+        "status": "NEW",
+        "summary": "Malformed gRPC requests can crash the grpc-js server process, enabling remote DoS against the orchestrator.",
+        "recommendation": "npm update @grpc/grpc-js in platform/orchestrator",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "DEP-014",
+        "source": "dependency-auditor",
+        "severity": "P2",
+        "category": "high-cve",
+        "title": "7 additional high CVEs in build chain (Frontend, Backend, Orchestrator)",
+        "file": "package-lock.json (multiple workspaces)",
+        "status": "NEW",
+        "summary": "7 additional high-severity CVEs in transitive dependencies across Frontend (8 high), Backend (5 high), and Orchestrator (3 high). Specific packages: path-to-regexp (ReDoS, Orchestrator) + others in build chain.",
+        "recommendation": "npm audit fix --workspaces; then manually review remaining high CVEs",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "DEP-015",
+        "source": "dependency-auditor",
+        "severity": "P2",
+        "category": "outdated-major",
+        "title": "Node.js runtime 2 major versions behind latest (Backend)",
+        "file": "Source/Backend/package.json",
+        "status": "NEW",
+        "summary": "Backend uses Node.js 8.21.0; latest is 10.4.0. Two major versions behind means missing security patches.",
+        "recommendation": "Plan Node.js upgrade path: 8.x → 10.x with testing",
+        "routing": "TheFixer"
+      }
+    ],
+    "p3": [
+      {
+        "id": "QO-005",
+        "source": "quality-oracle",
+        "severity": "P3",
+        "category": "pattern-violation",
+        "title": "Silent error swallowing in api/client.ts catch block",
+        "file": "Source/Frontend/src/api/client.ts",
+        "line": 26,
+        "status": "NEW",
+        "summary": "response.json().catch(() => ({})) silently swallows JSON parse errors with no logging. Malformed API responses produce empty objects with no diagnostic signal.",
+        "recommendation": "Log parse errors or add an explicit suppression comment explaining intent",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "QO-006",
+        "source": "quality-oracle",
+        "severity": "P3",
+        "category": "test-coverage",
+        "title": "4 frontend components have no tests: StatusBadge, PriorityBadge, TypeBadge, Layout",
+        "file": "Source/Frontend/src/components/StatusBadge.tsx",
+        "status": "NEW",
+        "summary": "StatusBadge.tsx, PriorityBadge.tsx, TypeBadge.tsx, and Layout.tsx have no test files. These implement FR-WF-010 and FR-WF-011 UI requirements without independent unit coverage.",
+        "recommendation": "Add StatusBadge.test.tsx, PriorityBadge.test.tsx, TypeBadge.test.tsx, Layout.test.tsx",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "QO-007",
+        "source": "quality-oracle",
+        "severity": "P3",
+        "category": "pattern-violation",
+        "title": "ESLint exhaustive-deps suppressed without justification in 2 files",
+        "file": "Source/Frontend/src/hooks/useWorkItems.ts",
+        "line": 63,
+        "status": "NEW",
+        "summary": "eslint-disable-next-line react-hooks/exhaustive-deps used with no explanation in useWorkItems.ts:63 and DependencyPicker.tsx:82. Suppressed exhaustive-deps can mask stale-closure bugs.",
+        "recommendation": "Either fix hook dependencies or add a justification comment",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "DEP-016",
+        "source": "dependency-auditor",
+        "severity": "P3",
+        "category": "moderate-cve",
+        "title": "22 moderate CVEs across Backend (22), Frontend (6), Orchestrator (4)",
+        "file": "package-lock.json (multiple workspaces)",
+        "status": "NEW",
+        "summary": "22 moderate-severity CVEs in transitive dependencies. Primarily build-time and low-impact runtime issues. Full list available in Teams/TheInspector/findings/dependency-audit-2026-12-07.md.",
+        "recommendation": "Schedule for next maintenance window; npm audit fix --workspaces covers many automatically",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "DEP-017",
+        "source": "dependency-auditor",
+        "severity": "P3",
+        "category": "supply-chain",
+        "title": "Post-install scripts present in Backend and Frontend dependency trees",
+        "file": "Source/Backend/package-lock.json",
+        "status": "NEW",
+        "summary": "Multiple packages in Backend and Frontend dependency trees execute post-install scripts. These are a supply chain attack vector if any package is compromised.",
+        "recommendation": "Audit post-install scripts; consider --ignore-scripts for CI builds",
+        "routing": "TheFixer"
+      },
+      {
+        "id": "DEP-018",
+        "source": "dependency-auditor",
+        "severity": "P3",
+        "category": "outdated-major",
+        "title": "Express 4.22.3 — 1 major version behind (Express 5.x)",
+        "file": "Source/Backend/package.json",
+        "status": "NEW",
+        "summary": "Express 4.x is current but Express 5.x is available with breaking changes. Not an immediate security risk but future security patches will target 5.x.",
+        "recommendation": "Plan Express 4→5 migration in next sprint with breaking-change review",
+        "routing": "TheFixer"
+      }
+    ],
+    "p4": [
+      {
+        "id": "DEP-019",
+        "source": "dependency-auditor",
+        "severity": "P4",
+        "category": "low-cve",
+        "title": "1 low-severity CVE in Source/Backend",
+        "file": "Source/Backend/package.json",
+        "status": "NEW",
+        "summary": "One low-severity CVE in Backend transitive dependency chain. Informational only.",
+        "recommendation": "Review in quarterly maintenance window",
+        "routing": "TheFixer"
+      }
+    ]
+  },
+  "fixed": [],
+  "trend": {
+    "baseline": null,
+    "note": "First audit — no baseline for comparison"
+  },
+  "metadata": {
+    "run_id": "run-20261207-112356",
+    "generated_by": "team_leader (TheInspector)",
+    "generated_at": "2026-12-07T00:00:00Z",
+    "html_report": "Teams/TheInspector/findings/audit-2026-12-07-D.html"
+  }
+}

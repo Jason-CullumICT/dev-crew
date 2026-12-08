@@ -1,0 +1,148 @@
+{
+  "audit_id": "run-20261208-130714",
+  "audit_date": "2026-12-08",
+  "branch": "audit/inspector-2026-12-08-086b35",
+  "grade": "D",
+  "grade_rationale": "3 P1 CVEs (config threshold: max_p1 for C is 2); 11 P2 findings; spec coverage 12% (threshold for C: >=40%). Grade D per grading config.",
+  "summary": {
+    "p1_total": 3,
+    "p2_total": 11,
+    "p3_total": 7,
+    "p4_total": 0,
+    "total_findings": 21,
+    "escalations_to_guardians": 4,
+    "fixed_since_prior": 0,
+    "prior_grade": null,
+    "first_audit": true
+  },
+  "specialists_run": [
+    { "name": "quality-oracle", "mode": "static", "grade": "C", "p1": 0, "p2": 5, "p3": 3 },
+    { "name": "dependency-auditor", "mode": "static", "grade": "C (D-impact)", "p1": 3, "p2": 6, "p3": 4 }
+  ],
+  "specialists_skipped": [
+    { "name": "performance-profiler", "reason": "backend service offline (port 3001)" },
+    { "name": "chaos-monkey", "reason": "all services required; both offline" }
+  ],
+  "escalations": [
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "title": "proxy-addr IP Spoofing via IPv4-mapped IPv6",
+      "category": "CVE / Access Control Bypass",
+      "package": "proxy-addr 1.1.0-2.0.7",
+      "cvss": 9.1,
+      "cve": "GHSA-jqcg-44mw-7w3h",
+      "file": "Source/Backend/package-lock.json",
+      "exploit_scenario": "Attacker sends X-Forwarded-For: ::ffff:127.0.0.1; Express req.ip resolves to 127.0.0.1, bypassing IP-based access controls",
+      "fix": "cd Source/Backend && npm install proxy-addr@2.0.8",
+      "route_to": "TheGuardians",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-002",
+      "severity": "P1",
+      "title": "Vitest Arbitrary File Read via UI Server",
+      "category": "CVE / Information Disclosure",
+      "package": "vitest <=4.1.10",
+      "cvss": 9.8,
+      "cve": "GHSA-5xrq-8626-4rwp",
+      "file": "Source/Frontend/package-lock.json",
+      "exploit_scenario": "Developer runs vitest --ui; attacker on same network reads arbitrary files (SSH keys, .env, tokens) via unauthenticated endpoint on port 51204",
+      "fix": "cd Source/Frontend && npm install vitest@5.1.2",
+      "route_to": "TheGuardians",
+      "status": "NEW",
+      "note": "Dev dependency only; no production exposure"
+    },
+    {
+      "id": "DEP-003",
+      "severity": "P1",
+      "title": "@vitest/mocker Code Injection",
+      "category": "CVE / Code Injection",
+      "package": "@vitest/mocker 2.1.0-beta.7-4.1.11",
+      "cvss": 4.7,
+      "cve": "GHSA-qxg6-89mg-rqv8",
+      "file": "Source/Frontend/package-lock.json",
+      "exploit_scenario": "Unauthenticated process registers manual mocks into running test harness; injects code into CI/CD test execution",
+      "fix": "cd Source/Frontend && npm install vitest@5.1.2 (same as DEP-002)",
+      "route_to": "TheGuardians",
+      "status": "NEW",
+      "note": "Dev dependency only; fixed by same upgrade as DEP-002"
+    },
+    {
+      "id": "DEP-010",
+      "severity": "P2",
+      "title": "react-router-dom Open Redirect + Outdated (v6 → v7)",
+      "category": "CVE / Open Redirect",
+      "package": "react-router-dom 6.30.6",
+      "cvss": null,
+      "cve": "GHSA-2j2x-hqr9-3h42",
+      "file": "Source/Frontend/package.json",
+      "exploit_scenario": "redirect('//attacker.com') in any route handler redirects user to attacker-controlled domain; phishing / credential harvesting",
+      "fix": "cd Source/Frontend && npm install react-router-dom@7",
+      "route_to": "TheGuardians",
+      "status": "NEW"
+    }
+  ],
+  "findings": {
+    "p1": [
+      { "id": "DEP-001", "specialist": "dependency-auditor", "severity": "P1", "category": "CVE", "title": "proxy-addr IP Spoofing (CVSS 9.1)", "file": "Source/Backend/package-lock.json", "fix": "npm install proxy-addr@2.0.8", "route_to": "TheGuardians", "status": "NEW" },
+      { "id": "DEP-002", "specialist": "dependency-auditor", "severity": "P1", "category": "CVE", "title": "Vitest Arbitrary File Read (CVSS 9.8)", "file": "Source/Frontend/package-lock.json", "fix": "npm install vitest@5.1.2", "route_to": "TheGuardians", "status": "NEW" },
+      { "id": "DEP-003", "specialist": "dependency-auditor", "severity": "P1", "category": "CVE", "title": "@vitest/mocker Code Injection (CVSS 4.7 unauthenticated)", "file": "Source/Frontend/package-lock.json", "fix": "npm install vitest@5.1.2", "route_to": "TheGuardians", "status": "NEW" }
+    ],
+    "p2": [
+      { "id": "QO-001", "specialist": "quality-oracle", "severity": "P2", "category": "tooling", "title": "Traceability enforcer covers only 1 of 6+ plans (94+ FRs unvalidated)", "file": "tools/traceability-enforcer.py:49-57", "fix": "Extend to scan all Plans/*/requirements.md", "route_to": "TheFixer (solo session)", "status": "NEW" },
+      { "id": "QO-002", "specialist": "quality-oracle", "severity": "P2", "category": "spec-drift", "title": "dependencyCheckDuration Histogram missing from Source/Backend/src/metrics.ts", "file": "Source/Backend/src/metrics.ts", "fix": "Add Histogram; instrument dependency.ts service calls", "route_to": "TheFixer → backend-coder", "status": "NEW" },
+      { "id": "QO-003", "specialist": "quality-oracle", "severity": "P2", "category": "type-safety", "title": "as any cast in portal DependencyPicker — FR-dependency-api-types open", "file": "portal/Frontend/src/components/shared/DependencyPicker.tsx:291-293", "fix": "Add blocked_by to Shared types; remove as any", "route_to": "TheFixer → api-contract", "status": "NEW" },
+      { "id": "QO-004", "specialist": "quality-oracle", "severity": "P2", "category": "incomplete", "title": "FR-dependency-seed missing in portal/Backend", "file": "portal/Backend/src/database/ (missing seed.ts)", "fix": "Create seed.ts with 8 known dependency relationships; wire into startup", "route_to": "TheFixer → backend-coder", "status": "NEW" },
+      { "id": "QO-005", "specialist": "quality-oracle", "severity": "P2", "category": "untested", "title": "DependencySection.test.tsx and BlockedBadge.test.tsx missing in portal", "file": "portal/Frontend/tests/", "fix": "Create both test files with FR traceability comments", "route_to": "TheFixer → frontend-coder", "status": "NEW" },
+      { "id": "DEP-004", "specialist": "dependency-auditor", "severity": "P2", "category": "CVE/DoS", "title": "js-yaml quadratic DoS via merge key chains (CVSS 7.5)", "file": "Source/Backend/package-lock.json", "fix": "npm install js-yaml@3.15.2", "route_to": "TheFixer; TheGuardians if untrusted YAML parsed", "status": "NEW" },
+      { "id": "DEP-005", "specialist": "dependency-auditor", "severity": "P2", "category": "CVE/DoS", "title": "browserslist unbounded memory growth (CVSS 7.5)", "file": "Source/Frontend/package-lock.json", "fix": "npm install browserslist@4.28.7", "route_to": "TheFixer", "status": "NEW" },
+      { "id": "DEP-006", "specialist": "dependency-auditor", "severity": "P2", "category": "CVE/DoS", "title": "ws WebSocket memory exhaustion — 3 CVEs (max CVSS 7.5)", "file": "Source/Frontend/package-lock.json", "fix": "npm install ws@8.23.0", "route_to": "TheFixer", "status": "NEW" },
+      { "id": "DEP-007", "specialist": "dependency-auditor", "severity": "P2", "category": "outdated", "title": "uuid 5 major versions behind (9.0.1 vs 14.0.3)", "file": "Source/Backend/package.json", "fix": "npm install uuid@latest", "route_to": "TheFixer", "status": "NEW" },
+      { "id": "DEP-008", "specialist": "dependency-auditor", "severity": "P2", "category": "outdated", "title": "pino 2 major versions behind (8.21.0 vs 10.4.0)", "file": "Source/Backend/package.json", "fix": "npm install pino@latest", "route_to": "TheFixer", "status": "NEW" },
+      { "id": "DEP-010", "specialist": "dependency-auditor", "severity": "P2", "category": "CVE/open-redirect", "title": "react-router-dom open redirect (GHSA-2j2x) + 1 major version behind", "file": "Source/Frontend/package.json", "fix": "npm install react-router-dom@7", "route_to": "TheGuardians (escalated)", "status": "NEW" }
+    ],
+    "p3": [
+      { "id": "QO-006", "specialist": "quality-oracle", "severity": "P3", "category": "maintenance", "title": "Duplicate test files in Source/Frontend/tests/", "file": "Source/Frontend/tests/WorkItemDetailPage.test.tsx + tests/pages/ duplicate", "fix": "Delete top-level duplicates; keep tests/pages/ versions", "route_to": "TheFixer → frontend-coder", "status": "NEW" },
+      { "id": "QO-007", "specialist": "quality-oracle", "severity": "P3", "category": "pattern-violation", "title": "eslint-disable suppressing react-hooks/exhaustive-deps (2 files)", "file": "Source/Frontend/src/hooks/useWorkItems.ts:63", "fix": "Audit both suppressions; add deps or document why intentional", "route_to": "TheFixer → frontend-coder", "status": "NEW" },
+      { "id": "QO-008", "specialist": "quality-oracle", "severity": "P3", "category": "tooling", "title": "platform/ excluded; FR-TMP-* unenforceable by traceability tool", "file": "Specifications/tiered-merge-pipeline.md / tools/traceability-enforcer.py", "fix": "Add platform/orchestrator/ scan dir or document exclusion reason", "route_to": "TheFixer (solo session)", "status": "NEW" },
+      { "id": "DEP-009", "specialist": "dependency-auditor", "severity": "P3", "category": "outdated", "title": "React 1 major version behind (18.3.1 vs 19.3.1)", "file": "Source/Frontend/package.json", "fix": "npm install react@19 react-dom@19 (full E2E test required)", "route_to": "TheFixer → frontend-coder", "status": "NEW" },
+      { "id": "DEP-011", "specialist": "dependency-auditor", "severity": "P3", "category": "outdated", "title": "Express 1 major version behind (4.18.2 vs 5.3.0)", "file": "Source/Backend/package.json", "fix": "Evaluate Express 5 migration; breaking changes expected", "route_to": "Backlog", "status": "NEW" },
+      { "id": "DEP-012", "specialist": "dependency-auditor", "severity": "P3", "category": "CVE-low", "title": "@babel/core arbitrary file read via sourceMappingURL (CVSS 3.2)", "file": "Source/Frontend/package-lock.json", "fix": "npm install @babel/core@latest", "route_to": "Backlog", "status": "NEW" },
+      { "id": "DEP-013", "specialist": "dependency-auditor", "severity": "P3", "category": "CVE/open-redirect", "title": "@remix-run/router open redirect (CWE-601) — fixed by DEP-010 upgrade", "file": "Source/Frontend/package-lock.json", "fix": "Fixed automatically when react-router-dom is upgraded to v7", "route_to": "TheFixer (implicit with DEP-010)", "status": "NEW" }
+    ],
+    "p4": []
+  },
+  "cross_references": [
+    {
+      "root_cause": "vitest outdated (<5.1.2)",
+      "affected_findings": ["DEP-002", "DEP-003"],
+      "single_fix": "cd Source/Frontend && npm install vitest@5.1.2",
+      "fix_impact": "Closes 2 P1 CVEs"
+    },
+    {
+      "root_cause": "react-router-dom on 6.x",
+      "affected_findings": ["DEP-010", "DEP-013"],
+      "single_fix": "cd Source/Frontend && npm install react-router-dom@7",
+      "fix_impact": "Closes P2 open redirect in react-router-dom and @remix-run/router"
+    },
+    {
+      "root_cause": "Traceability enforcer single-plan limitation",
+      "affected_findings": ["QO-001", "QO-008"],
+      "single_fix": "Extend tools/traceability-enforcer.py to scan all Plans/*/requirements.md",
+      "fix_impact": "Unlocks validation for 94+ unenforceable FRs"
+    },
+    {
+      "root_cause": "Portal dependency-feature sprint incomplete (3 open FRs)",
+      "affected_findings": ["QO-003", "QO-004", "QO-005"],
+      "single_fix": "TheFixer: add blocked_by to Shared types + create seed.ts + create 2 test files",
+      "fix_impact": "Closes 3 P2 spec-drift findings"
+    }
+  ],
+  "remediation_roadmap": {
+    "block_deployment": ["DEP-001", "DEP-010"],
+    "this_sprint": ["DEP-002", "DEP-003", "DEP-004", "DEP-005", "DEP-006", "QO-001"],
+    "next_sprint": ["QO-002", "QO-003", "QO-004", "QO-005", "DEP-007", "DEP-008"],
+    "backlog": ["QO-006", "QO-007", "QO-008", "DEP-009", "DEP-011", "DEP-012"]
+  }
+}

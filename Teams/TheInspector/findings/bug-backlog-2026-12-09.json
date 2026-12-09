@@ -1,0 +1,377 @@
+{
+  "audit_id": "run-20261209-144235",
+  "audit_date": "2026-12-09",
+  "branch": "audit/inspector-2026-12-09-cc8b99",
+  "project": "dev-crew Source App",
+  "grade": "D",
+  "grade_rationale": "5 P1 findings (exceeds C threshold of max_p1:2); 0% formal spec coverage (C requires min_spec_coverage:40%). Both conditions independently force grade to D.",
+  "summary": {
+    "p1_total": 5,
+    "p2_total": 15,
+    "p3_total": 6,
+    "p4_total": 3,
+    "total_findings": 29,
+    "escalations_to_guardians": 3,
+    "fixed": 0,
+    "specialists_run": ["quality-oracle", "dependency-auditor"],
+    "specialists_skipped": ["performance-profiler", "chaos-monkey"],
+    "skip_reason": "backend and frontend services offline during audit"
+  },
+  "escalations": [
+    {
+      "id": "ESC-001",
+      "source_findings": ["DEP-001", "DEP-002"],
+      "escalate_to": "TheGuardians",
+      "trigger": "injection",
+      "severity": "P1",
+      "cvss": 9.8,
+      "title": "handlebars — JavaScript injection via AST type confusion and own-property bypass",
+      "summary": "handlebars <4.7.10 allows arbitrary JS execution in template compilation. If any workflow field (name, description, comment) feeds into a handlebars template, this is RCE.",
+      "affected_files": ["Source/Backend/package.json"],
+      "cves": ["GHSA-2w6w-674q-4c4q", "GHSA-p8wg-vrv2-v86f"],
+      "fix": "npm update handlebars to >=4.7.10"
+    },
+    {
+      "id": "ESC-002",
+      "source_findings": ["DEP-003"],
+      "escalate_to": "TheGuardians",
+      "trigger": "missing access control",
+      "severity": "P1",
+      "cvss": 9.1,
+      "title": "proxy-addr — IP spoofing via IPv4-mapped IPv6 bypasses Express access controls",
+      "summary": "proxy-addr <2.0.8 misinterprets ::ffff:127.0.0.1 as localhost. Any route relying on req.ip for trust decisions can be bypassed by an external attacker.",
+      "affected_files": ["Source/Backend/package.json"],
+      "cves": ["GHSA-jqcg-44mw-7w3h"],
+      "fix": "npm update proxy-addr to >=2.0.8 (via Express update)"
+    },
+    {
+      "id": "ESC-003",
+      "source_findings": ["DEP-014", "DEP-019"],
+      "escalate_to": "TheGuardians",
+      "trigger": "auth bypass",
+      "severity": "P1",
+      "title": "react-router — open redirect (OWASP A01) + ReDoS",
+      "summary": "Protocol-relative URLs and tab-character bypasses in react-router <7.18.3 allow attacker-controlled redirects to external phishing pages. ReDoS via matchPath trailing-slash can DoS the frontend.",
+      "affected_files": ["Source/Frontend/package.json"],
+      "cves": ["GHSA-2j2x-hqr9-3h42", "GHSA-7m2v-44vx-v55w", "GHSA-x8j4-g9rr-8j87"],
+      "fix": "npm update react-router to >=7.18.3 and @remix-run/router to >=1.23.3"
+    }
+  ],
+  "findings": {
+    "p1": [
+      {
+        "id": "DEP-001",
+        "severity": "P1",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "handlebars — JavaScript injection via AST type confusion",
+        "file": "Source/Backend/package.json",
+        "cve": "GHSA-2w6w-674q-4c4q",
+        "cvss": 9.8,
+        "fix": "npm update handlebars to >=4.7.10",
+        "escalate": "ESC-001"
+      },
+      {
+        "id": "DEP-002",
+        "severity": "P1",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "handlebars — JavaScript injection via own-property check bypass",
+        "file": "Source/Backend/package.json",
+        "cve": "GHSA-p8wg-vrv2-v86f",
+        "fix": "npm update handlebars to >=4.7.10",
+        "escalate": "ESC-001"
+      },
+      {
+        "id": "DEP-003",
+        "severity": "P1",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "proxy-addr — IP spoofing via IPv4-mapped IPv6 (CVSS 9.1)",
+        "file": "Source/Backend/package.json",
+        "cve": "GHSA-jqcg-44mw-7w3h",
+        "cvss": 9.1,
+        "fix": "npm update proxy-addr to >=2.0.8",
+        "escalate": "ESC-002"
+      },
+      {
+        "id": "DEP-004",
+        "severity": "P1",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "cross-spawn — Windows batch file command injection",
+        "file": "Source/Backend/package.json",
+        "cve": "GHSA-ghv9-86vm-4v8m",
+        "fix": "npm update cross-spawn to >=7.1.1",
+        "escalate": null
+      },
+      {
+        "id": "QO-001",
+        "severity": "P1",
+        "category": "spec-drift",
+        "source": "quality-oracle",
+        "status": "NEW",
+        "title": "Specifications/ and Source/ operate on entirely disconnected requirement namespaces",
+        "files": ["Specifications/dev-workflow-platform.md", "Specifications/tiered-merge-pipeline.md"],
+        "detail": "69+ Specifications requirements (FR-001–069, FR-TMP-001+) have zero source traces. Source traces to Plans/ namespace only.",
+        "fix": "Reconcile Specifications/ to describe the workflow engine built, or document active vs. future-state specs in CLAUDE.md",
+        "escalate": null
+      }
+    ],
+    "p2": [
+      {
+        "id": "QO-002",
+        "severity": "P2",
+        "category": "spec-drift",
+        "source": "quality-oracle",
+        "status": "NEW",
+        "title": "Traceability enforcer never checks dependency-linking plan",
+        "file": "tools/traceability-enforcer.py",
+        "fix": "Update enforcer to scan all plans under Plans/ or accept a plan config list"
+      },
+      {
+        "id": "QO-003",
+        "severity": "P2",
+        "category": "architecture-violation",
+        "source": "quality-oracle",
+        "status": "NEW",
+        "title": "Route handlers bypass service layer in 3 files",
+        "files": ["Source/Backend/src/routes/workItems.ts", "Source/Backend/src/routes/workflow.ts", "Source/Backend/src/routes/intake.ts"],
+        "fix": "Extract all store calls into service functions; routes should only: validate → call service → serialize"
+      },
+      {
+        "id": "QO-004",
+        "severity": "P2",
+        "category": "spec-drift",
+        "source": "quality-oracle",
+        "status": "NEW",
+        "title": "FR-dependency-api-types: blocked_by missing from typed API input types",
+        "file": "Source/Shared/types/workflow.ts",
+        "fix": "Add blockedBy?: string[] to UpdateWorkItemRequest; remove cast workaround in frontend"
+      },
+      {
+        "id": "QO-005",
+        "severity": "P2",
+        "category": "spec-drift",
+        "source": "quality-oracle",
+        "status": "NEW",
+        "title": "FR-dependency-seed: idempotent seed data not implemented",
+        "file": "Source/Backend/src/ (missing)",
+        "fix": "Implement idempotent seed function called on startup; add // Verifies: FR-dependency-seed"
+      },
+      {
+        "id": "DEP-005",
+        "severity": "P2",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "brace-expansion — DoS via exponential/recursive glob expansion (7+ CVEs)",
+        "files": ["Source/Backend/package.json", "Source/Frontend/package.json"],
+        "fix": "npm update brace-expansion to >=1.1.21"
+      },
+      {
+        "id": "DEP-006",
+        "severity": "P2",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "body-parser — DoS via compressed request with trailing bytes",
+        "file": "Source/Backend/package.json",
+        "cve": "GHSA-27r3-jxmh-p828",
+        "fix": "npm update body-parser to >=1.20.9"
+      },
+      {
+        "id": "DEP-007",
+        "severity": "P2",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "browserslist — OOM crash + prototype pollution in stats file (<=4.28.6)",
+        "files": ["Source/Backend/package.json", "Source/Frontend/package.json"],
+        "fix": "npm update browserslist to >=4.28.7"
+      },
+      {
+        "id": "DEP-008",
+        "severity": "P2",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "form-data — CRLF injection in multipart field names (backend)",
+        "file": "Source/Backend/package.json",
+        "cve": "GHSA-hmw2-7cc7-3qxx",
+        "fix": "npm update form-data to >=4.0.6"
+      },
+      {
+        "id": "DEP-009",
+        "severity": "P2",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "js-yaml — CPU DoS via merge-key chains (<3.15.2)",
+        "file": "Source/Backend/package.json",
+        "fix": "npm update js-yaml to >=3.15.2"
+      },
+      {
+        "id": "DEP-013",
+        "severity": "P2",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "@vitest/mocker — arbitrary file read + code injection via mock (2.1.0–4.1.10)",
+        "file": "Source/Frontend/package.json",
+        "fix": "npm update vitest to >=4.1.11"
+      },
+      {
+        "id": "DEP-014",
+        "severity": "P2",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "@remix-run/router — open redirect via protocol-relative URLs",
+        "file": "Source/Frontend/package.json",
+        "cve": "GHSA-2j2x-hqr9-3h42",
+        "fix": "npm update @remix-run/router to >=1.23.3",
+        "escalate": "ESC-003"
+      },
+      {
+        "id": "DEP-016",
+        "severity": "P2",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "nanoid — infinite loop + integer overflow predictable IDs (<3.3.18)",
+        "file": "Source/Frontend/package.json",
+        "fix": "npm update nanoid to >=3.3.18"
+      },
+      {
+        "id": "DEP-017",
+        "severity": "P2",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "postcss — arbitrary file read + path traversal via sourceMappingURL (<=8.5.22)",
+        "file": "Source/Frontend/package.json",
+        "fix": "npm update postcss to >=8.5.23"
+      },
+      {
+        "id": "DEP-018",
+        "severity": "P2",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "form-data — CRLF injection in multipart field names (frontend duplicate)",
+        "file": "Source/Frontend/package.json",
+        "fix": "npm update form-data to >=4.0.6"
+      },
+      {
+        "id": "DEP-019",
+        "severity": "P2",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "react-router — open redirect bypasses + ReDoS (6.0.0–7.18.2)",
+        "file": "Source/Frontend/package.json",
+        "fix": "npm update react-router to >=7.18.3",
+        "escalate": "ESC-003"
+      }
+    ],
+    "p3": [
+      {
+        "id": "QO-006",
+        "severity": "P3",
+        "category": "pattern-violation",
+        "source": "quality-oracle",
+        "status": "NEW",
+        "title": "eslint-disable suppresses react-hooks/exhaustive-deps in 2 files",
+        "files": ["Source/Frontend/src/hooks/useWorkItems.ts:63", "Source/Frontend/src/components/DependencyPicker.tsx:82"],
+        "fix": "Audit each suppression; fix missing deps or add documented justification"
+      },
+      {
+        "id": "QO-007",
+        "severity": "P3",
+        "category": "pattern-violation",
+        "source": "quality-oracle",
+        "status": "NEW",
+        "title": "Traceability enforcer regex produces false positives on data entity IDs",
+        "file": "tools/traceability-enforcer.py:64",
+        "fix": "Narrow regex to require FR IDs in table rows, not prose; add prefix convention"
+      },
+      {
+        "id": "QO-008",
+        "severity": "P3",
+        "category": "spec-drift",
+        "source": "quality-oracle",
+        "status": "NEW",
+        "title": "FR-TMP-XXX (tiered-merge-pipeline) has zero implementation in Source/",
+        "file": "Specifications/tiered-merge-pipeline.md",
+        "fix": "Add to Plans/ and enforce, or document as platform infrastructure and exclude from Source/ scope"
+      },
+      {
+        "id": "DEP-010",
+        "severity": "P3",
+        "category": "outdated",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "uuid — 5 major versions behind (9.0.1 vs 14.0.3)",
+        "file": "Source/Backend/package.json",
+        "fix": "Plan uuid migration to ^14.0"
+      },
+      {
+        "id": "DEP-012",
+        "severity": "P3",
+        "category": "outdated",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "pino — 2 major versions behind (8.21.0 vs 10.4.0)",
+        "file": "Source/Backend/package.json",
+        "fix": "npm update pino to ^10"
+      },
+      {
+        "id": "DEP-015",
+        "severity": "P3",
+        "category": "vulnerability",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "browserslist — OOM crash + prototype pollution (frontend instance of DEP-007)",
+        "file": "Source/Frontend/package.json",
+        "fix": "npm update browserslist to >=4.28.7 (covered by DEP-007 fix)"
+      }
+    ],
+    "p4": [
+      {
+        "id": "DEP-011",
+        "severity": "P4",
+        "category": "outdated",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "Express — 1 major behind (4.22.3 vs 5.3.0)",
+        "file": "Source/Backend/package.json",
+        "fix": "Plan Express 5.x migration (breaking change)"
+      },
+      {
+        "id": "DEP-020",
+        "severity": "P4",
+        "category": "outdated",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "React & React-DOM — 1 major behind (18.3.1 vs 19.3.1)",
+        "file": "Source/Frontend/package.json",
+        "fix": "Plan React 19 migration"
+      },
+      {
+        "id": "DEP-021",
+        "severity": "P4",
+        "category": "outdated",
+        "source": "dependency-auditor",
+        "status": "NEW",
+        "title": "react-router-dom — 1 major behind (6.30.6 vs 7.18.7)",
+        "file": "Source/Frontend/package.json",
+        "fix": "npm update react-router-dom to ^7 (includes CVE fixes from DEP-019)"
+      }
+    ]
+  }
+}

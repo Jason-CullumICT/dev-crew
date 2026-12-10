@@ -1,0 +1,241 @@
+{
+  "audit_date": "2026-12-10",
+  "audit_type": "dependency",
+  "scope": "npm packages in dev-crew monorepo",
+  "version": "1.0.0",
+  "summary": {
+    "total_vulnerabilities": 57,
+    "critical": 7,
+    "high": 12,
+    "moderate": 32,
+    "low": 2,
+    "total_dependencies": 796,
+    "direct_dependencies": 264,
+    "transitive_dependencies": 532,
+    "workspaces_audited": 3,
+    "risk_level": "HIGH"
+  },
+  "vulnerability_breakdown": {
+    "Backend": {
+      "vulnerabilities": 31,
+      "critical": 3,
+      "high": 5,
+      "moderate": 22,
+      "low": 1,
+      "dependencies": {
+        "prod": 102,
+        "dev": 310,
+        "total": 412
+      }
+    },
+    "Frontend": {
+      "vulnerabilities": 17,
+      "critical": 2,
+      "high": 4,
+      "moderate": 6,
+      "low": 1,
+      "dependencies": {
+        "prod": 9,
+        "dev": 222,
+        "total": 231
+      }
+    },
+    "Orchestrator": {
+      "vulnerabilities": 9,
+      "critical": 2,
+      "high": 3,
+      "moderate": 4,
+      "low": 0,
+      "dependencies": {
+        "prod": 153,
+        "dev": 0,
+        "total": 153
+      }
+    }
+  },
+  "critical_findings": [
+    {
+      "id": "DEP-001",
+      "package": "handlebars@4.7.8",
+      "category": "code-injection",
+      "primary_cve": "GHSA-2w6w-674q-4c4q",
+      "cvss": 9.8,
+      "cwe": ["CWE-94", "CWE-843"],
+      "title": "JavaScript Injection via AST Type Confusion",
+      "affected_workspaces": ["Backend"],
+      "via": "ts-jest → babel-jest",
+      "severity": "critical",
+      "fixable": true,
+      "fix_command": "npm update ts-jest handlebars",
+      "escalation": "TheGuardians"
+    },
+    {
+      "id": "DEP-002",
+      "package": "protobufjs@7.6.5",
+      "category": "rce",
+      "primary_cve": "GHSA-xq3m-2v4x-88gg",
+      "cvss": 9.8,
+      "cwe": ["CWE-94"],
+      "title": "Arbitrary Code Execution via Unsafe Option Paths",
+      "affected_workspaces": ["Orchestrator"],
+      "via": "@grpc/grpc-js",
+      "severity": "critical",
+      "fixable": true,
+      "fix_command": "npm update protobufjs",
+      "escalation": "TheGuardians",
+      "cross_ref": "red-teamer"
+    },
+    {
+      "id": "DEP-003",
+      "package": "proxy-addr@2.0.7",
+      "category": "authentication-bypass",
+      "primary_cve": "GHSA-jqcg-44mw-7w3h",
+      "cvss": 9.1,
+      "cwe": ["CWE-290", "CWE-348", "CWE-697"],
+      "title": "IPv4-Mapped IPv6 Trust Subnet Bypass",
+      "affected_workspaces": ["Backend", "Orchestrator"],
+      "via": "express",
+      "severity": "critical",
+      "fixable": true,
+      "fix_command": "npm update proxy-addr express",
+      "escalation": "TheGuardians",
+      "requires_audit": "IP-based authorization logic"
+    },
+    {
+      "id": "DEP-004",
+      "package": "cross-spawn@7.0.0-7.1.0",
+      "category": "command-injection",
+      "primary_cve": "GHSA-ghv9-86vm-4v8m",
+      "cvss": 0,
+      "cwe": ["CWE-78", "CWE-88"],
+      "title": "Windows Command Injection via Special Characters",
+      "affected_workspaces": ["Backend"],
+      "via": "jest",
+      "severity": "critical",
+      "fixable": true,
+      "fix_command": "npm update jest cross-spawn",
+      "platform": "Windows",
+      "escalation": "TheGuardians"
+    },
+    {
+      "id": "DEP-005",
+      "package": "@remix-run/router@1.23.2",
+      "category": "open-redirect",
+      "primary_cve": "GHSA-2j2x-hqr9-3h42",
+      "cvss": 0,
+      "cwe": ["CWE-601"],
+      "title": "Open Redirect via Protocol-Relative URLs",
+      "affected_workspaces": ["Frontend"],
+      "via": "react-router-dom",
+      "severity": "high",
+      "fixable": true,
+      "fix_command": "npm update react-router-dom"
+    },
+    {
+      "id": "DEP-006",
+      "package": "@vitest/mocker@2.1.0-4.1.10",
+      "category": "path-traversal",
+      "primary_cve": "GHSA-82fw-gwwq-j7x9",
+      "cvss": 5.9,
+      "cwe": ["CWE-22"],
+      "title": "Path Traversal via Redirect Mock",
+      "affected_workspaces": ["Frontend"],
+      "via": "vitest",
+      "severity": "high",
+      "fixable": true,
+      "fix_command": "npm update vitest @vitest/mocker"
+    },
+    {
+      "id": "DEP-007",
+      "package": "@grpc/grpc-js@1.14.0-1.14.4",
+      "category": "denial-of-service",
+      "primary_cve": "GHSA-5375-pq7m-f5r2",
+      "cvss": 7.5,
+      "cwe": ["CWE-248"],
+      "title": "Server Crash on Malformed Requests",
+      "affected_workspaces": ["Orchestrator"],
+      "via": "grpc",
+      "severity": "high",
+      "fixable": true,
+      "fix_command": "npm update @grpc/grpc-js"
+    }
+  ],
+  "outdated_packages": [
+    {
+      "package": "react",
+      "current": "18.3.1",
+      "latest": "19.3.1",
+      "gap": "major",
+      "workspaces": ["Frontend"],
+      "type": "dev",
+      "priority": "medium"
+    },
+    {
+      "package": "react-router-dom",
+      "current": "6.30.6",
+      "latest": "7.18.7",
+      "gap": "major",
+      "workspaces": ["Frontend"],
+      "type": "prod",
+      "priority": "high",
+      "note": "Fixes DEP-005 open redirect"
+    },
+    {
+      "package": "express",
+      "current": "4.22.3",
+      "latest": "5.3.0",
+      "gap": "major",
+      "workspaces": ["Backend", "Orchestrator"],
+      "type": "prod",
+      "priority": "medium",
+      "breaking_changes": true
+    }
+  ],
+  "compliance": {
+    "licenses": "PASS - No GPL/AGPL/UNLICENSED detected",
+    "abandoned_packages": "PASS - No abandoned packages detected",
+    "supply_chain": "PASS - No suspicious post-install scripts"
+  },
+  "recommendations": {
+    "immediate": [
+      "Update ts-jest with handlebars@^4.7.9+ within 3 days",
+      "Update protobufjs within 3 days",
+      "Update proxy-addr@^2.0.8 and audit IP-based authorization within 3 days",
+      "Update cross-spawn if Windows runners used within 3 days"
+    ],
+    "urgent": [
+      "Update react-router-dom within 7 days",
+      "Update vitest @vitest/mocker within 7 days",
+      "Update frontend dependencies (postcss, nanoid, form-data, browserslist) within 7 days"
+    ],
+    "planned": [
+      "Plan jest v19 major version migration",
+      "Plan React v19 migration",
+      "Plan Express v5 migration"
+    ]
+  },
+  "escalations": {
+    "TheGuardians": [
+      "DEP-001: Handlebars injection in build pipeline",
+      "DEP-002: Protobufjs RCE in orchestrator",
+      "DEP-003: Proxy-addr IP spoofing authentication bypass",
+      "DEP-004: Cross-spawn Windows command injection"
+    ],
+    "red-teamer": [
+      "Handlebars template injection testing",
+      "Protobufjs protocol fuzzing (DoS + RCE)",
+      "React Router open redirect exploitation",
+      "Proxy-addr IPv4-mapped IPv6 spoofing"
+    ]
+  },
+  "timeline": {
+    "p1_due": "2026-12-13",
+    "p2_due": "2026-12-17",
+    "p3_due": "2026-12-24",
+    "next_audit": "2026-12-17"
+  },
+  "reports": {
+    "full_audit": "Teams/TheInspector/findings/dependency-audit-2026-12-10.md",
+    "learnings": "Teams/TheInspector/learnings/dependency-auditor.md"
+  }
+}

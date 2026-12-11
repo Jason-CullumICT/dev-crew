@@ -1,0 +1,354 @@
+{
+  "meta": {
+    "audit_id": "INSPECTOR-2026-12-11",
+    "audit_date": "2026-12-11",
+    "branch": "audit/inspector-2026-12-11-bc0222",
+    "grade": "F",
+    "generated_by": "TheInspector / team-leader",
+    "specialists": ["quality-oracle", "dependency-auditor"],
+    "dynamic_specialists_skipped": ["performance-profiler", "chaos-monkey"],
+    "skip_reason": "Services not running — static analysis mode only"
+  },
+  "summary": {
+    "p1_total": 8,
+    "p2_total": 40,
+    "p3_total": 8,
+    "p4_total": 1,
+    "escalations_to_guardians": 6,
+    "escalations_to_fixer": 42,
+    "first_audit": true
+  },
+  "escalations": [
+    {
+      "id": "DEP-001",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "package": "proxy-addr",
+      "cve": "GHSA-jqcg-44mw-7w3h",
+      "cvss": 9.1,
+      "category": "auth-bypass",
+      "title": "IPv4-mapped IPv6 trust subnet spoofing allows authentication bypass",
+      "file": "Source/Backend/package.json",
+      "detail": "proxy-addr mishandles IPv4-mapped IPv6 addresses when processing X-Forwarded-For headers, allowing an attacker to spoof a trusted IP address and bypass trust-chain validation.",
+      "fix": "npm install proxy-addr@>=2.0.8",
+      "escalate_to": "TheGuardians",
+      "exploit_scenario": "Attacker sends request with X-Forwarded-For: ::ffff:127.0.0.1 to spoof a trusted loopback address. Any middleware relying on req.ip for access decisions can be bypassed.",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-002",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "package": "handlebars",
+      "cves": ["GHSA-2w6w-674q-4c4q", "GHSA-8r5x-fm3f-whwj", "GHSA-p8wg-vrv2-v86f"],
+      "cvss": 9.8,
+      "category": "injection",
+      "title": "Multiple JavaScript injection vulnerabilities via AST type confusion in Handlebars",
+      "file": "Source/Backend/package.json",
+      "detail": "Handlebars contains multiple prototype pollution and AST type confusion vulnerabilities allowing JavaScript injection and arbitrary code execution when processing attacker-controlled template strings.",
+      "fix": "npm install handlebars@>=4.7.10",
+      "escalate_to": "TheGuardians",
+      "exploit_scenario": "Any route that passes user-controlled input into a Handlebars template renders arbitrary JavaScript in the Node.js process.",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-003",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "package": "cross-spawn",
+      "cves": ["GHSA-ghv9-86vm-4v8m", "GHSA-m6qr-m48x-3xhh", "GHSA-w3gc-668g-rf8f"],
+      "cvss": 8.1,
+      "category": "injection",
+      "title": "Command injection when spawning batch files on Windows",
+      "file": "Source/Backend/package.json",
+      "detail": "cross-spawn does not sanitise arguments when spawning .bat/.cmd files on Windows, enabling OS-level command injection via specially crafted arguments.",
+      "fix": "npm install cross-spawn@>=7.1.1",
+      "escalate_to": "TheGuardians",
+      "exploit_scenario": "Any test or build step on a Windows CI runner that calls cross-spawn with user-controlled input is vulnerable to arbitrary command injection.",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-004",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "package": "vitest",
+      "cve": "GHSA-5xrq-8626-4rwp",
+      "cvss": 9.8,
+      "category": "injection",
+      "title": "Arbitrary file read and code execution when vitest UI server is active",
+      "file": "Source/Frontend/package.json",
+      "detail": "DIRECT DEPENDENCY. vitest's UI server exposes a path traversal that allows arbitrary file read and execution on developer machines when the UI server is listening.",
+      "fix": "npm install vitest@>=5.1.2 (MAJOR VERSION CHANGE — test breakage possible)",
+      "escalate_to": "TheGuardians",
+      "exploit_scenario": "Any party on the developer's LAN can read arbitrary files (e.g. .env, SSH keys) from the developer's machine while vitest is running. Blocks main branch deployment.",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-005",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "package": "tinypool",
+      "cves": ["GHSA-5gmw-xhrv-c9v3", "GHSA-85c8-ppgw-ccpr"],
+      "category": "injection",
+      "title": "Prototype pollution gadget enabling RCE in vitest worker pool",
+      "file": "Source/Frontend/package.json",
+      "detail": "tinypool (vitest's worker pool) has two prototype pollution gadget chains that escalate to RCE via worker option manipulation. Fixed by updating vitest.",
+      "fix": "npm install vitest@>=5.1.2 (covers tinypool)",
+      "escalate_to": "TheGuardians",
+      "exploit_scenario": "Chained with DEP-004: attacker reading vitest's IPC socket can pollute prototypes and achieve code execution in the Node.js worker pool.",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-006",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "package": "protobufjs",
+      "cve": "GHSA-66ff-xgx4-vchm",
+      "category": "injection",
+      "title": "Code injection through bytes field defaults in protobufjs generated code",
+      "file": "platform/orchestrator/package.json",
+      "detail": "protobufjs improperly processes bytes field defaults in generated code, allowing injection of arbitrary JavaScript that executes when the generated module is loaded.",
+      "fix": "npm install protobufjs@>=7.5.6",
+      "escalate_to": "TheGuardians",
+      "exploit_scenario": "An attacker who can influence .proto file content (e.g. via supply chain) can inject code that runs when the orchestrator loads generated protobuf code.",
+      "status": "NEW"
+    }
+  ],
+  "p1_findings": [
+    {
+      "id": "QO-001",
+      "source": "quality-oracle",
+      "severity": "P1",
+      "category": "spec-drift",
+      "title": "Specifications/ — 70 requirements at 0% source coverage",
+      "file": "Specifications/dev-workflow-platform.md",
+      "line": 337,
+      "detail": "FR-000 through FR-069 (70 canonical requirements) in Specifications/dev-workflow-platform.md have zero corresponding // Verifies: comments in Source/. The source code implements a different product (work-item workflow, FR-WF-001–013) without mapping back to the Specifications/ domain truth. Violates CLAUDE.md architecture rule: 'implementation traces to specs, never the other way around.'",
+      "recommendation": "Either (a) audit whether FR-000–069 are aspirational and retire/archive them, or (b) add traceability comments mapping current source to relevant Specifications/ FRs.",
+      "escalate_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-002",
+      "source": "quality-oracle",
+      "severity": "P1",
+      "category": "architecture-violation",
+      "title": "Traceability enforcer never scans Specifications/ — creates false green gate",
+      "file": "tools/traceability-enforcer.py",
+      "line": 10,
+      "detail": "The enforcer only targets Plans/*/requirements.md. It emits TRACEABILITY PASSED while 70 Specifications/ FRs are untraced. All agents relying on the verification gate get a false green signal.",
+      "recommendation": "Add a Specifications/ scan mode to tools/traceability-enforcer.py that cross-references FR-NNN IDs from Specifications/ against Source/ and reports spec-level coverage separately.",
+      "escalate_to": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p2_findings": [
+    {
+      "id": "QO-003",
+      "source": "quality-oracle",
+      "severity": "P2",
+      "category": "architecture-violation",
+      "title": "Duplicate logger abstraction — two implementations in Source/Backend",
+      "file": "Source/Backend/src/logger.ts",
+      "detail": "src/logger.ts wraps src/utils/logger.ts. Routes using either get different log objects, risking inconsistent structured JSON output.",
+      "recommendation": "Consolidate to one logger module. Export both interfaces from src/utils/logger.ts and delete src/logger.ts.",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-004",
+      "source": "quality-oracle",
+      "severity": "P2",
+      "category": "untested",
+      "title": "E2E package registered but entirely empty — no test files",
+      "file": "Source/E2E/package.json",
+      "line": 10,
+      "detail": "Playwright is installed, configs exist, but zero .spec.ts files exist. npm test --workspaces exits with error. CI --if-present silently skips the gap.",
+      "recommendation": "Write Playwright specs for documented E2E scenarios, or remove the package from workspace and document the gap.",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-005",
+      "source": "quality-oracle",
+      "severity": "P2",
+      "category": "spec-drift",
+      "title": "FR-dependency-seed has no source traceability comment",
+      "file": "Specifications/dev-workflow-platform.md",
+      "line": 475,
+      "detail": "All 14 other FR-dependency-* IDs have source traceability. FR-dependency-seed is the only gap — seed data may be unimplemented or traced without the required comment.",
+      "recommendation": "Grep Source/Backend/ for seed logic; add // Verifies: FR-dependency-seed if found; else file with TheFixer.",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-006",
+      "source": "quality-oracle",
+      "severity": "P2",
+      "category": "pattern-violation",
+      "title": "eslint-disable react-hooks/exhaustive-deps in production hooks — stale closure risk",
+      "file": "Source/Frontend/src/hooks/useWorkItems.ts",
+      "line": 63,
+      "detail": "Two files suppress exhaustive-deps. Omitted dependencies (callbacks, context values) won't retrigger effects when they change, causing stale data display.",
+      "recommendation": "Restructure dependency arrays to be exhaustive or memoize callbacks with useCallback.",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-007",
+      "source": "dependency-auditor",
+      "severity": "P2",
+      "package": "body-parser",
+      "cve": "GHSA-27r3-jxmh-p828",
+      "cvss": 7.5,
+      "category": "dos",
+      "title": "DoS via trailing bytes after compressed request body",
+      "file": "Source/Backend/package.json",
+      "recommendation": "npm audit --fix in Source/Backend",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-008",
+      "source": "dependency-auditor",
+      "severity": "P2",
+      "package": "brace-expansion",
+      "cvss": 7.5,
+      "category": "dos",
+      "title": "Multiple DoS vulnerabilities via unbounded glob expansion (3 CVEs)",
+      "file": "Source/Backend/package.json",
+      "recommendation": "npm audit --fix across all projects",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-009",
+      "source": "dependency-auditor",
+      "severity": "P2",
+      "package": "browserslist",
+      "cves": ["GHSA-c83g-rgw3-j3cx", "GHSA-73wf-gq98-2v4g"],
+      "cvss": 7.5,
+      "category": "dos",
+      "title": "Unbounded memory growth and prototype pollution in browserslist",
+      "file": "Source/Frontend/package.json",
+      "recommendation": "npm audit --fix in Source/Frontend",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-010",
+      "source": "dependency-auditor",
+      "severity": "P2",
+      "package": "form-data",
+      "cve": "GHSA-hmw2-7cc7-3qxx",
+      "cvss": 7.5,
+      "category": "injection",
+      "title": "CRLF injection in multipart field names and filenames",
+      "file": "Source/Backend/package.json",
+      "recommendation": "npm audit --fix in Source/Backend",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-011",
+      "source": "dependency-auditor",
+      "severity": "P2",
+      "package": "nanoid",
+      "cve": "GHSA-28wg-ghj8-5hjv",
+      "cvss": 5.9,
+      "category": "dos",
+      "title": "Infinite loop in non-secure nanoid generators with negative size argument",
+      "file": "Source/Backend/package.json",
+      "recommendation": "npm audit --fix in Source/Backend",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-012-to-042",
+      "source": "dependency-auditor",
+      "severity": "P2",
+      "category": "dependency-vulnerabilities",
+      "title": "31 additional high-severity vulnerabilities across all projects (see DEPENDENCY-AUDIT-2026-12-11.md)",
+      "detail": "36 high-severity vulns total across 6 projects; 5 documented individually above, 31 remaining catalogued in machine-readable audit-2026-12-11-F.json",
+      "recommendation": "Run npm audit --fix across all projects; review breaking changes before committing",
+      "status": "NEW"
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-007",
+      "source": "quality-oracle",
+      "severity": "P3",
+      "category": "untested",
+      "title": "5 frontend components/pages have no test files",
+      "files": [
+        "Source/Frontend/src/components/Layout.tsx",
+        "Source/Frontend/src/components/PriorityBadge.tsx",
+        "Source/Frontend/src/components/StatusBadge.tsx",
+        "Source/Frontend/src/components/TypeBadge.tsx",
+        "Source/Frontend/src/pages/DebugPortalPage.tsx"
+      ],
+      "recommendation": "Add RTL tests; prioritise StatusBadge and PriorityBadge (shown on every page load).",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-008",
+      "source": "quality-oracle",
+      "severity": "P3",
+      "category": "spec-drift",
+      "title": "api-contracts.md references nonexistent FR-070 through FR-085",
+      "file": "Source/Shared/api-contracts.md",
+      "line": 5,
+      "recommendation": "Either write FR-070–085 in Specifications/ or update api-contracts.md to reference correct FR-dependency-* IDs.",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-013",
+      "source": "dependency-auditor",
+      "severity": "P3",
+      "category": "outdated-major",
+      "title": "5 packages are 1–5 major versions behind upstream",
+      "packages": [
+        { "name": "express", "current": "4.22.3", "latest": "5.3.0", "gap": 1 },
+        { "name": "pino", "current": "8.21.0", "latest": "10.4.0", "gap": 2 },
+        { "name": "uuid", "current": "9.0.1", "latest": "14.0.3", "gap": 5 },
+        { "name": "react", "current": "18.3.1", "latest": "19.3.1", "gap": 1 },
+        { "name": "react-router-dom", "current": "6.30.6", "latest": "7.18.7", "gap": 1 }
+      ],
+      "recommendation": "Create individual upgrade tickets; plan phased rollout with test suites.",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-014",
+      "source": "dependency-auditor",
+      "severity": "P3",
+      "category": "dependency-sprawl",
+      "title": "Frontend has 50 optional dependencies — unusual for a React SPA",
+      "file": "Source/Frontend/package.json",
+      "recommendation": "Audit each optional dependency; remove if not strictly necessary. Reduces attack surface.",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-015",
+      "source": "dependency-auditor",
+      "severity": "P3",
+      "category": "audit-needed",
+      "title": "portal/Backend has 62 vulnerabilities (5 critical) — requires separate audit",
+      "file": "portal/Backend/package.json",
+      "recommendation": "Commission dedicated audit of portal/Backend; treat as separate remediation track.",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-016",
+      "source": "dependency-auditor",
+      "severity": "P3",
+      "category": "compliance",
+      "title": "License compliance audit not performed — GPL/AGPL risks unassessed",
+      "recommendation": "Run npm audit --json | jq '.metadata.licenses' across all projects; document compliance decisions.",
+      "status": "NEW"
+    }
+  ],
+  "p4_findings": [
+    {
+      "id": "QO-009",
+      "source": "quality-oracle",
+      "severity": "P4",
+      "category": "pattern-violation",
+      "title": "vite-env.d.ts lacks // Verifies: traceability comment (boilerplate file)",
+      "file": "Source/Frontend/src/vite-env.d.ts",
+      "recommendation": "Add // Boilerplate — no business logic, traceability not applicable or exempt .d.ts files in enforcer.",
+      "status": "NEW"
+    }
+  ]
+}

@@ -1,0 +1,352 @@
+{
+  "audit_run": "2026-12-11",
+  "audit_type": "dependency",
+  "grade": "F",
+  "summary": {
+    "total_vulnerabilities": 138,
+    "critical": 15,
+    "high": 36,
+    "moderate": 84,
+    "low": 3,
+    "projects_scanned": 6,
+    "package_managers": ["npm"],
+    "status": "FAILING - 15 critical CVEs block deployment"
+  },
+  "projects": {
+    "Source/Backend": {
+      "vulnerabilities": {
+        "critical": 3,
+        "high": 5,
+        "moderate": 22,
+        "low": 1,
+        "total": 31
+      },
+      "dependencies": {
+        "total": 411,
+        "prod": 102,
+        "dev": 310,
+        "optional": 2
+      },
+      "critical_cves": [
+        "GHSA-jqcg-44mw-7w3h (proxy-addr IP spoofing CVSS 9.1)",
+        "GHSA-2w6w-674q-4c4q (handlebars injection CVSS 9.8)",
+        "GHSA-ghv9-86vm-4v8m (cross-spawn command injection)"
+      ]
+    },
+    "Source/Frontend": {
+      "vulnerabilities": {
+        "critical": 2,
+        "high": 8,
+        "moderate": 6,
+        "low": 1,
+        "total": 17
+      },
+      "dependencies": {
+        "total": 230,
+        "prod": 9,
+        "dev": 222,
+        "optional": 50
+      },
+      "critical_cves": [
+        "GHSA-5xrq-8626-4rwp (vitest dev-time RCE CVSS 9.8)",
+        "GHSA-5gmw-xhrv-c9v3 (tinypool prototype pollution RCE)"
+      ],
+      "concerns": [
+        "50 optional dependencies is unusual and increases attack surface",
+        "Direct dependency vitest has dev-time arbitrary file read vulnerability"
+      ]
+    },
+    "Source/E2E": {
+      "vulnerabilities": {
+        "critical": 0,
+        "high": 0,
+        "moderate": 0,
+        "low": 0,
+        "total": 0
+      },
+      "status": "CLEAN"
+    },
+    "platform/orchestrator": {
+      "vulnerabilities": {
+        "critical": 2,
+        "high": 3,
+        "moderate": 4,
+        "low": 0,
+        "total": 9
+      },
+      "critical_cves": [
+        "GHSA-66ff-xgx4-vchm (protobufjs code injection)"
+      ]
+    },
+    "portal/Backend": {
+      "vulnerabilities": {
+        "critical": 5,
+        "high": 11,
+        "moderate": 46,
+        "low": 0,
+        "total": 62
+      },
+      "risk_level": "HIGHEST - Significantly worse than Source/Backend",
+      "action": "Separate comprehensive audit needed - likely legacy/unmanaged dependencies"
+    },
+    "portal/Frontend": {
+      "vulnerabilities": {
+        "critical": 3,
+        "high": 9,
+        "moderate": 6,
+        "low": 1,
+        "total": 19
+      }
+    }
+  },
+  "critical_findings": [
+    {
+      "id": "DEP-001",
+      "package": "proxy-addr",
+      "severity": "P1",
+      "cve": "GHSA-jqcg-44mw-7w3h",
+      "title": "IPv4-mapped IPv6 trust subnet spoofing allows authentication bypass",
+      "affected_projects": ["Source/Backend"],
+      "cvss": 9.1,
+      "impact": "Authentication bypass in trust chain validation when using X-Forwarded-For",
+      "fix_version": ">=2.0.8",
+      "escalate_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-002",
+      "package": "handlebars",
+      "severity": "P1",
+      "cves": ["GHSA-2w6w-674q-4c4q", "GHSA-8r5x-fm3f-whwj", "GHSA-p8wg-vrv2-v86f"],
+      "title": "Multiple JavaScript injection vulnerabilities via AST type confusion",
+      "affected_projects": ["Source/Backend"],
+      "cvss": 9.8,
+      "impact": "Arbitrary code execution through template injection",
+      "fix_version": ">=4.7.10",
+      "escalate_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-003",
+      "package": "cross-spawn",
+      "severity": "P1",
+      "cves": ["GHSA-ghv9-86vm-4v8m", "GHSA-m6qr-m48x-3xhh", "GHSA-w3gc-668g-rf8f"],
+      "title": "Command injection on Windows when spawning batch files",
+      "affected_projects": ["Source/Backend", "portal/Backend"],
+      "cvss": 8.1,
+      "impact": "Arbitrary OS command execution on Windows CI/CD systems",
+      "fix_version": ">=7.1.1",
+      "escalate_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-004",
+      "package": "vitest",
+      "severity": "P1",
+      "cve": "GHSA-5xrq-8626-4rwp",
+      "title": "Arbitrary file read and execution when UI server is listening",
+      "affected_projects": ["Source/Frontend"],
+      "cvss": 9.8,
+      "impact": "Development environment compromise - all developer machines at risk",
+      "fix_version": ">=5.1.2",
+      "note": "DIRECT DEPENDENCY - blocks main branch. MAJOR VERSION CHANGE required.",
+      "escalate_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-005",
+      "package": "tinypool",
+      "severity": "P1",
+      "cves": ["GHSA-5gmw-xhrv-c9v3", "GHSA-85c8-ppgw-ccpr"],
+      "title": "Prototype pollution gadget enabling RCE in worker options",
+      "affected_projects": ["Source/Frontend"],
+      "impact": "Code execution through vitest worker pool",
+      "fix_version": ">=2.1.2",
+      "note": "Fixed via vitest update",
+      "escalate_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-006",
+      "package": "protobufjs",
+      "severity": "P1",
+      "cve": "GHSA-66ff-xgx4-vchm",
+      "title": "Code injection through bytes field defaults in generated code",
+      "affected_projects": ["platform/orchestrator"],
+      "impact": "Arbitrary code execution during protobuf processing",
+      "fix_version": ">=7.5.6",
+      "escalate_to": "TheGuardians"
+    }
+  ],
+  "high_severity_sample": [
+    {
+      "id": "DEP-007",
+      "package": "body-parser",
+      "cve": "GHSA-27r3-jxmh-p828",
+      "title": "DoS via trailing bytes after compressed request",
+      "severity": "P2",
+      "cvss": 7.5
+    },
+    {
+      "id": "DEP-008",
+      "package": "brace-expansion",
+      "title": "Multiple DoS vulnerabilities (unbounded expansion, OOM)",
+      "severity": "P2",
+      "cvss": 7.5,
+      "count": 3
+    },
+    {
+      "id": "DEP-009",
+      "package": "browserslist",
+      "cves": ["GHSA-c83g-rgw3-j3cx", "GHSA-73wf-gq98-2v4g"],
+      "title": "Unbounded memory growth and prototype pollution",
+      "severity": "P2",
+      "cvss": 7.5
+    },
+    {
+      "id": "DEP-010",
+      "package": "form-data",
+      "cve": "GHSA-hmw2-7cc7-3qxx",
+      "title": "CRLF injection in multipart field names/filenames",
+      "severity": "P2",
+      "cvss": 7.5
+    },
+    {
+      "id": "DEP-011",
+      "package": "nanoid",
+      "cve": "GHSA-28wg-ghj8-5hjv",
+      "title": "Infinite loop in non-secure generators with negative size",
+      "severity": "P2",
+      "cvss": 5.9
+    }
+  ],
+  "outdated_major_versions": {
+    "Backend": [
+      {
+        "package": "express",
+        "current": "4.22.3",
+        "latest": "5.3.0",
+        "versions_behind": 1,
+        "note": "Major version change, breaking changes expected"
+      },
+      {
+        "package": "pino",
+        "current": "8.21.0",
+        "latest": "10.4.0",
+        "versions_behind": 2,
+        "note": "2 major versions behind, missing security patches"
+      },
+      {
+        "package": "uuid",
+        "current": "9.0.1",
+        "latest": "14.0.3",
+        "versions_behind": 5,
+        "severity": "P3"
+      }
+    ],
+    "Frontend": [
+      {
+        "package": "react",
+        "current": "18.3.1",
+        "latest": "19.3.1",
+        "versions_behind": 1
+      },
+      {
+        "package": "react-dom",
+        "current": "18.3.1",
+        "latest": "19.3.1",
+        "versions_behind": 1
+      },
+      {
+        "package": "react-router-dom",
+        "current": "6.30.6",
+        "latest": "7.18.7",
+        "versions_behind": 1
+      }
+    ]
+  },
+  "dependency_tree_analysis": {
+    "Backend": {
+      "total": 411,
+      "prod": 102,
+      "dev": 310,
+      "optional": 2,
+      "risk": "Moderate - well-structured for domain"
+    },
+    "Frontend": {
+      "total": 230,
+      "prod": 9,
+      "dev": 222,
+      "optional": 50,
+      "risk": "HIGH - 50 optional dependencies unusual and concerning"
+    }
+  },
+  "supply_chain_risks": [
+    {
+      "risk": "Windows CI/CD environments",
+      "affected_by": "cross-spawn command injection",
+      "impact": "Build pipeline compromise on Windows runners"
+    },
+    {
+      "risk": "Template processing",
+      "affected_by": "Handlebars JavaScript injection",
+      "impact": "RCE if dynamic templates processed with untrusted input"
+    },
+    {
+      "risk": "Developer environment",
+      "affected_by": "Vitest dev-time RCE",
+      "impact": "All developer machines running Frontend setup are vulnerable"
+    },
+    {
+      "risk": "Network trust chain",
+      "affected_by": "proxy-addr IPv6 spoofing",
+      "impact": "Authentication bypass if using X-Forwarded-For headers"
+    },
+    {
+      "risk": "Optional dependencies sprawl",
+      "affected_by": "Frontend 50 optional deps",
+      "impact": "Increased attack surface, unclear why optional deps needed"
+    }
+  ],
+  "recommendations": {
+    "immediate": [
+      "Update Frontend vitest to >=5.1.2 (direct dep, blocks main branch)",
+      "Patch Backend proxy-addr, handlebars, cross-spawn (all critical)",
+      "Update platform/orchestrator protobufjs to >=7.5.6",
+      "Run npm audit --fix on all projects"
+    ],
+    "short_term": [
+      "Plan major version upgrades: express 4→5, pino 8→10, react 18→19",
+      "Investigate portal/Backend's 62 vulnerabilities separately",
+      "Remove unnecessary optional dependencies from Frontend (50 deps)",
+      "Document license compliance decisions"
+    ],
+    "ongoing": [
+      "Set up Dependabot/Renovate for automated updates",
+      "Establish SLA: Critical fixes within 24h, High within 1 week",
+      "Implement weekly automated audit checks",
+      "Track and audit abandoned or unmaintained dependencies"
+    ]
+  },
+  "escalations": {
+    "TheGuardians": {
+      "reason": "All 15 critical CVEs require security assessment",
+      "findings": [
+        "proxy-addr enables authentication bypass",
+        "Handlebars/Vitest/Tinypool enable arbitrary code execution",
+        "RCE gadget chains need threat modeling and exploitation assessment"
+      ]
+    },
+    "TheFixer": {
+      "reason": "Code quality and upgrade planning",
+      "findings": [
+        "Major version upgrades needed with breaking changes",
+        "Portal/Backend requires comprehensive separate audit",
+        "Dependency tree sprawl in Frontend needs right-sizing"
+      ]
+    },
+    "Quality Oracle": {
+      "reason": "Architecture and design concerns",
+      "findings": [
+        "Frontend 230 deps for 9 prod packages (10x sprawl)",
+        "50 optional dependencies needs justification",
+        "Dev/prod dependency separation could be improved"
+      ]
+    }
+  }
+}

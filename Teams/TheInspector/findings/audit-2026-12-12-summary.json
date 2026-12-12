@@ -1,0 +1,158 @@
+{
+  "audit_date": "2026-12-12",
+  "audit_type": "dependency_scan",
+  "package_managers_detected": ["npm"],
+  "workspaces_scanned": 6,
+  "summary": {
+    "total_packages": "1221+",
+    "total_cves": 76,
+    "critical": 10,
+    "high": 25,
+    "moderate": 35,
+    "low": 6,
+    "clean_workspaces": 1
+  },
+  "workspace_status": {
+    "Source/Backend": {
+      "total_deps": 411,
+      "prod_deps": 102,
+      "dev_deps": 310,
+      "cve_count": 31,
+      "critical": 3,
+      "high": 5,
+      "moderate": 22,
+      "low": 1
+    },
+    "Source/Frontend": {
+      "total_deps": 230,
+      "prod_deps": 9,
+      "dev_deps": 222,
+      "cve_count": 17,
+      "critical": 2,
+      "high": 8,
+      "moderate": 6,
+      "low": 1
+    },
+    "Source/E2E": {
+      "total_deps": 4,
+      "prod_deps": 4,
+      "dev_deps": 0,
+      "cve_count": 0,
+      "status": "CLEAN"
+    },
+    "platform/orchestrator": {
+      "total_deps": 155,
+      "prod_deps": 153,
+      "dev_deps": 0,
+      "cve_count": 9,
+      "critical": 2,
+      "high": 3,
+      "moderate": 4,
+      "status": "production_critical"
+    },
+    "portal/Backend": {
+      "total_deps": "300+",
+      "cve_count": "20+",
+      "critical": 1
+    },
+    "portal/Frontend": {
+      "total_deps": "430+",
+      "cve_count": 19,
+      "critical": 3,
+      "high": 9,
+      "moderate": 6,
+      "low": 1
+    }
+  },
+  "critical_findings": [
+    {
+      "id": "DEP-001",
+      "package": "proxy-addr",
+      "cve": "GHSA-jqcg-44mw-7w3h",
+      "cvss": 9.1,
+      "type": "IP Spoofing via IPv4-mapped IPv6",
+      "affected": ["Source/Backend", "platform/orchestrator"],
+      "current_version": "2.0.7",
+      "fix_version": "2.0.8",
+      "priority": "immediate"
+    },
+    {
+      "id": "DEP-002",
+      "package": "vitest",
+      "cve": "GHSA-5xrq-8626-4rwp",
+      "cvss": 9.8,
+      "type": "Arbitrary File Read/Execution (UI Server)",
+      "affected": ["Source/Frontend"],
+      "current_version": "4.1.10",
+      "fix_version": "5.1.2",
+      "priority": "immediate",
+      "note": "development-only risk"
+    },
+    {
+      "id": "DEP-003",
+      "package": "cross-spawn",
+      "cve": "GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh",
+      "cvss": 9.8,
+      "type": "Windows Command Injection",
+      "affected": ["Source/Frontend", "portal/Frontend"],
+      "current_version": ">=7.0.0 <7.1.0",
+      "fix_version": "7.1.0+",
+      "priority": "immediate",
+      "platform_specific": "Windows CI runners"
+    }
+  ],
+  "high_severity_findings": [
+    "DEP-004: js-yaml quadratic DoS",
+    "DEP-005: ws WebSocket memory exhaustion",
+    "DEP-006: browserslist memory leak/OOM",
+    "DEP-007: gRPC server crashes",
+    "DEP-008: body-parser DoS",
+    "DEP-009: React Router open redirect"
+  ],
+  "outdated_major_versions": [
+    {"package": "express", "current": "4.22.3", "latest": "5.3.0"},
+    {"package": "pino", "current": "8.21.0", "latest": "10.4.0"},
+    {"package": "react", "current": "18.3.1", "latest": "19.3.1"},
+    {"package": "react-dom", "current": "18.3.1", "latest": "19.3.1"},
+    {"package": "react-router-dom", "current": "6.30.6", "latest": "7.18.7"},
+    {"package": "uuid", "current": "9.0.1", "latest": "14.0.3"}
+  ],
+  "action_plan": {
+    "immediate": [
+      "Upgrade proxy-addr to 2.0.8",
+      "Upgrade vitest to 5.1.2",
+      "Upgrade cross-spawn to 7.1.0"
+    ],
+    "sprint_1": [
+      "Upgrade js-yaml to 3.15.2+",
+      "Upgrade ws to 8.23.0",
+      "Upgrade browserslist to 4.28.7+",
+      "Upgrade @grpc/grpc-js to 1.14.5+",
+      "Upgrade body-parser via express"
+    ],
+    "sprint_2": [
+      "Upgrade OpenTelemetry ecosystem",
+      "Audit span attributes for credential exposure",
+      "Plan React ecosystem upgrade"
+    ]
+  },
+  "escalations": [
+    {
+      "finding": "proxy-addr IP spoofing",
+      "team": "TheGuardians",
+      "reason": "Authentication/access control bypass"
+    },
+    {
+      "finding": "Vitest UI RCE",
+      "team": "TheGuardians",
+      "reason": "Arbitrary file read/execution in dev environment"
+    },
+    {
+      "finding": "OpenTelemetry credential exposure",
+      "team": "TheGuardians",
+      "reason": "PII/credentials exposed in observability logs"
+    }
+  ],
+  "report_location": "Teams/TheInspector/findings/audit-2026-12-12-F.md",
+  "learnings_updated": "Teams/TheInspector/learnings/dependency-auditor.md"
+}

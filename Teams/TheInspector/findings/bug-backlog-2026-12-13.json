@@ -1,0 +1,320 @@
+{
+  "audit_date": "2026-12-13",
+  "branch": "audit/inspector-2026-12-13-78a5d6",
+  "grade": "D",
+  "grade_rationale": "7 P1 findings (threshold: max 2 for C). 5 of 7 are CVE-based injection/RCE/access-bypass vulnerabilities requiring security team review.",
+  "summary": {
+    "p1_total": 7,
+    "p2_total": 11,
+    "p3_total": 3,
+    "p4_total": 0,
+    "escalations_to_guardians": 5,
+    "new": 21,
+    "fixed": 0,
+    "still_open": 0,
+    "regressed": 0
+  },
+  "escalations": [
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "category": "vulnerability-injection",
+      "title": "cross-spawn — Command Injection (Windows CI/CD exposure)",
+      "package": "cross-spawn",
+      "workspaces": ["Source/Backend", "Source/Frontend", "portal/Backend", "portal/Frontend"],
+      "cve_severity": "critical",
+      "exploit_scenario": "Untrusted input passed to cross-spawn on Windows host triggers shell metacharacter vulnerability → arbitrary command execution on CI/CD runner.",
+      "impact": "RCE on Windows CI/CD pipelines. 4 of 6 workspaces affected.",
+      "fix": "npm update cross-spawn across all workspaces",
+      "route": "TheGuardians",
+      "status": "NEW",
+      "trigger": "injection"
+    },
+    {
+      "id": "DEP-002",
+      "severity": "P1",
+      "category": "vulnerability-access-control",
+      "title": "proxy-addr — IPv4-Mapped IPv6 IP Spoofing → Access Control Bypass",
+      "package": "proxy-addr",
+      "workspaces": ["Source/Backend", "portal/Backend"],
+      "cve_severity": "critical",
+      "exploit_scenario": "Attacker sends request with IPv4-mapped IPv6 address (::ffff:1.2.3.4); proxy-addr misinterprets it, bypassing IP-based access controls including future admin endpoint restrictions.",
+      "impact": "Zero-precondition access control bypass on all Express backends.",
+      "fix": "npm update proxy-addr",
+      "route": "TheGuardians",
+      "status": "NEW",
+      "trigger": "missing access control"
+    },
+    {
+      "id": "DEP-003",
+      "severity": "P1",
+      "category": "vulnerability-injection",
+      "title": "protobufjs — Code Injection via Bytes Fields (RCE)",
+      "package": "protobufjs",
+      "workspaces": ["platform/orchestrator", "portal/Backend"],
+      "cve_severity": "critical",
+      "exploit_scenario": "Malicious protobuf bytes field → toObject() triggers arbitrary JS execution in Node process. Orchestrator process compromise affects entire dev-crew agent pipeline.",
+      "impact": "Full RCE on orchestrator and portal backend.",
+      "fix": "Update protobufjs >= 6.11.3 or >= 7.3.0",
+      "route": "TheGuardians",
+      "status": "NEW",
+      "trigger": "injection"
+    },
+    {
+      "id": "DEP-004",
+      "severity": "P1",
+      "category": "vulnerability-injection",
+      "title": "Handlebars — Template Injection via @partial-block",
+      "package": "handlebars",
+      "workspaces": ["Source/Backend"],
+      "cve_severity": "critical",
+      "exploit_scenario": "Attacker controls partial template content; @partial-block helper allows JS injection executing in Node backend process during template rendering.",
+      "impact": "Code execution in backend process if any user-controlled content reaches Handlebars compile/render.",
+      "fix": "Update Handlebars transitive dependency chain; audit all template call sites",
+      "route": "TheGuardians",
+      "status": "NEW",
+      "trigger": "injection"
+    },
+    {
+      "id": "DEP-005",
+      "severity": "P1",
+      "category": "vulnerability-sensitive-data",
+      "title": "Vitest — Arbitrary File Read/Execution via UI Server",
+      "package": "vitest",
+      "workspaces": ["Source/Frontend", "portal/Frontend"],
+      "cve_severity": "critical",
+      "exploit_scenario": "Vitest UI server listening on network interface exposes filesystem. Any attacker on same network can read arbitrary files from developer machine or CI runner.",
+      "impact": "Credential theft, source code exfiltration. CI environments on shared runners directly exposed.",
+      "fix": "IMMEDIATE: use `vitest run` (not `vitest --ui`) in CI. Then update vitest to patched version.",
+      "route": "TheGuardians",
+      "status": "NEW",
+      "trigger": "sensitive data exposed"
+    }
+  ],
+  "p1_findings": [
+    {
+      "id": "QO-001",
+      "severity": "P1",
+      "category": "architecture-violation",
+      "title": "Direct Store Calls from Route Handlers",
+      "source": "quality-oracle",
+      "files": [
+        "Source/Backend/src/routes/workItems.ts",
+        "Source/Backend/src/routes/workflow.ts",
+        "Source/Backend/src/routes/intake.ts"
+      ],
+      "detail": "18 direct store.* calls across 3 route files violate CLAUDE.md non-negotiable rule. Only dashboard.ts follows the rule correctly.",
+      "recommendation": "Create workItemService and intakeService. Move all store calls there. Route handlers: parse → call service → serialize only.",
+      "route": "TheFixer",
+      "priority": "highest — fix before QO-002",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-006",
+      "severity": "P1",
+      "category": "vulnerability",
+      "title": "Tinypool — Prototype Pollution → RCE",
+      "source": "dependency-auditor",
+      "package": "tinypool",
+      "workspaces": ["Source/Frontend", "portal/Frontend"],
+      "cve_severity": "critical",
+      "fix": "Update vitest + tinypool together",
+      "route": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p2_findings": [
+    {
+      "id": "QO-002",
+      "severity": "P2",
+      "category": "spec-drift",
+      "title": "GET /api/search not wired in app.ts (FR-dependency-search)",
+      "source": "quality-oracle",
+      "files": ["Source/Backend/src/app.ts"],
+      "detail": "DependencyPicker calls workItemsApi.searchItems() → /api/search, which is not mounted. Dependency picker modal is broken at runtime.",
+      "recommendation": "Implement search handler and mount: app.use('/api/search', searchRouter) in app.ts.",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-003",
+      "severity": "P2",
+      "category": "spec-drift",
+      "title": "OpenTelemetry Tracing Not Implemented (FR-WF-013)",
+      "source": "quality-oracle",
+      "files": ["Source/Backend/src/"],
+      "detail": "FR-WF-013 acceptance criteria unmet. Zero @opentelemetry/* imports. No traceparent propagation. No trace/span IDs in logs.",
+      "recommendation": "Add @opentelemetry/sdk-node. Instrument via app.ts initialization. Add OTel middleware for traceparent extraction/propagation.",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-007",
+      "severity": "P2",
+      "category": "vulnerability",
+      "title": "@grpc/grpc-js — Server crash + cert auth bypass",
+      "source": "dependency-auditor",
+      "package": "@grpc/grpc-js",
+      "workspaces": ["platform/orchestrator"],
+      "fix": "Update @grpc/grpc-js",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-008",
+      "severity": "P2",
+      "category": "vulnerability",
+      "title": "body-parser — Request size bypass (unbounded memory)",
+      "source": "dependency-auditor",
+      "package": "body-parser",
+      "workspaces": ["Source/Backend"],
+      "fix": "npm audit fix on Source/Backend",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-009",
+      "severity": "P2",
+      "category": "vulnerability",
+      "title": "brace-expansion — ReDoS (memory exhaustion in builds)",
+      "source": "dependency-auditor",
+      "package": "brace-expansion",
+      "workspaces": ["multiple"],
+      "fix": "npm audit fix",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-010",
+      "severity": "P2",
+      "category": "vulnerability",
+      "title": "browserslist — OOM during build",
+      "source": "dependency-auditor",
+      "package": "browserslist",
+      "workspaces": ["multiple"],
+      "fix": "npm audit fix",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-011",
+      "severity": "P2",
+      "category": "vulnerability",
+      "title": "form-data — CRLF injection (HTTP header injection)",
+      "source": "dependency-auditor",
+      "package": "form-data",
+      "workspaces": ["multiple"],
+      "fix": "npm audit fix",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-012",
+      "severity": "P2",
+      "category": "vulnerability",
+      "title": "js-yaml — Merge key ReDoS",
+      "source": "dependency-auditor",
+      "package": "js-yaml",
+      "workspaces": ["multiple"],
+      "fix": "npm audit fix",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-013",
+      "severity": "P2",
+      "category": "vulnerability",
+      "title": "path-to-regexp — Route parameter ReDoS",
+      "source": "dependency-auditor",
+      "package": "path-to-regexp",
+      "workspaces": ["Source/Backend"],
+      "fix": "npm audit fix on Source/Backend",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-014",
+      "severity": "P2",
+      "category": "vulnerability",
+      "title": "@vitest/mocker — Path traversal + code injection",
+      "source": "dependency-auditor",
+      "package": "@vitest/mocker",
+      "workspaces": ["Source/Frontend", "portal/Frontend"],
+      "fix": "Update vitest suite",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-015",
+      "severity": "P2",
+      "category": "vulnerability",
+      "title": "@remix-run/router — Open redirect (CWE-601)",
+      "source": "dependency-auditor",
+      "package": "@remix-run/router",
+      "workspaces": ["Source/Frontend"],
+      "fix": "Update @remix-run/router",
+      "route": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-004",
+      "severity": "P3",
+      "category": "spec-drift",
+      "title": "dependencyCheckDuration histogram missing (FR-dependency-metrics)",
+      "source": "quality-oracle",
+      "files": ["Source/Backend/src/metrics.ts"],
+      "recommendation": "Add dependencyCheckDuration histogram to metrics.ts; instrument hasUnresolvedBlockers/isReady with .startTimer().",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-005",
+      "severity": "P3",
+      "category": "spec-drift",
+      "title": "Seed data not implemented (FR-dependency-seed)",
+      "source": "quality-oracle",
+      "files": [],
+      "recommendation": "Create Source/Backend/src/store/seed.ts with idempotent seed data. Call from app.ts startup.",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-006",
+      "severity": "P3",
+      "category": "pattern-violation",
+      "title": "eslint-disable suppressions in recently modified files",
+      "source": "quality-oracle",
+      "files": [
+        "Source/Frontend/src/hooks/useWorkItems.ts:63",
+        "Source/Frontend/src/components/DependencyPicker.tsx:82"
+      ],
+      "recommendation": "Audit effect callbacks at suppressed lines. Use useCallback to stabilize dependencies or restructure effects.",
+      "route": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "cross_references": [
+    {
+      "root_cause": "No service layer between routes and store",
+      "findings": ["QO-001", "QO-002"],
+      "single_fix": "Extract workItemService/intakeService — resolves both findings"
+    },
+    {
+      "root_cause": "Vitest toolchain CVEs",
+      "findings": ["DEP-005", "DEP-006", "DEP-014"],
+      "single_fix": "Update vitest + tinypool; disable UI server in CI"
+    },
+    {
+      "root_cause": "Outdated Express transitive deps",
+      "findings": ["DEP-002", "DEP-008", "DEP-013"],
+      "single_fix": "npm update in Source/Backend workspace"
+    },
+    {
+      "root_cause": "Observability stack incomplete",
+      "findings": ["QO-003", "QO-004"],
+      "single_fix": "Add OTel instrumentation pass + co-locate histogram instrumentation"
+    }
+  ]
+}

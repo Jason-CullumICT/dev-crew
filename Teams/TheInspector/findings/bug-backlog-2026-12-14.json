@@ -1,0 +1,206 @@
+{
+  "audit_id": "run-20261214-170945",
+  "audit_date": "2026-12-14",
+  "branch": "audit/inspector-2026-12-14-535c4a",
+  "grade": "D",
+  "generated_by": "team_leader",
+  "summary": {
+    "p1_total": 6,
+    "p2_total": 10,
+    "p3_total": 4,
+    "p4_total": 0,
+    "escalations": 3,
+    "fixed_since_prior": 0,
+    "prior_audit": null
+  },
+  "escalations": [
+    {
+      "id": "DEP-002",
+      "severity": "P1",
+      "category": "injection",
+      "title": "handlebars — RCE via AST injection (CVSS 9.8)",
+      "detail": "handlebars package is vulnerable to prototype pollution via AST injection allowing remote code execution. Any code path that evaluates untrusted Handlebars templates is exploitable.",
+      "affected_packages": ["handlebars"],
+      "affected_projects": ["platform/orchestrator (transitive)"],
+      "fix": "npm update handlebars",
+      "escalate_to": "TheGuardians",
+      "escalation_trigger": "injection",
+      "cvss": 9.8
+    },
+    {
+      "id": "DEP-003",
+      "severity": "P1",
+      "category": "injection",
+      "title": "protobufjs — RCE via code generation (CVSS 9.8)",
+      "detail": "protobufjs is vulnerable to code injection via prototype pollution during code generation, allowing remote code execution when processing untrusted .proto files.",
+      "affected_packages": ["protobufjs"],
+      "affected_projects": ["platform/orchestrator", "portal/Backend"],
+      "fix": "npm update protobufjs",
+      "escalate_to": "TheGuardians",
+      "escalation_trigger": "injection",
+      "cvss": 9.8
+    },
+    {
+      "id": "DEP-005",
+      "severity": "P1",
+      "category": "injection",
+      "title": "cross-spawn — Command injection on Windows (CVSS 8.1)",
+      "detail": "cross-spawn is vulnerable to OS command injection on Windows systems. While the production target may be Linux, the CI/CD pipeline may run on Windows agents.",
+      "affected_packages": ["cross-spawn"],
+      "affected_projects": ["Source/Backend", "Source/Frontend"],
+      "fix": "npm update cross-spawn",
+      "escalate_to": "TheGuardians",
+      "escalation_trigger": "injection",
+      "cvss": 8.1
+    }
+  ],
+  "p1_findings": [
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "proxy-addr — IP Spoofing (CVSS 9.1)",
+      "detail": "proxy-addr is vulnerable to IP address spoofing. Any access-control or rate-limiting logic that trusts req.ip from Express is bypassable via crafted X-Forwarded-For headers.",
+      "affected_packages": ["proxy-addr"],
+      "affected_projects": ["Source/Backend", "platform/orchestrator", "portal/Backend"],
+      "fix": "npm update proxy-addr body-parser (proxy-addr is a transitive dep of express/body-parser)",
+      "route_to": "TheFixer",
+      "cvss": 9.1
+    },
+    {
+      "id": "DEP-004",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "vitest — Arbitrary file read/execution (CVSS 9.8)",
+      "detail": "vitest browser mode allows arbitrary file reads and potentially code execution. While vitest is a devDependency, it runs in CI environments where source/secrets may be accessible.",
+      "affected_packages": ["vitest"],
+      "affected_projects": ["Source/Frontend", "portal/Backend"],
+      "fix": "npm update vitest (requires major version bump to 4.1.11+)",
+      "route_to": "TheFixer",
+      "cvss": 9.8
+    },
+    {
+      "id": "DEP-006",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "tinypool — Prototype pollution RCE",
+      "detail": "tinypool (Vitest's worker pool) contains a prototype pollution vulnerability that can lead to remote code execution. Unscored but classified critical.",
+      "affected_packages": ["tinypool"],
+      "affected_projects": ["Source/Frontend (transitive via vitest)"],
+      "fix": "npm update vitest (tinypool is a transitive dep of vitest)",
+      "route_to": "TheFixer",
+      "cvss": null,
+      "cvss_note": "unscored critical"
+    }
+  ],
+  "p2_findings": [
+    {
+      "id": "QO-001",
+      "severity": "P2",
+      "category": "spec-drift",
+      "title": "dev-workflow-platform.md defines 87 FRs with zero source coverage",
+      "file": "Specifications/dev-workflow-platform.md:341",
+      "detail": "87 FRs (FR-001–FR-087) defined in dev-workflow-platform.md have zero implementation in Source/. Spec is either FUTURE work or stale/archived.",
+      "recommendation": "Mark file as [FUTURE/DEFERRED] or [ARCHIVED], or extend traceability enforcer to track 0% coverage.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-002",
+      "severity": "P2",
+      "category": "spec-drift",
+      "title": "FR-dependency-search route not wired — DependencyPicker will fail at runtime",
+      "file": "Source/Backend/src/app.ts",
+      "detail": "GET /api/search is specified and tested but not implemented in routes/. DependencyPicker.tsx calls this endpoint at runtime.",
+      "recommendation": "Implement Source/Backend/src/routes/search.ts and wire in app.ts. Test contract already exists.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-003",
+      "severity": "P2",
+      "category": "architecture-violation",
+      "title": "3 route files import directly from workItemStore — bypasses service layer",
+      "file": "Source/Backend/src/routes/workItems.ts:12",
+      "detail": "workItems.ts, workflow.ts, intake.ts import the store directly, violating CLAUDE.md 'No direct DB calls from route handlers — use the service layer' rule.",
+      "recommendation": "Create workItemService.ts wrapping store CRUD; update 3 routes to use it.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-004",
+      "severity": "P2",
+      "category": "pattern-violation",
+      "title": "Silent error swallow in api/client.ts catch block",
+      "file": "Source/Frontend/src/api/client.ts:26",
+      "detail": "response.json().catch(() => ({})) silently swallows JSON parse errors, violating CLAUDE.md never-swallow-errors rule.",
+      "recommendation": "Add inline suppression comment documenting intent, or log the error via the logger abstraction.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-007",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "title": "36 High-severity CVEs across 10 npm projects",
+      "detail": "36 High CVEs (CVSS 7.0–8.9) across Source/Backend, Source/Frontend, platform/orchestrator, portal/Backend. Includes ws (DoS), path-to-regexp (ReDoS), semver (ReDoS), @grpc/grpc-js (resource exhaustion), form-data (prototype pollution).",
+      "affected_projects": ["Source/Backend", "Source/Frontend", "platform/orchestrator", "portal/Backend"],
+      "fix": "Run npm audit fix --workspaces; manually update major-version packages.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-008",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "title": "84 Moderate CVEs across 10 npm projects",
+      "detail": "84 moderate CVEs requiring scheduled patching. Mostly in development tooling (browserslist, brace-expansion) but some affect runtime packages.",
+      "affected_projects": ["Source/Backend", "Source/Frontend", "platform/orchestrator", "portal/Backend"],
+      "fix": "npm update per Phase 2 fix plan in dependency-auditor-report.md.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-005",
+      "severity": "P3",
+      "category": "test-coverage",
+      "title": "Duplicate test files for WorkItemDetailPage and WorkItemListPage",
+      "file": "Source/Frontend/tests/WorkItemDetailPage.test.tsx",
+      "recommendation": "Consolidate into tests/pages/ versions, remove root-level duplicates.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-006",
+      "severity": "P3",
+      "category": "pattern-violation",
+      "title": "eslint-disable-next-line without rationale in 2 hook/component files",
+      "file": "Source/Frontend/src/hooks/useWorkItems.ts:63",
+      "recommendation": "Add explanatory comment above each suppression documenting why the dep is intentionally omitted.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-007",
+      "severity": "P3",
+      "category": "spec-drift",
+      "title": "FR-dependency-api-types plan status table stale/unverified",
+      "file": "Plans/dependency-linking/requirements.md:39",
+      "recommendation": "Re-verify whether FR-dependency-api-types applies to current Source/Shared/types/workflow.ts.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-008",
+      "severity": "P3",
+      "category": "spec-drift",
+      "title": "Traceability enforcer scope too narrow — doesn't cover FR-dependency-* IDs",
+      "file": "tools/traceability-enforcer.py",
+      "recommendation": "Extend enforcer to also scan Plans/dependency-linking/requirements.md FR IDs.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    }
+  ]
+}

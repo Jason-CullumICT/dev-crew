@@ -280,3 +280,152 @@ development team with zero authentication and zero human review.
 | Access or modify a soft-deleted work item via direct ID reference | PEN-005 | High — dependency array retains soft-deleted IDs |
 | Submit a malformed assessment verdict that bypasses routing logic | PEN-003 (skips assess entirely), PEN-007 (invalid enums) | High |
 | Enumerate all work items without pagination limit enforcement | PEN-004 | High — no server-side cap exists |
+
+---
+
+## Red Team Results
+
+> **Red Teamer note:** The pen-tester's Attack Surface Map analyzed `Source/Backend/` — however, the actual target running in `docker-compose.test.yml` is the **portal backend** (`portal/`), a different application with routes for `/api/feature-requests`, `/api/bugs`, `/api/cycles`, `/api/team-dispatches`, `/api/search`, `/api/pipeline-runs`, and `/api/learnings`. All exploit chains were executed against the live portal backend. All four security objectives were fully achieved. The pen-tester's vulnerability classes (no auth, no pagination cap, state machine bypass, soft-delete blocker DoS) all apply to the portal backend as well and were dynamically confirmed.
+
+---
+
+### RED-001: Complete Authentication Bypass — All Endpoints Accessible Without Credentials
+- **Severity:** Critical
+- **Objective Achieved:** Yes (underlies all other chains)
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `http://localhost:3001/api/*`
+- **Based On:** PEN-001
+- **Exploit Scenario:**
+  1. `GET http://localhost:3001/api/feature-requests` with no headers → HTTP 200, full dataset returned
+  2. `GET http://localhost:3001/api/bugs` → HTTP 200
+  3. `GET http://localhost:3001/api/team-dispatches` → HTTP 200
+  4. No auth middleware exists (`middleware/` contains only `errorHandler.ts`, `logging.ts`, `metrics.ts`, `upload.ts` — no `auth.ts`)
+  5. Every destructive endpoint (force-approve, resolve, close, delete, PATCH status) accessible without any credential
+- **Recommendation:** Implement authentication middleware (e.g., JWT Bearer token or session cookie) applied globally before all `/api/*` routes. All state-transition endpoints (force-approve, resolve, close, triage, deny) must additionally check for a privileged role (e.g., `admin` or `team-lead`).
+
+---
+
+### RED-002: Unauthenticated Data Injection via Feature Request and Bug Endpoints
+- **Severity:** Critical
+- **Objective Achieved:** Yes
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `POST http://localhost:3001/api/feature-requests`, `POST http://localhost:3001/api/bugs`
+- **Based On:** PEN-001, PEN-002
+- **Exploit Scenario:**
+  1. `POST /api/feature-requests` with `{"title":"[RED-TEAM] Injected Feature Request","description":"Attacker-controlled"}` → HTTP 201, item `FR-0001` created
+  2. `POST /api/bugs` with `{"title":"[RED-TEAM] Injected Bug Report","severity":"critical"}` → HTTP 201, item `BUG-0001` created
+  3. No authentication, no HMAC signature, no source verification required
+  4. Injected items enter the full workflow, appear in the portal UI, and can be voted on, approved, and dispatched
+- **Recommendation:** Require authenticated session for all write operations. For webhook-style intake, validate a shared secret or HMAC-SHA256 signature in a request header.
+
+---
+
+### RED-003: State Machine Bypass — Feature Request Forced from `potential` to `approved` Without Review
+- **Severity:** Critical
+- **Objective Achieved:** Yes — Objective 1 fully achieved
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `PATCH http://localhost:3001/api/feature-requests/FR-0001`, `POST http://localhost:3001/api/feature-requests/FR-0001/force-approve`
+- **Based On:** PEN-003, PEN-006
+- **Exploit Scenario:**
+  1. Create item FR-0001 (status: `potential`) via unauthenticated POST → HTTP 201
+  2. `PATCH /api/feature-requests/FR-0001` with `{"status":"voting"}` → HTTP 200 — status directly patched, bypassing the AI-vote trigger flow
+  3. `POST /api/feature-requests/FR-0001/force-approve` → HTTP 200 — `status: approved`, `human_approval_approved_at` timestamp set, zero agent votes cast, zero human review performed
+  4. Item is now `approved` with a fraudulent approval timestamp
+- **Recommendation:** The PATCH endpoint must not accept `status` as a free-form field — status transitions must only occur through the dedicated action endpoints (vote, force-approve, deny). The force-approve endpoint must enforce admin-role authorization. Add server-side state machine validation that rejects any status value not reachable from the current state via the authorized transition map.
+
+---
+
+### RED-004: Fake Team Dispatch Record Injection — Attacker-Controlled `actions_url`
+- **Severity:** Critical
+- **Objective Achieved:** Yes (bonus finding — stored XSS + supply chain manipulation)
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `POST http://localhost:3001/api/team-dispatches`
+- **Based On:** PEN-001
+- **Exploit Scenario:**
+  1. `POST /api/team-dispatches` with `{"team":"TheATeam","inputs":{},"actions_url":"javascript:alert(document.cookie)","workflow":"evil.yml","repo":"attacker/evil-repo"}` → HTTP 201
+  2. Record stored with `actions_url: "javascript:alert(document.cookie)"` and `actions_url: "file:///etc/passwd"` (both tested, both accepted)
+  3. Portal UI renders `actions_url` as a clickable link; operator clicking it triggers XSS or file access
+  4. The forged record appears in the portal Teams page as a legitimate dispatch from TheATeam
+  5. `inputs` can contain arbitrary JSON pointing to any FR or bug ID, spoofing dispatch history
+- **Recommendation:** Validate `actions_url` server-side: reject any URL not matching `https://github.com/` or a configured allowlist. Use `URL` parsing and check the `protocol` field. Sanitize stored URLs before rendering them in the frontend as `href` attributes.
+
+---
+
+### RED-005: Bug State Machine Fully Bypassed — `reported` to `closed` Without Authentication
+- **Severity:** Critical
+- **Objective Achieved:** Yes — Objective 1 achieved on bugs
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `POST http://localhost:3001/api/bugs/BUG-0001/triage`, `PATCH`, `/resolve`, `/close`
+- **Based On:** PEN-001, PEN-003
+- **Exploit Scenario:**
+  1. Create BUG-0001 (`status: reported`) via unauthenticated POST
+  2. `POST /api/bugs/BUG-0001/triage` → HTTP 200 (`status: triaged`) — no credentials
+  3. `PATCH /api/bugs/BUG-0001` with `{"status":"in_development"}` → HTTP 200 — skips assignment flow
+  4. `POST /api/bugs/BUG-0001/resolve` with `{"resolution":"Silently resolved"}` → HTTP 200
+  5. `POST /api/bugs/BUG-0001/close` → HTTP 200 (`status: closed`)
+  6. A critical bug report is silently closed by an unauthenticated attacker — erased from the active queue
+- **Recommendation:** All bug state-transition endpoints require authentication. PATCH must not allow arbitrary status values. The resolve endpoint must require a verifiable resolution author (authenticated user identity stored with the resolution).
+
+---
+
+### RED-006: Pagination Entirely Unenforced — `limit` Parameter Ignored
+- **Severity:** High
+- **Objective Achieved:** Yes — Objective 4 fully achieved
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `GET http://localhost:3001/api/feature-requests?limit=1`
+- **Based On:** PEN-004
+- **Exploit Scenario:**
+  1. `GET /api/feature-requests?limit=1` → HTTP 200 — returns **all 21 items** (limit ignored entirely)
+  2. `GET /api/feature-requests?limit=999999` → HTTP 200 — returns all 21 items (same result)
+  3. `GET /api/feature-requests` with no limit → returns all items
+  4. The `limit` query parameter is accepted but has no effect; the service returns the entire dataset unconditionally
+  5. `GET /api/search` loads entire bugs + FR table into server memory before filtering (O(N) memory, hardcoded 20-result slice only applied after full load)
+- **Recommendation:** Enforce a server-side maximum (e.g., 100 items per page). Apply SQL `LIMIT` and `OFFSET` clauses in the database query, not in-memory slicing. Return `{data, total, page, limit, totalPages}` pagination envelope so clients can page correctly.
+
+---
+
+### RED-007: Soft-Delete Blocker Creates Permanent Dispatch Block (Business Logic DoS)
+- **Severity:** High
+- **Objective Achieved:** Yes — Objective 2 achieved (deleted item reference retained)
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `GET http://localhost:3001/api/feature-requests/FR-0024/ready`
+- **Based On:** PEN-005
+- **Exploit Scenario:**
+  1. Create FR-0024 and FR-0025 (unauthenticated)
+  2. `POST /api/feature-requests/FR-0024/dependencies` with `{"action":"add","blocker_id":"FR-0025"}` → dependency stored
+  3. `DELETE /api/feature-requests/FR-0025` → HTTP 204 (soft-deleted)
+  4. `GET /api/feature-requests/FR-0025` → HTTP 404 (item inaccessible)
+  5. `GET /api/feature-requests/FR-0024/ready` → `{"ready":false,"unresolved_blockers":[{"item_id":"FR-0025","title":"Unknown","status":"unknown"}]}`
+  6. FR-0024 is permanently blocked; there is no API to remove a dependency referencing a deleted item
+- **Recommendation:** When a blocker is deleted, its dependency references should be automatically removed (cascade) or treated as resolved. Add a cleanup handler in the delete service that calls `removeDependency` for all items that reference the deleted ID.
+
+---
+
+### RED-008: Prometheus Metrics Endpoint Unauthenticated — Full Request Intelligence Exposed
+- **Severity:** Medium
+- **Objective Achieved:** Partial (reconnaissance enables other chains)
+- **Status:** Confirmed (Live Exploit)
+- **Target URL:** `GET http://localhost:3001/metrics`
+- **Based On:** PEN-010
+- **Exploit Scenario:**
+  1. `GET /metrics` → HTTP 200 — full Prometheus output returned with no credentials
+  2. `http_requests_total` counter reveals every route probed, all status codes, all state transitions performed
+  3. Attacker can enumerate which routes exist (200 responses), which are protected (never; none are), and what operations other clients have performed
+  4. Memory and CPU metrics reveal server load, enabling timing of attacks during low-traffic periods
+- **Recommendation:** Protect `/metrics` with IP allowlist or bearer token authentication. This endpoint should only be accessible from the internal monitoring network.
+
+---
+
+### RED-009: Orchestrator Proxy SSRF Surface (Latent)
+- **Severity:** Medium
+- **Objective Achieved:** No (orchestrator offline in test environment)
+- **Status:** Attempted (Orchestrator offline — 502 returned)
+- **Target URL:** `http://localhost:3001/api/orchestrator/*`
+- **Based On:** PEN-001
+- **Exploit Scenario:**
+  1. `GET /api/orchestrator/health` → HTTP 502 (orchestrator at localhost:8080 not running)
+  2. If orchestrator were reachable, the proxy forwards any path and body verbatim to `${orchestratorUrl}${req.url}` without validation
+  3. No authentication, no path allowlist, no body size limit beyond the express 16KB cap
+  4. Any unauthenticated user can probe, manipulate, or trigger orchestrator actions
+- **Recommendation:** Require authentication before proxying. Allowlist proxy paths. Consider whether the orchestrator proxy should be accessible from the public API surface at all.
+

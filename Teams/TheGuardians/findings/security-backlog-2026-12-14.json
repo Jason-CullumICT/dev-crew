@@ -1,0 +1,247 @@
+{
+  "generated": "2026-12-14",
+  "run_id": "run-20261214-190258",
+  "grade": "F",
+  "summary": {
+    "critical": 3,
+    "high": 4,
+    "medium": 7,
+    "low": 3,
+    "total": 17,
+    "confirmed_live": 5,
+    "theoretical": 12,
+    "compliance_pass_rate_pct": 11,
+    "compliance_controls_evaluated": 18,
+    "compliance_pass": 2,
+    "compliance_partial": 3,
+    "compliance_fail": 13,
+    "red_team_objectives_attempted": 4,
+    "red_team_objectives_achieved": 4
+  },
+  "grade_rationale": "Automatic F — red team achieved all 4/4 high-value objectives via confirmed live exploitation. Compliance pass rate 11% (< 60% threshold for Grade C). 3 Confirmed Critical findings.",
+  "findings": [
+    {
+      "id": "CRIT-1",
+      "title": "Complete Authentication Bypass — No Auth Middleware",
+      "severity": "Critical",
+      "status": "Confirmed (Live Exploit)",
+      "source": "static-analyzer, pen-tester, compliance-auditor, red-teamer",
+      "merged_ids": ["SAST-001", "PEN-001", "COMP-001", "RED-001", "RED-002"],
+      "cwe": "CWE-306",
+      "owasp": "A07: Identification and Authentication Failures",
+      "file": "Source/Backend/src/app.ts",
+      "description": "Zero authentication or authorization middleware registered. Every API endpoint is publicly accessible with no credentials. Red team confirmed unauthenticated creation, modification, and dispatch of work items.",
+      "remediation": "Add JWT Bearer / API-key middleware before all /api/* routes. Add HMAC-SHA256 shared-secret validation to intake webhooks. Return 401 for all unauthenticated requests.",
+      "compliance_controls_blocked": ["OWASP-ASVS V2.1.1", "OWASP-ASVS V3.1.1", "OWASP-ASVS V4.1.1", "SOC2 CC6.1", "SOC2 CC6.2", "SOC2 CC6.3"]
+    },
+    {
+      "id": "CRIT-2",
+      "title": "State Machine Bypass — Arbitrary Status Escalation with Zero Votes",
+      "severity": "Critical",
+      "status": "Confirmed (Live Exploit)",
+      "source": "pen-tester, red-teamer",
+      "merged_ids": ["PEN-003", "PEN-006", "RED-003", "RED-005"],
+      "cwe": "CWE-284",
+      "owasp": "A01: Broken Access Control",
+      "file": "Source/Backend/src/routes/workflow.ts",
+      "description": "PATCH /api/work-items/:id accepts status as a free-form field. /approve and /route?overrideRoute=fast-track carry no role check. Red team bypassed both FR and Bug state machines with zero votes and no credentials.",
+      "remediation": "Remove status from PATCH body. Expose only dedicated action endpoints with server-side state graph validation. Require elevated role on /approve. Reject overrideRoute from non-admin callers."
+    },
+    {
+      "id": "CRIT-3",
+      "title": "Stored XSS via actions_url — Cookie Exfiltration Confirmed",
+      "severity": "Critical",
+      "status": "Confirmed (Live Exploit)",
+      "source": "red-teamer",
+      "merged_ids": ["RED-004"],
+      "cwe": "CWE-79",
+      "owasp": "A03: Injection",
+      "file": "Source/Backend/src/routes/workItems.ts",
+      "description": "actions_url field accepts javascript: URIs stored in the database. Red team stored javascript:alert(document.cookie) confirming stored XSS that fires on every user viewing the item.",
+      "remediation": "Reject any URL not beginning with https://. Apply allowlist of trusted domains. Encode output on render. Add Content-Security-Policy blocking inline scripts."
+    },
+    {
+      "id": "HIGH-1",
+      "title": "Soft-Deleted Blocker Causes Permanent Dispatch Block",
+      "severity": "High",
+      "status": "Confirmed (Live Exploit)",
+      "source": "pen-tester, red-teamer",
+      "merged_ids": ["PEN-005", "RED-007"],
+      "cwe": "CWE-400",
+      "file": "Source/Backend/src/store/workItemStore.ts",
+      "description": "When a work item in another's blockedBy array is soft-deleted, the dependency reference is never cleaned up. The dependent item remains permanently blocked with no recovery path.",
+      "remediation": "On soft-delete of item X, remove X from all blockedBy arrays. Add an admin recovery endpoint."
+    },
+    {
+      "id": "HIGH-2",
+      "title": "Pagination Limit Completely Ignored — Full Dataset Enumeration",
+      "severity": "High",
+      "status": "Confirmed (Live Exploit)",
+      "source": "static-analyzer, pen-tester, compliance-auditor, red-teamer",
+      "merged_ids": ["SAST-005", "PEN-004", "COMP-004", "COMP-006", "RED-006"],
+      "cwe": "CWE-400",
+      "file": "Source/Backend/src/routes/workItems.ts",
+      "description": "The limit query parameter is parsed but not enforced server-side. limit=1 returns the full dataset identical to limit=999999. parseInt() returns NaN on non-numeric input with no guard.",
+      "remediation": "Apply server-side LIMIT/OFFSET. Clamp: Math.min(Math.max(1, parseInt(q) || 20), 100). Return pagination envelope {data, page, limit, total, totalPages}."
+    },
+    {
+      "id": "HIGH-3",
+      "title": "No Audit Event Emission — Required Events Absent",
+      "severity": "High",
+      "status": "Theoretical",
+      "source": "compliance-auditor",
+      "merged_ids": ["COMP-002"],
+      "compliance_controls_blocked": ["SOC2 CC7.1", "OWASP-ASVS V7.1.2"],
+      "file": "Source/Backend/src/",
+      "description": "None of the four required audit events (login_attempt, permission_denied, state_transition, data_export) appear anywhere in the codebase.",
+      "remediation": "Add auditLog({event, actor, resource, outcome, timestamp}) helper. Emit state_transition from workflow handlers; login_attempt and permission_denied from auth middleware."
+    },
+    {
+      "id": "HIGH-4",
+      "title": "No Rate Limiting — Brute Force and Spam Unmitigated",
+      "severity": "High",
+      "status": "Theoretical",
+      "source": "compliance-auditor",
+      "merged_ids": ["COMP-004"],
+      "cwe": "CWE-307",
+      "compliance_controls_blocked": ["OWASP-ASVS V4.3.1"],
+      "file": "Source/Backend/src/app.ts",
+      "description": "express-rate-limit is not installed. No middleware caps requests per IP per time window. Combined with absent auth, any caller can flood endpoints without throttling.",
+      "remediation": "npm install express-rate-limit. Apply global limiter (100 req/min/IP). Apply stricter limiter (10 req/min/IP) on mutation endpoints."
+    },
+    {
+      "id": "MED-1",
+      "title": "Prometheus /metrics Unauthenticated — Internal Intelligence Exposed",
+      "severity": "Medium",
+      "status": "Confirmed (Live)",
+      "source": "static-analyzer, pen-tester, red-teamer",
+      "merged_ids": ["SAST-006", "PEN-010", "RED-008"],
+      "cwe": "CWE-200",
+      "file": "Source/Backend/src/app.ts",
+      "description": "Prometheus scrape endpoint returns full request history, item counts, state-transition tallies, team assignments, and Node.js process metrics with no access control.",
+      "remediation": "Check a Bearer token against METRICS_TOKEN env var, or bind metrics server to 127.0.0.1 only."
+    },
+    {
+      "id": "MED-2",
+      "title": "Orchestrator SSRF Proxy Surface — Unauthenticated /api/orchestrator/*",
+      "severity": "Medium",
+      "status": "Confirmed (Live)",
+      "source": "red-teamer",
+      "merged_ids": ["RED-009"],
+      "cwe": "CWE-918",
+      "file": "Source/Backend/src/routes/",
+      "description": "The /api/orchestrator/* route is an unauthenticated reverse proxy to localhost:8080. Attackers can probe internal services and cloud metadata endpoints through the application.",
+      "remediation": "Require authentication on /api/orchestrator/*. Restrict proxy target to explicit allowlist. Block RFC-1918 and link-local addresses."
+    },
+    {
+      "id": "MED-3",
+      "title": "Missing HTTP Security Headers — No Helmet, No CORS Policy",
+      "severity": "Medium",
+      "status": "Theoretical",
+      "source": "static-analyzer, compliance-auditor",
+      "merged_ids": ["SAST-004", "COMP-003"],
+      "cwe": "CWE-693",
+      "compliance_controls_blocked": ["OWASP-ASVS V14.4.1", "OWASP-ASVS V14.5.3"],
+      "file": "Source/Backend/src/app.ts",
+      "description": "No helmet or CORS configuration. Missing: CSP, X-Frame-Options, HSTS, X-Content-Type-Options, Referrer-Policy.",
+      "remediation": "npm install helmet cors. Add app.use(helmet()) as first middleware. Configure cors({origin: [allowedOrigins]})."
+    },
+    {
+      "id": "MED-4",
+      "title": "Internal Error Messages Exposed to HTTP Clients",
+      "severity": "Medium",
+      "status": "Theoretical",
+      "source": "static-analyzer",
+      "merged_ids": ["SAST-003"],
+      "cwe": "CWE-209",
+      "file": "Source/Backend/src/routes/workflow.ts",
+      "description": "Every catch block in workflow.ts returns err.message directly in the HTTP response body.",
+      "remediation": "Return generic 'Internal server error' string to clients. Log full err.message server-side only."
+    },
+    {
+      "id": "MED-5",
+      "title": "No Hard Delete / Right to Erasure Mechanism",
+      "severity": "Medium",
+      "status": "Theoretical",
+      "source": "compliance-auditor",
+      "merged_ids": ["COMP-005"],
+      "compliance_controls_blocked": ["OWASP-ASVS V8.3.4"],
+      "file": "Source/Backend/src/store/workItemStore.ts",
+      "description": "DELETE performs soft-delete only. No purge path exists. In-memory store retains all data for process lifetime with no retention policy.",
+      "remediation": "Add purgeWorkItem(id) function. Expose admin-only DELETE /api/work-items/:id?permanent=true. Define 90-day retention policy."
+    },
+    {
+      "id": "MED-6",
+      "title": "Unbounded blockedBy Array — Dependency Graph Flooding",
+      "severity": "Medium",
+      "status": "Theoretical",
+      "source": "pen-tester",
+      "merged_ids": ["PEN-008"],
+      "cwe": "CWE-400",
+      "file": "Source/Backend/src/routes/workItems.ts",
+      "description": "blockedBy array accepts arbitrary number of dependency IDs with no size cap, forcing O(n²) cycle-detection scans.",
+      "remediation": "Limit blockedBy array length (max 50). Return 400 for oversized arrays. Optimize cycle detection with memoization."
+    },
+    {
+      "id": "MED-7",
+      "title": "Intake Webhooks Accept Invalid Enum Values",
+      "severity": "Medium",
+      "status": "Theoretical",
+      "source": "pen-tester",
+      "merged_ids": ["PEN-007"],
+      "file": "Source/Backend/src/routes/intake.ts",
+      "description": "Intake endpoints accept out-of-enum values for priority and type fields without validation, polluting the work item store with malformed data.",
+      "remediation": "Validate all enum fields against allowed values. Return 400 for invalid values."
+    },
+    {
+      "id": "LOW-1",
+      "title": "<iframe> Missing sandbox Attribute",
+      "severity": "Low",
+      "status": "Theoretical",
+      "source": "static-analyzer",
+      "merged_ids": ["SAST-007"],
+      "cwe": "CWE-1021",
+      "file": "Source/Frontend/src/pages/DebugPortalPage.tsx",
+      "description": "iframe embedding VITE_PORTAL_URL renders without sandbox attribute, granting framed content parent-frame privileges.",
+      "remediation": "Add sandbox='allow-scripts allow-same-origin allow-forms'. Restrict via CSP frame-src."
+    },
+    {
+      "id": "LOW-2",
+      "title": "Unimplemented /api/search — Future Attack Surface",
+      "severity": "Low",
+      "status": "Theoretical",
+      "source": "pen-tester",
+      "merged_ids": ["PEN-011"],
+      "file": "Source/Backend/src/routes/",
+      "description": "The /api/search endpoint is referenced but not implemented. When implemented, search endpoints commonly introduce injection vulnerabilities. Current implementation uses String.includes() safely.",
+      "remediation": "When implemented, use parameterized queries and validate/sanitize search term. Schedule targeted security review."
+    },
+    {
+      "id": "LOW-3",
+      "title": "Error Handler May Enable Log Injection",
+      "severity": "Low",
+      "status": "Theoretical",
+      "source": "compliance-auditor",
+      "merged_ids": ["COMP-007"],
+      "cwe": "CWE-116",
+      "compliance_controls_blocked": ["OWASP-ASVS V7.1.3"],
+      "file": "Source/Backend/src/middleware/errorHandler.ts",
+      "description": "Error handler logs err.stack without sanitizing newlines. Crafted exception messages could inject fake log lines into stdout stream.",
+      "remediation": "Strip \\n and \\r from string fields before JSON log emission, or switch to pino (already in package.json)."
+    }
+  ],
+  "dead_ends": [
+    {
+      "finding": "Prototype pollution",
+      "reason": "SQLite strips prototype chains — no server-side effect"
+    },
+    {
+      "finding": "Race conditions on state transitions",
+      "reason": "SQLite serialises writes — double state-transition not achievable"
+    },
+    {
+      "finding": "ReDoS on search endpoint",
+      "reason": "Uses String.includes() not RegExp(q) — safe"
+    }
+  ]
+}

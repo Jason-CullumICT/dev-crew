@@ -1,0 +1,134 @@
+# TheInspector Audit Report — 2026-12-15
+
+**Grade: D** | Branch: `audit/inspector-2026-12-15-858c48` | Mode: Static (services offline)
+
+> Full HTML report: [`Teams/TheInspector/findings/audit-2026-12-15-D.html`](Teams/TheInspector/findings/audit-2026-12-15-D.html)  
+> Bug backlog JSON: [`Teams/TheInspector/findings/bug-backlog-2026-12-15.json`](Teams/TheInspector/findings/bug-backlog-2026-12-15.json)
+
+---
+
+## Scorecards
+
+| Specialist | Mode | P1 | P2 | P3 | Status |
+|---|---|---|---|---|---|
+| quality-oracle | static | 3 | 3 | 1 | ✅ Complete |
+| dependency-auditor | static | 5 | 1 | 0 | ✅ Complete |
+| performance-profiler | N/A (offline) | — | — | — | ⏭ Skipped |
+| chaos-monkey | N/A (offline) | — | — | — | ⏭ Skipped |
+| **TOTAL** | | **8** | **4** | **1** | |
+
+---
+
+## 🔐 Security Escalation → TheGuardians
+
+4 findings trigger the security escalation policy (`config.escalation.security_triggers`):
+
+| ID | CVE | CVSS | Trigger | Finding |
+|---|---|---|---|---|
+| DEP-001 | GHSA-jqcg-44mw-7w3h | 9.1 | auth bypass | proxy-addr IP spoofing via IPv4-mapped IPv6 |
+| DEP-002 | GHSA-2w6w-674q-4c4q | 9.8 | injection | Handlebars JS injection / RCE |
+| DEP-003 | GHSA-ghv9-86vm-4f8m | varies | injection | cross-spawn Windows command injection in CI/CD |
+| DEP-004 | GHSA-5xrq-8626-4rwp | 9.8 | sensitive data exposed | vitest arbitrary file read & execution (direct dep) |
+
+**To trigger TheGuardians:** Read `Teams/TheGuardians/team-leader.md` and follow it exactly. Target: ephemeral isolated environment (required).
+
+---
+
+## P1 Findings (8)
+
+| ID | Category | Title | Route To |
+|---|---|---|---|
+| QO-001 | architecture-violation | Route handlers bypass the service layer (workItems.ts, workflow.ts, intake.ts) | TheFixer |
+| QO-002 | spec-drift | Traceability enforcer never scans Specifications/ — false-green gate | solo-session |
+| QO-003 | spec-drift | dev-workflow-platform.md describes superseded/unimplemented product | requirements-reviewer |
+| DEP-001 | CVE CVSS 9.1 | proxy-addr IP spoofing — [ESCALATE → TheGuardians] | TheGuardians |
+| DEP-002 | CVE CVSS 9.8 | Handlebars JS injection/RCE — [ESCALATE → TheGuardians] | TheGuardians |
+| DEP-003 | CVE | cross-spawn command injection in CI — [ESCALATE → TheGuardians] | TheGuardians |
+| DEP-004 | CVE CVSS 9.8 | vitest file read/execution (direct dep) — [ESCALATE → TheGuardians] | TheGuardians |
+| DEP-005 | CVE CVSS 7.5 | ws memory exhaustion DoS | TheFixer |
+
+---
+
+## P2 Findings (4)
+
+| ID | Category | Title | Route To |
+|---|---|---|---|
+| QO-004 | test-coverage | Duplicate test files for WorkItemDetailPage and WorkItemListPage | TheFixer |
+| QO-005 | test-coverage | E2E package.json test script exits 1 — breaks verification gate | solo-session |
+| QO-006 | spec-drift | dependency-linking plan delta stale (wrong paths, wrong status) | requirements-reviewer |
+| DEP-HIGH | dependency | 13 HIGH CVEs (react-router-dom, form-data, js-yaml, etc.) | TheFixer |
+
+---
+
+## P3 Findings (1)
+
+| ID | Category | Title | Route To |
+|---|---|---|---|
+| QO-007 | pattern-violation | 2 eslint-disable-next-line suppressions without explanation | TheFixer |
+
+---
+
+## Spec Coverage
+
+| Specification | FRs | Covered | % |
+|---|---|---|---|
+| Plans/self-judging-workflow/requirements.md | 13 | 13 | ✅ 100% |
+| Plans/dependency-linking/requirements.md | ~16 | ~12 | ⚠️ ~75% |
+| Specifications/dev-workflow-platform.md | 69 | 0 | ❌ 0% (superseded) |
+| **Effective overall** | | | **~26%** |
+
+> After archiving the superseded spec, active-requirement coverage rises to ~88%.
+
+---
+
+## Dependency Health
+
+| | Backend | Frontend | Total |
+|---|---|---|---|
+| Total CVEs | 31 | 17 | **48** |
+| Critical | 3 | 2 | **5** |
+| High | 5 | 8 | **13** |
+| Moderate | 22 | 6 | **28** |
+| Total Deps | 411 | 230 | **641** |
+
+---
+
+## Latency Baselines
+
+Not measured — services offline. Re-run with `localhost:3001` and `localhost:5173` available.
+
+---
+
+## Grade Rationale
+
+```
+Grade D:
+  - P1 count: 8  (grade-C max: 2, grade-D threshold: any number)
+  - P2 count: 4  (within any threshold)
+  - Spec coverage: 26%  (grade-C min: 40%, grade-B min: 60%)
+  - 5 critical CVEs, 4 with security escalation
+```
+
+---
+
+## Trend
+
+First audit — no prior baseline. All findings are NEW.
+
+---
+
+## Recommended Priority Order
+
+1. **[BLOCK]** Patch DEP-001–DEP-004 and trigger TheGuardians security audit
+2. **[BLOCK]** Fix E2E test script (QO-005) so verification gate isn't permanently broken
+3. **[THIS SPRINT]** Introduce WorkItemService (QO-001)
+4. **[THIS SPRINT]** Archive superseded spec (QO-003) + extend traceability enforcer (QO-002)
+5. **[THIS SPRINT]** Delete duplicate test files (QO-004) + update plan delta (QO-006)
+6. **[NEXT SPRINT]** Patch 13 HIGH CVEs (DEP-HIGH) + fix eslint suppressions (QO-007)
+7. **[BACKLOG]** Add `npm audit` CI gate; plan pino/React/uuid major version migrations
+
+---
+
+*Generated by TheInspector team-leader (sonnet) · 2026-12-15*  
+*Specialists: quality-oracle (static), dependency-auditor (static)*  
+*Source reports: quality-oracle-report.md, dependency-auditor-report.md*

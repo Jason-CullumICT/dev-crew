@@ -1,0 +1,214 @@
+{
+  "audit_date": "2026-12-15",
+  "grade": "D",
+  "audit_report": "Teams/TheInspector/findings/audit-2026-12-15-D.html",
+  "branch": "audit/inspector-2026-12-15-858c48",
+  "summary": {
+    "p1_total": 8,
+    "p2_total": 4,
+    "p3_total": 1,
+    "p4_total": 0,
+    "escalations_total": 4,
+    "first_audit": true
+  },
+  "escalations": [
+    {
+      "id": "DEP-001",
+      "title": "proxy-addr — IP Spoofing via IPv4-mapped IPv6",
+      "severity": "P1",
+      "cvss": 9.1,
+      "cwe": ["CWE-290", "CWE-348", "CWE-697"],
+      "advisory": "GHSA-jqcg-44mw-7w3h",
+      "file": "Source/Backend/package.json",
+      "package": "proxy-addr",
+      "affected_range": "1.1.0 - 2.0.7",
+      "fix": "npm update express@4.22.3",
+      "escalate_to": "TheGuardians",
+      "security_trigger": "auth bypass",
+      "exploit_scenario": "Craft request with IPv4-mapped IPv6 address to bypass trust-by-IP middleware, gaining access as a trusted host"
+    },
+    {
+      "id": "DEP-002",
+      "title": "Handlebars — JavaScript Injection via AST Type Confusion",
+      "severity": "P1",
+      "cvss": 9.8,
+      "cwe": ["CWE-94", "CWE-843"],
+      "advisories": ["GHSA-2w6w-674q-4c4q", "GHSA-8r5x-fm3f-whwj", "GHSA-p8wg-vrv2-v86f"],
+      "file": "Source/Backend/package.json",
+      "package": "handlebars",
+      "affected_range": "3.0.0 - 4.7.9",
+      "fix": "npm update handlebars@>=4.7.10",
+      "escalate_to": "TheGuardians",
+      "security_trigger": "injection",
+      "exploit_scenario": "Pass user-controlled input to a Handlebars template to achieve arbitrary JS execution (RCE). Matches config threat scenario: Assessment verdict injection via /api/work-items/:id/assessment"
+    },
+    {
+      "id": "DEP-003",
+      "title": "cross-spawn — Windows Command Injection in CI/CD",
+      "severity": "P1",
+      "cvss": "varies",
+      "cwe": ["CWE-78", "CWE-88"],
+      "advisories": ["GHSA-ghv9-86vm-4f8m", "GHSA-w3gc-668g-rf8f"],
+      "file": "Source/Backend/package.json",
+      "package": "cross-spawn",
+      "affected_range": "7.0.0 - 7.1.0",
+      "fix": "npm update cross-spawn@>=7.1.1",
+      "escalate_to": "TheGuardians",
+      "security_trigger": "injection",
+      "exploit_scenario": "Attacker controls script name or arguments in a CI/CD step on Windows — arbitrary OS command execution via .bat/.cmd spawning"
+    },
+    {
+      "id": "DEP-004",
+      "title": "vitest — Arbitrary File Read & Execution via UI Server",
+      "severity": "P1",
+      "cvss": 9.8,
+      "cwe": ["CWE-22", "CWE-862"],
+      "advisory": "GHSA-5xrq-8626-4rwp",
+      "file": "Source/Frontend/package.json",
+      "package": "vitest",
+      "affected_range": "< 3.2.6",
+      "is_direct_dependency": true,
+      "fix": "npm update vitest@5.1.2 (major version bump — review changelog)",
+      "escalate_to": "TheGuardians",
+      "security_trigger": "sensitive data exposed",
+      "exploit_scenario": "Attacker with network access to a developer machine or CI runner with vitest UI server listening reads arbitrary files (.env, source code, credentials) or executes arbitrary code on the machine"
+    }
+  ],
+  "p1_findings": [
+    {
+      "id": "QO-001",
+      "title": "Route handlers bypass the service layer",
+      "severity": "P1",
+      "category": "architecture-violation",
+      "files": [
+        "Source/Backend/src/routes/workItems.ts",
+        "Source/Backend/src/routes/workflow.ts",
+        "Source/Backend/src/routes/intake.ts"
+      ],
+      "detail": "All three route files import workItemStore directly and call store.get/set/list from request handlers. Violates CLAUDE.md architecture rule: 'No direct DB calls from route handlers — use the service layer.'",
+      "recommendation": "Introduce WorkItemService wrapping all store operations. Routes call service functions only.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-002",
+      "title": "Traceability enforcer never scans Specifications/",
+      "severity": "P1",
+      "category": "spec-drift",
+      "files": ["tools/traceability-enforcer.py"],
+      "detail": "Enforcer only scans the most-recently-modified requirements.md in Plans/. 69 FRs in Specifications/dev-workflow-platform.md and all FRs in Specifications/workflow-engine.md are never checked. Gate shows PASSED while coverage is ~26%.",
+      "recommendation": "Extend enforcer with --specs-dir flag or hardcode Specifications/ as secondary scan target.",
+      "route_to": "solo-session",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-003",
+      "title": "Specifications/dev-workflow-platform.md describes superseded/unimplemented product",
+      "severity": "P1",
+      "category": "spec-drift",
+      "files": ["Specifications/dev-workflow-platform.md"],
+      "detail": "69 requirements describe FeatureRequest APIs, BugReport CRUD, DevelopmentCycle, CI/CD sim, Approvals — none exist in Source/. Spec was superseded but never archived or marked SUPERSEDED.",
+      "recommendation": "Add STATUS: SUPERSEDED header or move to docs/archive/. Specifications/ should only contain active product specs.",
+      "route_to": "requirements-reviewer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-005",
+      "title": "ws — Memory Exhaustion DoS via Tiny Fragments",
+      "severity": "P1",
+      "cvss": 7.5,
+      "cwe": ["CWE-400", "CWE-770", "CWE-1050"],
+      "advisory": "GHSA-96hv-2xvq-fx4p",
+      "file": "Source/Frontend/package.json",
+      "package": "ws",
+      "affected_range": "8.0.0 - 8.22.2",
+      "fix": "npm update ws@>=8.23.0",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p2_findings": [
+    {
+      "id": "QO-004",
+      "title": "Duplicate test files for WorkItemDetailPage and WorkItemListPage",
+      "severity": "P2",
+      "category": "test-coverage",
+      "files": [
+        "Source/Frontend/tests/WorkItemDetailPage.test.tsx",
+        "Source/Frontend/tests/WorkItemListPage.test.tsx"
+      ],
+      "recommendation": "Delete older root-level test files. Keep tests/pages/ versions.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-005",
+      "title": "E2E package.json test script exits non-zero — breaks verification gate",
+      "severity": "P2",
+      "category": "test-coverage",
+      "files": ["Source/E2E/package.json"],
+      "recommendation": "Change test script to 'playwright test' or 'npx playwright test'.",
+      "route_to": "solo-session",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-006",
+      "title": "dependency-linking plan implementation delta is stale",
+      "severity": "P2",
+      "category": "spec-drift",
+      "files": ["Plans/dependency-linking/requirements.md"],
+      "recommendation": "Update delta: mark FR-dependency-frontend-tests as Done, correct portal/ paths to Source/.",
+      "route_to": "requirements-reviewer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-HIGH",
+      "title": "13 HIGH-severity CVEs across backend and frontend",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "files": [
+        "Source/Backend/package.json",
+        "Source/Frontend/package.json"
+      ],
+      "detail": "Includes react-router-dom open redirect, form-data CRLF injection, js-yaml DoS, and 10 others. Full list in Teams/TheInspector/findings/dependency-audit-2026-12-15.md",
+      "recommendation": "npm update react-router-dom@6.30.6 js-yaml@3.15.2 form-data@latest && npm audit --fix",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-007",
+      "title": "Two eslint-disable-next-line react-hooks/exhaustive-deps suppressions without explanation",
+      "severity": "P3",
+      "category": "pattern-violation",
+      "files": [
+        "Source/Frontend/src/hooks/useWorkItems.ts",
+        "Source/Frontend/src/components/DependencyPicker.tsx"
+      ],
+      "recommendation": "Add inline comment explaining why dep is intentionally excluded, or fix missing dependency.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p4_findings": [],
+  "cross_references": [
+    {
+      "root_cause": "No spec governance process",
+      "findings": ["QO-002", "QO-003", "QO-006"],
+      "single_fix": "Extend traceability enforcer to Specifications/ + archive superseded spec + update plan delta",
+      "fix_impact": "Resolves 3 P1/P2 findings; raises active-spec coverage from ~26% to ~88%"
+    },
+    {
+      "root_cause": "No automated CVE scanning in CI/CD",
+      "findings": ["DEP-001", "DEP-002", "DEP-003", "DEP-004", "DEP-005", "DEP-HIGH"],
+      "single_fix": "Add npm audit --audit-level=high as CI gate + apply current patches",
+      "fix_impact": "Resolves all 6 CVE findings; prevents recurrence in future"
+    }
+  ],
+  "grading": {
+    "grade": "D",
+    "rationale": "8 P1 findings exceeds grade-C maximum of 2. Spec coverage 26% below grade-C minimum of 40%. 5 critical CVEs with 4 security escalations. Grade D per config.grading thresholds.",
+    "threshold_applied": "max_p1: 999 (D threshold)"
+  }
+}

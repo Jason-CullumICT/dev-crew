@@ -1,0 +1,186 @@
+{
+  "audit_date": "2026-12-15T21:30:00Z",
+  "auditor": "dependency_auditor",
+  "status": "complete",
+  "summary": {
+    "health_grade": "D",
+    "total_cves": 48,
+    "critical_cves": 5,
+    "high_cves": 13,
+    "moderate_cves": 28,
+    "low_cves": 2,
+    "outdated_major_versions": 5,
+    "total_dependencies": 641
+  },
+  "backend": {
+    "package_manager": "npm",
+    "manifest": "Source/Backend/package.json",
+    "lockfile": "Source/Backend/package-lock.json",
+    "direct_dependencies": 4,
+    "total_dependencies": 411,
+    "prod_dependencies": 102,
+    "dev_dependencies": 310,
+    "vulnerabilities": {
+      "critical": 3,
+      "high": 5,
+      "moderate": 22,
+      "low": 1,
+      "total": 31
+    },
+    "critical_cves": [
+      {
+        "id": "DEP-001",
+        "package": "proxy-addr",
+        "title": "IP spoofing via IPv4-mapped IPv6 trust subnet",
+        "cvss": 9.1,
+        "cwe": ["CWE-290", "CWE-348", "CWE-697"],
+        "advisory": "GHSA-jqcg-44mw-7w3h",
+        "affected_range": "1.1.0 - 2.0.7",
+        "fix": "npm update express@4.22.3"
+      },
+      {
+        "id": "DEP-002",
+        "package": "handlebars",
+        "title": "JavaScript Injection via AST Type Confusion",
+        "cvss": 9.8,
+        "cwe": ["CWE-94", "CWE-843"],
+        "advisories": ["GHSA-2w6w-674q-4c4q", "GHSA-8r5x-fm3f-whwj", "GHSA-p8wg-vrv2-v86f"],
+        "affected_range": "3.0.0 - 4.7.9",
+        "fix": "npm update handlebars@>=4.7.10"
+      },
+      {
+        "id": "DEP-003",
+        "package": "cross-spawn",
+        "title": "Windows command injection when spawning batch files",
+        "cvss": "varies",
+        "cwe": ["CWE-78", "CWE-88"],
+        "advisories": ["GHSA-ghv9-86vm-4v8m", "GHSA-w3gc-668g-rf8f"],
+        "affected_range": "7.0.0 - 7.1.0",
+        "fix": "npm update cross-spawn@>=7.1.1"
+      }
+    ],
+    "outdated_packages": [
+      {
+        "name": "express",
+        "current": "4.18.2",
+        "wanted": "4.22.3",
+        "latest": "5.3.0",
+        "major_versions_behind": 1,
+        "action": "patch to 4.22.3 (CVE fixes)"
+      },
+      {
+        "name": "pino",
+        "current": "8.17.0",
+        "wanted": "8.21.0",
+        "latest": "10.4.0",
+        "major_versions_behind": 2,
+        "action": "plan migration to 10.x (breaking changes)"
+      },
+      {
+        "name": "uuid",
+        "current": "9.0.0",
+        "wanted": "9.0.1",
+        "latest": "14.0.3",
+        "major_versions_behind": 5,
+        "action": "update to 14.0.3 (safe)"
+      }
+    ]
+  },
+  "frontend": {
+    "package_manager": "npm",
+    "manifest": "Source/Frontend/package.json",
+    "lockfile": "Source/Frontend/package-lock.json",
+    "direct_dependencies": 3,
+    "total_dependencies": 230,
+    "prod_dependencies": 9,
+    "dev_dependencies": 222,
+    "vulnerabilities": {
+      "critical": 2,
+      "high": 8,
+      "moderate": 6,
+      "low": 1,
+      "total": 17
+    },
+    "critical_cves": [
+      {
+        "id": "DEP-004",
+        "package": "vitest",
+        "title": "Arbitrary file read and execution when UI server listening",
+        "cvss": 9.8,
+        "cwe": ["CWE-22", "CWE-862"],
+        "advisory": "GHSA-5xrq-8626-4rwp",
+        "affected_range": "< 3.2.6",
+        "fix": "npm update vitest@5.1.2"
+      },
+      {
+        "id": "DEP-005",
+        "package": "ws",
+        "title": "Memory exhaustion DoS from tiny fragments",
+        "cvss": 7.5,
+        "cwe": ["CWE-400", "CWE-770", "CWE-1050"],
+        "advisory": "GHSA-96hv-2xvq-fx4p",
+        "affected_range": "8.0.0 - 8.22.2",
+        "fix": "npm update ws@>=8.23.0"
+      }
+    ],
+    "outdated_packages": [
+      {
+        "name": "react",
+        "current": "18.3.1",
+        "wanted": "18.3.1",
+        "latest": "19.3.1",
+        "major_versions_behind": 1,
+        "action": "plan React 19 migration (breaking changes)"
+      },
+      {
+        "name": "react-router-dom",
+        "current": "6.26.0",
+        "wanted": "6.30.6",
+        "latest": "7.18.7",
+        "major_versions_behind": 1,
+        "action": "patch to 6.30.6 (CVE fix)"
+      }
+    ]
+  },
+  "recommendations": {
+    "immediate": [
+      "Update express to 4.22.3 (fixes proxy-addr, body-parser CVEs)",
+      "Update vitest to 5.1.2 (fixes arbitrary file read/execution)",
+      "Update react-router-dom to 6.30.6 (fixes open redirect)",
+      "Run npm audit --fix to address remaining moderate CVEs"
+    ],
+    "short_term": [
+      "Update js-yaml to 3.15.2 (fixes DoS vulnerability)",
+      "Update form-data to latest (fixes CRLF injection)",
+      "Audit and test all updates before merging to main"
+    ],
+    "medium_term": [
+      "Plan pino 10.x migration (backend)",
+      "Plan React 19 migration (frontend)",
+      "Plan Express 5.x evaluation (backend)"
+    ],
+    "ongoing": [
+      "Set up npm audit in CI/CD pipeline",
+      "Monthly CVE scanning",
+      "Quarterly dependency review",
+      "Annual license compliance audit"
+    ]
+  },
+  "escalations": [
+    {
+      "team": "TheGuardians",
+      "issue": "5 critical CVEs require security review and exploit scenario testing",
+      "cves": ["proxy-addr IP spoofing", "Handlebars injection", "Vitest file read", "cross-spawn injection", "ws DoS"]
+    },
+    {
+      "team": "red-teamer",
+      "issue": "After patching, verify IP spoofing is not exploitable in deployed configuration",
+      "scope": "proxy-addr vulnerability in production environment"
+    }
+  ],
+  "files_generated": [
+    "Teams/TheInspector/findings/dependency-audit-2026-12-15.md",
+    "Teams/TheInspector/learnings/dependency-auditor.md",
+    "Teams/TheInspector/findings/dependency-audit-summary.json"
+  ]
+}

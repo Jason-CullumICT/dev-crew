@@ -1,0 +1,408 @@
+{
+  "audit_id": "audit-20261216",
+  "audit_date": "2026-12-16",
+  "branch": "audit/inspector-2026-12-16-0441d3",
+  "grade": "D",
+  "spec_coverage_pct": 27.8,
+  "summary": {
+    "p1_total": 8,
+    "p2_total": 16,
+    "p3_total": 8,
+    "p4_total": 2,
+    "escalations_total": 6,
+    "fixed_total": 0,
+    "specialists_run": ["quality-oracle", "dependency-auditor"],
+    "specialists_skipped": ["performance-profiler", "chaos-monkey"],
+    "skip_reason": "Services offline (static-only audit)"
+  },
+  "escalations": [
+    {
+      "finding_id": "DEP-001",
+      "package": "proxy-addr",
+      "cvss": 9.1,
+      "severity": "P1",
+      "escalate_to": "TheGuardians",
+      "reason": "IP spoofing via IPv4-IPv6 mapping — could allow attackers to bypass IP-based access controls",
+      "projects_affected": ["Source/Backend", "Portal/Backend", "Platform/Orchestrator"],
+      "fix": "npm update proxy-addr"
+    },
+    {
+      "finding_id": "DEP-002",
+      "package": "cross-spawn",
+      "cvss": null,
+      "severity": "P1",
+      "escalate_to": "TheGuardians",
+      "reason": "Windows command injection when spawning batch files — CI/CD system compromise",
+      "projects_affected": ["Source/Backend", "Portal/Backend"],
+      "fix": "npm update cross-spawn"
+    },
+    {
+      "finding_id": "DEP-003",
+      "package": "handlebars",
+      "cvss": 8.1,
+      "severity": "P1",
+      "escalate_to": "TheGuardians",
+      "reason": "JavaScript injection via AST type confusion — exploitable if user-controlled templates processed",
+      "projects_affected": ["Source/Backend", "Portal/Backend"],
+      "fix": "npm update handlebars"
+    },
+    {
+      "finding_id": "DEP-009",
+      "package": "tinypool",
+      "cvss": null,
+      "severity": "P1",
+      "escalate_to": "TheGuardians",
+      "reason": "Prototype pollution gadget in worker options — Remote Code Execution",
+      "projects_affected": ["Source/Frontend", "Portal/Frontend"],
+      "fix": "npm update tinypool"
+    },
+    {
+      "finding_id": "DEP-010",
+      "package": "vitest",
+      "cvss": 5.9,
+      "severity": "P1",
+      "escalate_to": "TheGuardians",
+      "reason": "Path traversal / arbitrary file read via @vitest/mocker redirect mock",
+      "projects_affected": ["Source/Frontend", "Portal/Frontend"],
+      "fix": "npm update vitest @vitest/mocker"
+    },
+    {
+      "finding_id": "DEP-017",
+      "package": "protobufjs",
+      "cvss": null,
+      "severity": "P1",
+      "escalate_to": "TheGuardians",
+      "reason": "Code injection in toObject — Remote Code Execution via gRPC message processing",
+      "projects_affected": ["Portal/Backend", "Platform/Orchestrator"],
+      "fix": "npm update protobufjs"
+    }
+  ],
+  "p1_findings": [
+    {
+      "id": "QO-001",
+      "specialist": "quality-oracle",
+      "category": "spec-drift",
+      "title": "69 Main-Spec FRs Have No Source Implementation",
+      "file": "Specifications/dev-workflow-platform.md",
+      "status": "NEW",
+      "action": "TheFixer",
+      "summary": "Specifications/dev-workflow-platform.md defines FR-001–FR-069 for a SQLite platform but the codebase implements an in-memory workflow engine. Zero traceability comments exist. Decide: archive the spec or treat as roadmap.",
+      "recommendation": "Either archive Specifications/dev-workflow-platform.md and write a spec for the actual system, or document as unimplemented backlog on the roadmap."
+    },
+    {
+      "id": "QO-002",
+      "specialist": "quality-oracle",
+      "category": "tooling",
+      "title": "Traceability Enforcer Never Scans Specifications/",
+      "file": "tools/traceability-enforcer.py",
+      "status": "NEW",
+      "action": "TheFixer",
+      "summary": "tools/traceability-enforcer.py only checks the most recently modified Plans/*/requirements.md. It prints TRACEABILITY PASSED while ignoring 69 FRs in Specifications/ — giving false confidence.",
+      "recommendation": "Extend the enforcer to scan Specifications/ for FR-\\d+ IDs and cross-check against source, using the specs.dir key already in inspector.config.yml."
+    },
+    {
+      "id": "DEP-001",
+      "specialist": "dependency-auditor",
+      "category": "cve-critical",
+      "title": "proxy-addr IP Spoofing (CVSS 9.1)",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "action": "ESCALATE → TheGuardians",
+      "cvss": 9.1,
+      "cve": "GHSA-jqcg-44mw-7w3h",
+      "summary": "IPv4-mapped IPv6 trust subnet bypass allows IP spoofing in 3 projects.",
+      "recommendation": "npm update proxy-addr (target ≥2.0.8) across Source/Backend, Portal/Backend, Platform/Orchestrator."
+    },
+    {
+      "id": "DEP-002",
+      "specialist": "dependency-auditor",
+      "category": "cve-critical",
+      "title": "cross-spawn Windows Command Injection",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "action": "ESCALATE → TheGuardians",
+      "cve": "GHSA-ghv9-86vm-4v8m",
+      "summary": "Command injection when spawning batch files on Windows CI/CD.",
+      "recommendation": "npm update cross-spawn (target ≥7.1.0) across Source/Backend, Portal/Backend."
+    },
+    {
+      "id": "DEP-003",
+      "specialist": "dependency-auditor",
+      "category": "cve-critical",
+      "title": "handlebars AST Injection (CVSS 8.1)",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "action": "ESCALATE → TheGuardians",
+      "cvss": 8.1,
+      "cve": "GHSA-3mfm-83xf-c92r",
+      "summary": "JavaScript injection via @partial-block AST type confusion.",
+      "recommendation": "npm update handlebars (target ≥4.7.9) across Source/Backend, Portal/Backend."
+    },
+    {
+      "id": "DEP-009",
+      "specialist": "dependency-auditor",
+      "category": "cve-critical",
+      "title": "tinypool Prototype Pollution → RCE",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "action": "ESCALATE → TheGuardians",
+      "cve": "GHSA-5gmw-xhrv-c9v3",
+      "summary": "Prototype pollution gadget in worker options leads to RCE in test infrastructure.",
+      "recommendation": "npm update tinypool (target ≥2.2.0) in Source/Frontend, Portal/Frontend."
+    },
+    {
+      "id": "DEP-010",
+      "specialist": "dependency-auditor",
+      "category": "cve-critical",
+      "title": "vitest Path Traversal → RCE (CVSS 5.9)",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "action": "ESCALATE → TheGuardians",
+      "cvss": 5.9,
+      "cve": "GHSA-82fw-gwwq-j7x9",
+      "summary": "Path traversal / arbitrary file read via @vitest/mocker redirect mock.",
+      "recommendation": "npm update vitest @vitest/mocker (target vitest ≥4.1.11) in Source/Frontend, Portal/Frontend."
+    },
+    {
+      "id": "DEP-017",
+      "specialist": "dependency-auditor",
+      "category": "cve-critical",
+      "title": "protobufjs Code Injection → RCE",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "action": "ESCALATE → TheGuardians",
+      "cve": "GHSA-66ff-xgx4-vchm",
+      "summary": "Code injection through bytes field defaults in generated toObject — exploitable via gRPC messages.",
+      "recommendation": "npm update protobufjs (target ≥7.5.6) in Portal/Backend, Platform/Orchestrator."
+    }
+  ],
+  "p2_findings": [
+    {
+      "id": "QO-003",
+      "specialist": "quality-oracle",
+      "category": "spec-conformance",
+      "title": "FR-dependency-dispatch-gating Behavioral Deviation",
+      "file": "Source/Backend/src/routes/workItems.ts",
+      "status": "NEW",
+      "summary": "Spec requires transition to pending_dependencies status; implementation returns 400 and leaves item in approved. pending_dependencies not in WorkItemStatus enum.",
+      "recommendation": "Add pending_dependencies to WorkItemStatus enum; implement transition per spec acceptance criteria."
+    },
+    {
+      "id": "QO-004",
+      "specialist": "quality-oracle",
+      "category": "spec-conformance",
+      "title": "FR-dependency-seed Unimplemented and Untraced",
+      "file": "Source/",
+      "status": "NEW",
+      "summary": "No seed.ts exists. Zero // Verifies: FR-dependency-seed references in source.",
+      "recommendation": "Implement seed script as specified in Plans/dependency-linking/requirements.md."
+    },
+    {
+      "id": "QO-005",
+      "specialist": "quality-oracle",
+      "category": "architecture-violation",
+      "title": "OpenTelemetry Tracing Absent (Architecture Rule)",
+      "file": "Source/Backend/package.json",
+      "status": "NEW",
+      "summary": "CLAUDE.md mandates OTel tracing. FR-WF-013 requires trace/span IDs and W3C traceparent propagation. No @opentelemetry/* packages in any package.json.",
+      "recommendation": "Install @opentelemetry/api, @opentelemetry/sdk-node, @opentelemetry/auto-instrumentations-node; wire up in backend entrypoint."
+    },
+    {
+      "id": "DEP-004",
+      "specialist": "dependency-auditor",
+      "category": "cve-high",
+      "title": "browserslist Memory Exhaustion DoS (CVSS 7.5)",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "cvss": 7.5,
+      "summary": "Unbounded memory growth via distinct query results, no cache eviction.",
+      "recommendation": "npm update browserslist (target ≥4.28.7) across all projects."
+    },
+    {
+      "id": "DEP-005",
+      "specialist": "dependency-auditor",
+      "category": "cve-high",
+      "title": "brace-expansion ReDoS (CVSS 6.5)",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "cvss": 6.5,
+      "summary": "Zero-step sequence causes process hang and memory exhaustion.",
+      "recommendation": "npm update brace-expansion (target ≥1.1.13)."
+    },
+    {
+      "id": "DEP-006",
+      "specialist": "dependency-auditor",
+      "category": "cve-high",
+      "title": "body-parser Size Limit Bypass",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "cvss": 3.7,
+      "summary": "Invalid limit value silently disables size enforcement — DoS via large payloads.",
+      "recommendation": "npm update body-parser (target ≥1.20.6)."
+    },
+    {
+      "id": "DEP-007",
+      "specialist": "dependency-auditor",
+      "category": "cve-high",
+      "title": "form-data CRLF Injection (CVSS 7.5)",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "cvss": 7.5,
+      "summary": "CRLF injection in multipart field names/filenames — HTTP header injection risk.",
+      "recommendation": "npm update form-data (target ≥4.0.6)."
+    },
+    {
+      "id": "DEP-008",
+      "specialist": "dependency-auditor",
+      "category": "cve-high",
+      "title": "js-yaml Quadratic DoS (CVSS 5.3)",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "cvss": 5.3,
+      "summary": "Merge key handling allows quadratic complexity DoS.",
+      "recommendation": "npm update js-yaml (target ≥3.15.0)."
+    },
+    {
+      "id": "DEP-011",
+      "specialist": "dependency-auditor",
+      "category": "cve-high",
+      "title": "React Router Open Redirect",
+      "file": "Source/Frontend/package.json",
+      "status": "NEW",
+      "summary": "Protocol-relative redirect with path starting // causes open redirect.",
+      "recommendation": "npm update react-router-dom to include fixed @remix-run/router ≥1.23.3."
+    },
+    {
+      "id": "DEP-012",
+      "specialist": "dependency-auditor",
+      "category": "cve-high",
+      "title": "postcss XSS (CVSS 6.1)",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "cvss": 6.1,
+      "summary": "Unescaped </style> in CSS stringify output enables XSS.",
+      "recommendation": "npm update postcss (target ≥8.5.10)."
+    },
+    {
+      "id": "DEP-013",
+      "specialist": "dependency-auditor",
+      "category": "cve-high",
+      "title": "source-map-js DoS (CVSS 7.5)",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "cvss": 7.5,
+      "summary": "Event-loop denial of service via indexed source-map offsets.",
+      "recommendation": "npm update source-map-js (target ≥1.2.2)."
+    },
+    {
+      "id": "DEP-014",
+      "specialist": "dependency-auditor",
+      "category": "cve-high",
+      "title": "vite Path Traversal",
+      "file": "Source/Frontend/package.json",
+      "status": "NEW",
+      "summary": "Path traversal in optimized deps .map handling.",
+      "recommendation": "npm update vite (target ≥6.5.0)."
+    },
+    {
+      "id": "DEP-015",
+      "specialist": "dependency-auditor",
+      "category": "cve-high",
+      "title": "nanoid Infinite Loop DoS (CVSS 5.9)",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "cvss": 5.9,
+      "summary": "Non-secure generators loop indefinitely with negative size.",
+      "recommendation": "npm update nanoid (target ≥3.3.16)."
+    },
+    {
+      "id": "DEP-016",
+      "specialist": "dependency-auditor",
+      "category": "cve-high",
+      "title": "ws Uninitialized Memory Disclosure (CVSS 4.4)",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "cvss": 4.4,
+      "summary": "Uninitialized memory disclosure to privileged attackers.",
+      "recommendation": "npm update ws (target ≥8.20.1)."
+    },
+    {
+      "id": "DEP-023",
+      "specialist": "dependency-auditor",
+      "category": "cve-high",
+      "title": "@grpc/grpc-js Server Crash",
+      "file": "platform/orchestrator/package.json",
+      "status": "NEW",
+      "summary": "Malformed request causes gRPC server crash — DoS.",
+      "recommendation": "npm update @grpc/grpc-js (target ≥1.14.4) in Portal/Backend, Platform/Orchestrator."
+    },
+    {
+      "id": "DEP-024",
+      "specialist": "dependency-auditor",
+      "category": "cve-high",
+      "title": "path-to-regexp ReDoS",
+      "file": "package-lock.json",
+      "status": "NEW",
+      "summary": "Regular expression DoS via multiple route parameters in path-to-regexp <0.1.13.",
+      "recommendation": "npm update path-to-regexp (target ≥0.1.13) in Portal/Backend, Platform/Orchestrator."
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-006",
+      "specialist": "quality-oracle",
+      "category": "docs",
+      "title": "Dependency Plan Paths Reference portal/ — Actual Code in Source/",
+      "status": "NEW",
+      "summary": "Plans/dependency-linking/requirements.md acceptance criteria target portal/Backend/src/... but files are in Source/Backend/src/...",
+      "recommendation": "Update acceptance criteria paths in Plans/dependency-linking/requirements.md."
+    },
+    {
+      "id": "QO-007",
+      "specialist": "quality-oracle",
+      "category": "test-coverage",
+      "title": "Layout, StatusBadge, PriorityBadge, TypeBadge Have No Tests",
+      "status": "NEW",
+      "summary": "Four production frontend components recently modified have zero test files.",
+      "recommendation": "Add Vitest unit tests for each component with // Verifies: FR-WF-009/010/011 traceability comments."
+    },
+    {
+      "id": "QO-008",
+      "specialist": "quality-oracle",
+      "category": "code-quality",
+      "title": "Undocumented eslint-disable react-hooks/exhaustive-deps",
+      "status": "NEW",
+      "summary": "useWorkItems.ts:63 and DependencyPicker.tsx:82 suppress deps lint rule without documentation — stale-closure risk.",
+      "recommendation": "Add inline comment explaining why the deps suppression is intentional, or fix the dependency array."
+    },
+    {
+      "id": "QO-009",
+      "specialist": "quality-oracle",
+      "category": "docs",
+      "title": "api-contracts.md Cites Non-Existent FR-070–FR-085",
+      "status": "NEW",
+      "summary": "Contracts doc references FR-070 through FR-085 which exist in no spec or plan.",
+      "recommendation": "Update api-contracts.md to use correct FR-dependency-* IDs."
+    },
+    {
+      "id": "DEP-MOD",
+      "specialist": "dependency-auditor",
+      "category": "cve-moderate",
+      "title": "91 Moderate CVEs Across All Projects",
+      "status": "NEW",
+      "summary": "91 moderate CVEs including semver ReDoS, uuid buffer bounds, and others across all 5 projects.",
+      "recommendation": "Run npm audit fix --force in each project directory; review breaking changes before merging."
+    }
+  ],
+  "p4_findings": [
+    {
+      "id": "DEP-LOW",
+      "specialist": "dependency-auditor",
+      "category": "cve-low",
+      "title": "2 Low CVEs (Arbitrary File Read)",
+      "status": "NEW",
+      "summary": "2 low-severity CVEs for arbitrary file read in transitive dependencies.",
+      "recommendation": "Address during next regular dependency update cycle."
+    }
+  ]
+}

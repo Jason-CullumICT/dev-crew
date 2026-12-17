@@ -1,0 +1,407 @@
+{
+  "audit_id": "run-20261217-082436",
+  "audit_date": "2026-12-17",
+  "branch": "audit/inspector-2026-12-17-285c4f",
+  "grade": "D",
+  "prior_audit": null,
+  "totals": {
+    "p1": 4,
+    "p2": 8,
+    "p3": 7,
+    "p4": 3,
+    "total": 22,
+    "escalations": 4,
+    "fixed": 0
+  },
+  "escalations": [
+    {
+      "id": "DEP-002",
+      "severity": "P1",
+      "category": "CVE / Code Injection / RCE",
+      "title": "protobufjs — Code injection and RCE via prototype pollution gadgets",
+      "package": "protobufjs",
+      "affected_files": ["portal/Backend/package.json"],
+      "cve_ids": ["CWE-94", "CWE-471", "CWE-1333", "CWE-400", "CWE-176"],
+      "escalate_to": "TheGuardians",
+      "reason": "Potential RCE if portal/Backend parses untrusted protobuf data",
+      "question_for_guardians": "Does portal/Backend parse untrusted .proto files or JSON descriptors from external sources?",
+      "fix": "cd portal/Backend && npm update protobufjs  # may need major version bump to 7.3.0+",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-004",
+      "severity": "P1",
+      "category": "CVE / Remote Code Execution",
+      "title": "tinypool — Prototype pollution → RCE in worker thread pool",
+      "package": "tinypool",
+      "affected_files": ["portal/Backend (via Vite)"],
+      "cve_ids": ["GHSA-pxfv-cx2h-xchq", "CWE-471"],
+      "cvss": "7.5+",
+      "escalate_to": "TheGuardians",
+      "reason": "RCE if worker threads are initialised with untrusted configuration",
+      "question_for_guardians": "Are portal/Backend worker threads initialised with any user-controlled configuration?",
+      "fix": "cd portal/Backend && npm update tinypool vite",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-005",
+      "severity": "P2",
+      "category": "CVE / DoS + Auth Bypass",
+      "title": "@grpc/grpc-js — Server crash and certificate validation bypass",
+      "package": "@grpc/grpc-js",
+      "affected_files": ["platform/orchestrator/package.json", "portal/Backend (transitive)"],
+      "cve_ids": ["GHSA-5375-pq7m-f5r2", "GHSA-99f4-grh7-6pcq", "GHSA-m9gg-hp2v-232j"],
+      "cvss": "7.5 / 7.4",
+      "escalate_to": "TheGuardians",
+      "reason": "Auth bypass via certificate validation and DoS on production orchestrator",
+      "question_for_guardians": "Are gRPC certificates trusted in production? Is the orchestrator exposed to untrusted gRPC clients?",
+      "fix": "cd platform/orchestrator && npm update @grpc/grpc-js  # requires >=1.14.5",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-008",
+      "severity": "P2",
+      "category": "CVE / Open Redirect",
+      "title": "@remix-run/router — Open redirect via protocol-relative URL bypass",
+      "package": "@remix-run/router (via react-router-dom)",
+      "affected_files": ["Source/Frontend", "portal/Frontend"],
+      "cve_ids": ["GHSA-2j2x-hqr9-3h42"],
+      "escalate_to": "TheGuardians",
+      "reason": "Open redirect exposes users to phishing and session hijacking",
+      "question_for_guardians": "Can an attacker control redirect URLs in login or post-auth flows?",
+      "fix": "cd Source/Frontend && npm update react-router-dom\ncd portal/Frontend && npm update react-router-dom  # requires >=1.23.3",
+      "status": "NEW"
+    }
+  ],
+  "p1_findings": [
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "category": "CVE / Command Injection",
+      "title": "cross-spawn — Command injection on Windows in Jest toolchain",
+      "package": "cross-spawn",
+      "affected_files": [
+        "Source/Backend (via Jest)",
+        "Source/Frontend (via Jest)",
+        "portal/Backend (via Jest/Vite)",
+        "portal/Frontend (via Jest/Vite)"
+      ],
+      "cve_ids": ["GHSA-ghv9-86vm-4v8m", "GHSA-m6qr-m48x-3xhh", "GHSA-w3gc-668g-rf8f"],
+      "cvss": "8.1",
+      "cwe": "CWE-78",
+      "exploit_scenario": "Crafted arguments to Jest's cross-spawn achieve OS command injection on Windows CI agents",
+      "impact": "Arbitrary OS command execution on Windows CI runners",
+      "recommendation": "npm update jest in all 4 packages within 48 hours; confirm Linux-only CI as interim mitigation",
+      "fix": "cd Source/Backend && npm update jest handlebars @babel/core\ncd Source/Frontend && npm update jest handlebars @babel/core browserslist\ncd portal/Backend && npm update jest handlebars protobufjs tinypool\ncd portal/Frontend && npm update jest handlebars browserslist cross-spawn",
+      "priority_tier": "Block Deployment",
+      "status": "NEW",
+      "escalate_to": null
+    },
+    {
+      "id": "DEP-002",
+      "severity": "P1",
+      "category": "CVE / Code Injection / RCE",
+      "title": "protobufjs — 15+ CVEs including RCE via prototype pollution",
+      "package": "protobufjs",
+      "affected_files": ["portal/Backend/package.json"],
+      "cve_ids": ["CWE-94", "CWE-471", "CWE-1333", "CWE-400", "CWE-176"],
+      "exploit_scenario": "Parsing untrusted .proto or JSON descriptors triggers prototype pollution gadget chain leading to arbitrary code execution",
+      "impact": "RCE on portal/Backend if protobuf data is sourced from untrusted input",
+      "recommendation": "TheGuardians assessment required. Upgrade to protobufjs 7.3.0+ after assessment.",
+      "fix": "cd portal/Backend && npm update protobufjs",
+      "priority_tier": "Block Deployment",
+      "status": "NEW",
+      "escalate_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-003",
+      "severity": "P1",
+      "category": "CVE / Template Injection / XSS",
+      "title": "handlebars — Template injection, prototype pollution, sandbox escape",
+      "package": "handlebars",
+      "affected_files": ["Source/Backend (via Jest)", "Source/Frontend (via Jest)"],
+      "cve_ids": ["multiple — AST Type Confusion, prototype pollution, decorator DoS"],
+      "exploit_scenario": "Malformed Handlebars templates escape sandbox via AST confusion; prototype pollution enables XSS",
+      "impact": "XSS or code execution if templates accept untrusted input; dev dependency — moderate CI risk",
+      "recommendation": "npm update handlebars to 4.7.7+ in Phase 1 dependency refresh",
+      "fix": "cd Source/Backend && npm update handlebars\ncd Source/Frontend && npm update handlebars",
+      "priority_tier": "Block Deployment",
+      "status": "NEW",
+      "escalate_to": null
+    },
+    {
+      "id": "DEP-004",
+      "severity": "P1",
+      "category": "CVE / Remote Code Execution",
+      "title": "tinypool — Prototype pollution → RCE in worker thread pool",
+      "package": "tinypool",
+      "affected_files": ["portal/Backend (via Vite)"],
+      "cve_ids": ["GHSA-pxfv-cx2h-xchq", "CWE-471"],
+      "cvss": "7.5+",
+      "exploit_scenario": "Worker pool initialised with user-controlled config triggers prototype pollution gadget → RCE",
+      "impact": "RCE on portal/Backend server if worker thread options accept external input",
+      "recommendation": "TheGuardians assessment required. Upgrade vite + tinypool immediately after assessment.",
+      "fix": "cd portal/Backend && npm update tinypool vite",
+      "priority_tier": "Block Deployment",
+      "status": "NEW",
+      "escalate_to": "TheGuardians"
+    }
+  ],
+  "p2_findings": [
+    {
+      "id": "QO-001",
+      "severity": "P2",
+      "category": "tool-misconfiguration",
+      "title": "Traceability enforcer blind to portal/ — 34 false failures on dev-workflow-platform plan",
+      "source": "quality-oracle",
+      "affected_files": ["tools/traceability-enforcer.py"],
+      "fix": "Add \"portal\" to source_dirs list in traceability-enforcer.py",
+      "priority_tier": "Next Sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-002",
+      "severity": "P2",
+      "category": "architecture-violation",
+      "title": "Route handlers calling data store directly — 3 files, 20+ call sites violate service layer rule",
+      "source": "quality-oracle",
+      "affected_files": [
+        "Source/Backend/routes/workflow.ts",
+        "Source/Backend/routes/workItems.ts",
+        "Source/Backend/routes/intake.ts"
+      ],
+      "fix": "Extract approveWorkItem, rejectWorkItem, dispatchWorkItem service functions",
+      "priority_tier": "This Sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-003",
+      "severity": "P2",
+      "category": "spec-drift",
+      "title": "FR-dependency-seed unimplemented — seed.ts for 9 dependency relationships missing",
+      "source": "quality-oracle",
+      "affected_files": ["portal/Backend/src/database/seed.ts (missing)"],
+      "fix": "Implement idempotent seed.ts in portal/Backend/src/database/",
+      "priority_tier": "This Sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-005",
+      "severity": "P2",
+      "category": "CVE / DoS + Auth Bypass",
+      "title": "@grpc/grpc-js — Server crash and certificate validation bypass",
+      "source": "dependency-auditor",
+      "package": "@grpc/grpc-js",
+      "affected_files": ["platform/orchestrator/package.json"],
+      "cve_ids": ["GHSA-5375-pq7m-f5r2", "GHSA-99f4-grh7-6pcq", "GHSA-m9gg-hp2v-232j"],
+      "cvss": "7.5 / 7.4",
+      "fix": "cd platform/orchestrator && npm update @grpc/grpc-js  # requires >=1.14.5",
+      "priority_tier": "This Sprint",
+      "status": "NEW",
+      "escalate_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-006",
+      "severity": "P2",
+      "category": "CVE / DoS",
+      "title": "body-parser — DoS via compressed request trailing bytes",
+      "source": "dependency-auditor",
+      "package": "body-parser",
+      "affected_files": ["Source/Backend (via Express)", "portal/Backend (via Express)"],
+      "cve_ids": ["GHSA-27r3-jxmh-p828"],
+      "cvss": "7.5",
+      "fix": "cd Source/Backend && npm update body-parser express\ncd portal/Backend && npm update body-parser express",
+      "priority_tier": "This Sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-007",
+      "severity": "P2",
+      "category": "CVE / DoS",
+      "title": "browserslist — Unbounded memory exhaustion DoS",
+      "source": "dependency-auditor",
+      "package": "browserslist",
+      "affected_files": ["Source/Frontend", "portal/Frontend"],
+      "cve_ids": ["GHSA-c83g-rgw3-j3cx", "GHSA-73wf-gq98-2v4g"],
+      "cvss": "7.5",
+      "fix": "cd Source/Frontend && npm update browserslist\ncd portal/Frontend && npm update browserslist",
+      "priority_tier": "Next Sprint",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-008",
+      "severity": "P2",
+      "category": "CVE / Open Redirect",
+      "title": "@remix-run/router — Open redirect via protocol-relative URL bypass",
+      "source": "dependency-auditor",
+      "package": "@remix-run/router (via react-router-dom)",
+      "affected_files": ["Source/Frontend", "portal/Frontend"],
+      "cve_ids": ["GHSA-2j2x-hqr9-3h42"],
+      "fix": "cd Source/Frontend && npm update react-router-dom\ncd portal/Frontend && npm update react-router-dom  # requires >=1.23.3",
+      "priority_tier": "This Sprint",
+      "status": "NEW",
+      "escalate_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-009",
+      "severity": "P2",
+      "category": "CVE / ReDoS",
+      "title": "path-to-regexp — ReDoS via multi-parameter URL paths",
+      "source": "dependency-auditor",
+      "package": "path-to-regexp",
+      "affected_files": ["platform/orchestrator (via Express)"],
+      "cve_ids": ["GHSA-37ch-88jc-xwx2"],
+      "cvss": "7.5",
+      "fix": "cd platform/orchestrator && npm update path-to-regexp express",
+      "priority_tier": "This Sprint",
+      "status": "NEW"
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-004", "severity": "P3", "category": "doc-stale",
+      "title": "Dependency-linking requirements status table: 2 false negatives",
+      "source": "quality-oracle",
+      "affected_files": ["Plans/dependency-linking/requirements.md"],
+      "fix": "Update status table to reflect FR-dependency-api-types and FR-dependency-frontend-tests as implemented",
+      "priority_tier": "Backlog", "status": "NEW"
+    },
+    {
+      "id": "QO-005", "severity": "P3", "category": "tool-misconfiguration",
+      "title": "Config traceability regex FR-\\d+ mismatches actual FR-WF-* / FR-dependency-* patterns",
+      "source": "quality-oracle",
+      "affected_files": ["Teams/TheInspector/inspector.config.yml:36"],
+      "fix": "Change traceability pattern from FR-\\\\d+ to FR-[A-Z0-9-]+",
+      "priority_tier": "Next Sprint", "status": "NEW"
+    },
+    {
+      "id": "QO-006", "severity": "P3", "category": "pattern-violation",
+      "title": "Two eslint-disable-next-line react-hooks/exhaustive-deps suppressions without explanation",
+      "source": "quality-oracle",
+      "affected_files": [
+        "Source/Frontend/src/hooks/useWorkItems.ts:63",
+        "Source/Frontend/src/components/DependencyPicker.tsx:82"
+      ],
+      "fix": "Audit stale-closure risk and document or remove suppressions",
+      "priority_tier": "Next Sprint", "status": "NEW"
+    },
+    {
+      "id": "DEP-011", "severity": "P3", "category": "CVE / DoS",
+      "title": "@opentelemetry/core — Unbounded memory in W3C Baggage propagation",
+      "source": "dependency-auditor",
+      "package": "@opentelemetry/core",
+      "affected_files": ["portal/Backend", "platform/orchestrator"],
+      "cve_ids": ["GHSA-8988-4f7v-96qf"],
+      "cvss": "5.3",
+      "fix": "cd portal/Backend && npm update @opentelemetry/auto-instrumentations-node",
+      "priority_tier": "Next Sprint", "status": "NEW"
+    },
+    {
+      "id": "DEP-012", "severity": "P3", "category": "CVE / Multiple",
+      "title": "@opentelemetry/auto-instrumentations-node — Major version upgrade required",
+      "source": "dependency-auditor",
+      "package": "@opentelemetry/auto-instrumentations-node",
+      "affected_files": ["portal/Backend"],
+      "fix": "cd portal/Backend && npm update @opentelemetry/auto-instrumentations-node  # 0.85.0+",
+      "priority_tier": "Next Sprint", "status": "NEW"
+    },
+    {
+      "id": "DEP-013", "severity": "P3", "category": "CVE / Info Disclosure",
+      "title": "@babel/core — Arbitrary file read via sourceMappingURL (dev-time only)",
+      "source": "dependency-auditor",
+      "package": "@babel/core",
+      "affected_files": ["Source/Backend", "Source/Frontend", "portal/Frontend"],
+      "cve_ids": ["GHSA-4x5r-pxfx-6jf8"],
+      "cvss": "3.2",
+      "fix": "npm update @babel/core in affected packages",
+      "priority_tier": "Backlog", "status": "NEW"
+    },
+    {
+      "id": "DEP-014", "severity": "P3", "category": "CVE / Path Traversal",
+      "title": "@vitest/mocker — Path traversal and code injection in mock system",
+      "source": "dependency-auditor",
+      "package": "@vitest/mocker",
+      "affected_files": ["portal/Backend"],
+      "cve_ids": ["GHSA-82fw-gwwq-j7x9", "GHSA-qxg6-89mg-rqv8"],
+      "fix": "cd portal/Backend && npm update vitest  # requires >=4.1.12",
+      "priority_tier": "Backlog", "status": "NEW"
+    }
+  ],
+  "p4_findings": [
+    {
+      "id": "QO-007", "severity": "P4", "category": "test-coverage",
+      "title": "Source/E2E npm test script exits 1 with no tests — workspace gate fails",
+      "source": "quality-oracle",
+      "affected_files": ["Source/E2E/package.json"],
+      "fix": "Implement or stub a valid npm test script in Source/E2E",
+      "priority_tier": "Backlog", "status": "NEW"
+    },
+    {
+      "id": "DEP-015", "severity": "P4", "category": "CVE / DoS",
+      "title": "baseline-browser-mapping — DoS via invalid input",
+      "source": "dependency-auditor",
+      "package": "baseline-browser-mapping",
+      "affected_files": ["Source/Frontend", "portal/Frontend"],
+      "cve_ids": ["GHSA-w5vr-8v7q-w6rv"],
+      "fix": "npm update baseline-browser-mapping",
+      "priority_tier": "Backlog", "status": "NEW"
+    },
+    {
+      "id": "DEP-016", "severity": "P4", "category": "CVE / Various",
+      "title": "@vitest/mocker (additional) and esbuild — Multiple low-severity CVEs in test tooling",
+      "source": "dependency-auditor",
+      "package": "various",
+      "affected_files": ["Various test tooling"],
+      "fix": "Monitor; update during next dependency refresh cycle",
+      "priority_tier": "Backlog", "status": "NEW"
+    }
+  ],
+  "deferred": {
+    "performance_profiler": {
+      "reason": "Backend service offline during audit",
+      "resume_when": "http://localhost:3001/ health check passes",
+      "configured_budgets": {
+        "/api/work-items": "100ms p95",
+        "/api/dashboard": "150ms p95",
+        "default": "200ms p95"
+      }
+    },
+    "chaos_monkey": {
+      "reason": "All services required; backend + frontend offline",
+      "resume_when": "Both http://localhost:3001/ and http://localhost:5173 pass health checks",
+      "configured_scenarios": [
+        "Backend restart recovery",
+        "Concurrent state transitions",
+        "Malformed request body handling"
+      ]
+    }
+  },
+  "cross_references": [
+    {
+      "root_cause": "Stale transitive dependencies in test toolchain (Jest/Vite)",
+      "findings": ["DEP-001", "DEP-003", "DEP-007"],
+      "single_fix": "npm update jest handlebars browserslist across all packages"
+    },
+    {
+      "root_cause": "portal/Backend overall dependency staleness",
+      "findings": ["DEP-002", "DEP-004", "DEP-011", "DEP-012", "DEP-014"],
+      "single_fix": "npm update in portal/Backend resolves 2 P1 escalations + 3 P3 findings"
+    },
+    {
+      "root_cause": "platform/orchestrator dependency staleness",
+      "findings": ["DEP-005", "DEP-009"],
+      "single_fix": "npm update @grpc/grpc-js path-to-regexp express in platform/orchestrator"
+    },
+    {
+      "root_cause": "Missing service layer abstraction",
+      "findings": ["QO-002"],
+      "cross_ref_specialists": ["quality-oracle", "security.config threat_scenarios 1-4"],
+      "single_fix": "Extract approveWorkItem, rejectWorkItem, dispatchWorkItem service functions"
+    },
+    {
+      "root_cause": "Traceability tooling misconfiguration",
+      "findings": ["QO-001", "QO-005"],
+      "single_fix": "Two-line fix: add portal to source_dirs + fix regex in traceability-enforcer.py and inspector.config.yml"
+    }
+  ]
+}

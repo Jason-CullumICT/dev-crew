@@ -1,0 +1,244 @@
+{
+  "audit_date": "2026-12-17",
+  "audit_type": "Full Dependency Scan (npm)",
+  "status": "CRITICAL_ISSUES_PRESENT",
+  "summary": {
+    "total_vulnerabilities": 152,
+    "by_severity": {
+      "critical": 18,
+      "high": 36,
+      "moderate": 90,
+      "low": 8
+    },
+    "total_dependencies": 1801,
+    "by_package": {
+      "Source/Backend": {
+        "vulnerabilities": 32,
+        "critical": 3,
+        "high": 5,
+        "moderate": 23,
+        "low": 1,
+        "dependencies": 411,
+        "status": "NEEDS_ATTENTION"
+      },
+      "Source/Frontend": {
+        "vulnerabilities": 18,
+        "critical": 3,
+        "high": 7,
+        "moderate": 7,
+        "low": 1,
+        "dependencies": 230,
+        "status": "NEEDS_ATTENTION"
+      },
+      "Source/E2E": {
+        "vulnerabilities": 0,
+        "critical": 0,
+        "high": 0,
+        "moderate": 0,
+        "low": 0,
+        "dependencies": 4,
+        "status": "CLEAN"
+      },
+      "platform/orchestrator": {
+        "vulnerabilities": 9,
+        "critical": 2,
+        "high": 3,
+        "moderate": 4,
+        "low": 0,
+        "dependencies": 155,
+        "status": "NEEDS_ATTENTION"
+      },
+      "portal/Backend": {
+        "vulnerabilities": 63,
+        "critical": 6,
+        "high": 10,
+        "moderate": 47,
+        "low": 0,
+        "dependencies": 577,
+        "status": "CRITICAL"
+      },
+      "portal/Frontend": {
+        "vulnerabilities": 20,
+        "critical": 4,
+        "high": 8,
+        "moderate": 7,
+        "low": 1,
+        "dependencies": 424,
+        "status": "NEEDS_ATTENTION"
+      }
+    }
+  },
+  "critical_findings": [
+    {
+      "id": "DEP-001",
+      "package": "cross-spawn",
+      "severity": "CRITICAL",
+      "cve_count": 3,
+      "cves": [
+        "GHSA-ghv9-86vm-4v8m",
+        "GHSA-m6qr-m48x-3xhh",
+        "GHSA-w3gc-668g-rf8f"
+      ],
+      "affected_versions": "7.0.0 - 7.1.0",
+      "risk_type": "Command Injection (Windows)",
+      "escalation": "TheGuardians"
+    },
+    {
+      "id": "DEP-002",
+      "package": "protobufjs",
+      "severity": "CRITICAL",
+      "cve_count": 15,
+      "cves": [
+        "CWE-94",
+        "CWE-471",
+        "CWE-1333",
+        "CWE-400",
+        "CWE-176"
+      ],
+      "affected_versions": "<=7.2.5 (varies by CVE)",
+      "risk_type": "Code Injection, Prototype Pollution, DoS",
+      "escalation": "TheGuardians"
+    },
+    {
+      "id": "DEP-003",
+      "package": "handlebars",
+      "severity": "CRITICAL",
+      "cve_count": 11,
+      "risk_type": "Template Injection, Prototype Pollution",
+      "escalation": "TheGuardians"
+    },
+    {
+      "id": "DEP-004",
+      "package": "tinypool",
+      "severity": "CRITICAL",
+      "cve_count": 2,
+      "cves": [
+        "GHSA-pxfv-cx2h-xchq"
+      ],
+      "risk_type": "Prototype Pollution → RCE",
+      "escalation": "TheGuardians"
+    },
+    {
+      "id": "DEP-005",
+      "package": "@grpc/grpc-js",
+      "severity": "HIGH",
+      "cve_count": 4,
+      "cves": [
+        "GHSA-5375-pq7m-f5r2",
+        "GHSA-99f4-grh7-6pcq",
+        "GHSA-m9gg-hp2v-232j",
+        "GHSA-f596-whhp-79r4"
+      ],
+      "affected_versions": "1.14.0 - 1.14.4",
+      "risk_type": "Server Crash, Certificate Validation Bypass",
+      "escalation": "TheGuardians"
+    },
+    {
+      "id": "DEP-006",
+      "package": "body-parser",
+      "severity": "HIGH",
+      "cve_count": 2,
+      "risk_type": "Denial of Service",
+      "affected_versions": "<1.20.9"
+    },
+    {
+      "id": "DEP-007",
+      "package": "browserslist",
+      "severity": "HIGH",
+      "cve_count": 2,
+      "risk_type": "Memory Exhaustion DoS",
+      "affected_versions": "<=4.28.6"
+    },
+    {
+      "id": "DEP-008",
+      "package": "@remix-run/router",
+      "severity": "HIGH",
+      "cve_count": 1,
+      "risk_type": "Open Redirect",
+      "affected_versions": "1.3.0 - 1.23.2",
+      "escalation": "TheGuardians"
+    },
+    {
+      "id": "DEP-009",
+      "package": "path-to-regexp",
+      "severity": "HIGH",
+      "cve_count": 1,
+      "risk_type": "Regular Expression Denial of Service",
+      "affected_versions": "<0.1.13"
+    }
+  ],
+  "escalations": {
+    "TheGuardians": [
+      "DEP-001: cross-spawn - Command injection",
+      "DEP-002: protobufjs - Code injection/RCE",
+      "DEP-003: handlebars - Template injection",
+      "DEP-004: tinypool - RCE via prototype pollution",
+      "DEP-005: @grpc/grpc-js - Auth bypass",
+      "DEP-008: @remix-run/router - Open redirect"
+    ]
+  },
+  "action_plan": {
+    "phase_1_critical": {
+      "timeline": "48-72 hours",
+      "packages": [
+        "cross-spawn (via Jest)",
+        "protobufjs",
+        "tinypool (via Vite)",
+        "handlebars"
+      ],
+      "commands": [
+        "cd Source/Backend && npm update jest handlebars @babel/core",
+        "cd Source/Frontend && npm update jest handlebars @babel/core browserslist",
+        "cd portal/Backend && npm update jest handlebars protobufjs @opentelemetry/auto-instrumentations-node tinypool",
+        "cd portal/Frontend && npm update jest handlebars browserslist cross-spawn",
+        "cd platform/orchestrator && npm update @grpc/grpc-js path-to-regexp express"
+      ]
+    },
+    "phase_2_high": {
+      "timeline": "1-2 weeks",
+      "packages": [
+        "@grpc/grpc-js",
+        "body-parser",
+        "@remix-run/router",
+        "OpenTelemetry suite"
+      ]
+    },
+    "phase_3_moderate": {
+      "timeline": "1 month",
+      "packages": [
+        "@babel/core",
+        "@vitest/mocker",
+        "baseline-browser-mapping",
+        "Other moderate CVEs"
+      ]
+    }
+  },
+  "supply_chain_risk": {
+    "risk_level": "MODERATE_HIGH",
+    "transitive_dependencies": 1801,
+    "duplicate_packages": [
+      "React (multiple versions in workspaces)",
+      "TypeScript (multiple versions in workspaces)",
+      "Jest (multiple versions in workspaces)",
+      "Vite (multiple versions in workspaces)"
+    ],
+    "abandoned_packages": "None detected"
+  },
+  "license_compliance": {
+    "risk": "NONE",
+    "summary": "All direct dependencies use MIT/Apache 2.0 — no GPL/AGPL viral risk"
+  },
+  "recommendations": [
+    "Implement automated npm audit checks in CI/CD",
+    "Set up Dependabot for weekly dependency updates",
+    "Review protobufjs usage with backend team (security audit)",
+    "Test Source/Backend and Source/Frontend on Windows CI",
+    "Coordinate OpenTelemetry upgrades with observability team",
+    "Establish dependency update SLA: Critical (72h), High (2w), Moderate (1mo)"
+  ],
+  "next_review_date": "2026-12-24",
+  "audit_tool_versions": {
+    "npm_audit": "npm v10+ (via npm audit --json)",
+    "audit_method": "Static analysis of package-lock.json files"
+  }
+}

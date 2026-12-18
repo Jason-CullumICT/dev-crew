@@ -1,0 +1,361 @@
+{
+  "audit_id": "run-20261218-080555",
+  "audit_date": "2026-12-18",
+  "branch": "audit/inspector-2026-12-18-0bd346",
+  "grade": "D",
+  "grading_rationale": "4 P1 findings exceed Grade C threshold (max_p1: 2). Spec coverage 10% below all grade thresholds above D.",
+  "summary": {
+    "p1_total": 4,
+    "p2_total": 12,
+    "p3_total": 7,
+    "p4_total": 3,
+    "escalations_total": 5,
+    "specialists_run": ["quality-oracle", "dependency-auditor"],
+    "specialists_skipped": ["performance-profiler", "chaos-monkey"],
+    "skip_reason": "backend and frontend services offline — static mode only"
+  },
+  "escalations": [
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "category": "cve",
+      "title": "cross-spawn — Command Injection on Windows",
+      "source": "dependency-auditor",
+      "cve_ids": ["GHSA-ghv9-86vm-4v8m", "GHSA-m6qr-m48x-3xhh", "GHSA-w3gc-668g-rf8f"],
+      "cvss": 8.1,
+      "files": ["Source/Backend/node_modules/cross-spawn", "Source/Frontend/node_modules/cross-spawn", "portal/Backend/node_modules/cross-spawn", "portal/Frontend/node_modules/cross-spawn"],
+      "fix": "npm update cross-spawn to >=7.1.1 in all modules",
+      "escalate_to": "TheGuardians",
+      "escalation_trigger": "code execution risk in build pipeline",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-002",
+      "severity": "P1",
+      "category": "cve",
+      "title": "handlebars — JavaScript Injection via AST Type Confusion",
+      "source": "dependency-auditor",
+      "cve_ids": ["GHSA-3mfm-83xf-c92r", "GHSA-2w6w-674q-4c4q"],
+      "cvss": 8.1,
+      "files": ["Source/Backend/node_modules/handlebars", "portal/Backend/node_modules/handlebars"],
+      "fix": "npm update handlebars to >=4.7.9",
+      "escalate_to": "TheGuardians",
+      "escalation_trigger": "template injection risk — code execution",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-003",
+      "severity": "P1",
+      "category": "cve",
+      "title": "proxy-addr — IPv4-Mapped IPv6 Trust Subnet Bypass",
+      "source": "dependency-auditor",
+      "cve_ids": ["GHSA-pxfm-9437-7mh4"],
+      "cvss": 7.5,
+      "files": ["Source/Backend/node_modules/proxy-addr", "platform/orchestrator/node_modules/proxy-addr", "portal/Backend/node_modules/proxy-addr"],
+      "fix": "npm update proxy-addr to >=2.1.0",
+      "escalate_to": "TheGuardians",
+      "escalation_trigger": "auth bypass — access control vulnerability",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-004",
+      "severity": "P1",
+      "category": "cve",
+      "title": "protobufjs — Prototype Pollution via Generated toObject()",
+      "source": "dependency-auditor",
+      "cve_ids": ["GHSA-66ff-xgx4-vchm", "GHSA-75px-5xx7-5xc7"],
+      "cvss": 8.1,
+      "files": ["portal/Backend/node_modules/protobufjs"],
+      "fix": "Coordinated OpenTelemetry upgrade; npm update protobufjs to >=7.6.0",
+      "escalate_to": "TheGuardians",
+      "escalation_trigger": "prototype pollution gadget in observability stack",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-007",
+      "severity": "P2",
+      "category": "cve",
+      "title": "react-router — Open Redirect via Protocol-Relative URLs",
+      "source": "dependency-auditor",
+      "cve_ids": ["GHSA-2j2x-hqr9-3h42"],
+      "files": ["Source/Frontend", "portal/Frontend"],
+      "fix": "npm update react-router-dom to >=6.23.3",
+      "escalate_to": "TheGuardians",
+      "escalation_trigger": "open redirect in frontend routing — phishing vector",
+      "status": "NEW"
+    }
+  ],
+  "p1_findings": [],
+  "p2_findings": [
+    {
+      "id": "QO-001",
+      "severity": "P2",
+      "category": "spec-drift",
+      "title": "Traceability enforcer single-plan blindspot — 111 FRs invisible to CI gate",
+      "source": "quality-oracle",
+      "file": "tools/traceability-enforcer.py",
+      "recommendation": "Add --all-plans flag; run enforcer against each Plans/*/requirements.md in CI",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-002",
+      "severity": "P2",
+      "category": "spec-drift",
+      "title": "FR-070 namespace collision across two plans",
+      "source": "quality-oracle",
+      "files": ["Plans/image-upload/requirements.md:9", "Plans/orchestrator-cycle-dashboard/requirements.md:19"],
+      "recommendation": "Adopt plan-scoped FR prefixes: FR-IMG-070, FR-OCD-070. Update enforcer to validate unique IDs.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-003",
+      "severity": "P2",
+      "category": "architecture-violation",
+      "title": "Direct store access from route handlers — no WorkItemService",
+      "source": "quality-oracle",
+      "files": ["Source/Backend/src/routes/workItems.ts:12", "Source/Backend/src/routes/workflow.ts:15", "Source/Backend/src/routes/intake.ts:4"],
+      "recommendation": "Create Source/Backend/src/services/workItemService.ts; route handlers call service only",
+      "route_to": "TheFixer",
+      "status": "NEW",
+      "cross_ref": ["DEP-006"]
+    },
+    {
+      "id": "QO-004",
+      "severity": "P2",
+      "category": "untested",
+      "title": "GET /api/search not wired in Source/Backend — DependencyPicker returns empty results",
+      "source": "quality-oracle",
+      "file": "Source/Backend/tests/routes/search.test.ts:3",
+      "recommendation": "Implement GET /api/search?q= in Source/Backend/src/routes/ and wire into app.ts",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-005",
+      "severity": "P2",
+      "category": "cve",
+      "title": "@grpc/grpc-js DoS via malformed request / cert validation bypass",
+      "source": "dependency-auditor",
+      "cve_ids": ["GHSA-5375-pq7m-f5r2", "GHSA-99f4-grh7-6pcq", "GHSA-m9gg-hp2v-232j"],
+      "file": "portal/Backend/node_modules/@grpc/grpc-js",
+      "fix": "npm update @grpc/grpc-js to >=1.14.5",
+      "route_to": "TheFixer",
+      "status": "NEW",
+      "cross_ref": ["DEP-004"]
+    },
+    {
+      "id": "DEP-006",
+      "severity": "P2",
+      "category": "cve",
+      "title": "body-parser DoS — invalid limit silently disables size enforcement",
+      "source": "dependency-auditor",
+      "cve_ids": ["GHSA-hn97-fxh9-r595"],
+      "files": ["Source/Backend", "platform/orchestrator", "portal/Backend"],
+      "fix": "npm update body-parser to >=1.20.3",
+      "route_to": "TheFixer",
+      "status": "NEW",
+      "cross_ref": ["QO-003"]
+    },
+    {
+      "id": "DEP-008",
+      "severity": "P2",
+      "category": "cve",
+      "title": "brace-expansion DoS via zero-step sequences — build/glob operations hang",
+      "source": "dependency-auditor",
+      "file": "all modules (transitive)",
+      "fix": "npm update brace-expansion",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-009",
+      "severity": "P2",
+      "category": "cve",
+      "title": "form-data CRLF injection in multipart fields — request smuggling risk",
+      "source": "dependency-auditor",
+      "files": ["portal/Backend", "platform/orchestrator"],
+      "fix": "npm update form-data",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-010",
+      "severity": "P2",
+      "category": "cve",
+      "title": "nanoid infinite loop with negative size — DoS in ID generation",
+      "source": "dependency-auditor",
+      "file": "all modules (transitive via testing frameworks)",
+      "fix": "npm update nanoid",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-011",
+      "severity": "P2",
+      "category": "cve",
+      "title": "postcss XSS via unescaped </style> — frontend XSS if CSS is user-supplied",
+      "source": "dependency-auditor",
+      "files": ["Source/Frontend", "portal/Frontend"],
+      "fix": "npm update postcss",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-012",
+      "severity": "P2",
+      "category": "cve",
+      "title": "path-to-regexp ReDoS via crafted route parameters — backend route parsing DoS",
+      "source": "dependency-auditor",
+      "files": ["Source/Backend", "portal/Backend"],
+      "fix": "npm update path-to-regexp",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-005",
+      "severity": "P3",
+      "category": "architecture-violation",
+      "title": "Dashboard route missing Prometheus metrics",
+      "source": "quality-oracle",
+      "file": "Source/Backend/src/routes/dashboard.ts",
+      "recommendation": "Add dashboardRequestsCounter/histogram to metrics.ts; increment in each dashboard route handler",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-006",
+      "severity": "P3",
+      "category": "untested",
+      "title": "7 frontend source files with zero test coverage",
+      "source": "quality-oracle",
+      "files": ["Source/Frontend/src/hooks/useWorkItems.ts", "Source/Frontend/src/hooks/useDashboard.ts", "Source/Frontend/src/components/Layout.tsx", "Source/Frontend/src/components/PriorityBadge.tsx", "Source/Frontend/src/components/StatusBadge.tsx", "Source/Frontend/src/components/TypeBadge.tsx", "Source/Frontend/src/pages/DebugPortalPage.tsx"],
+      "recommendation": "Priority: test useWorkItems.ts and useDashboard.ts first (non-trivial state management)",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-007",
+      "severity": "P3",
+      "category": "spec-drift",
+      "title": "portal/Backend seed.ts missing (FR-dependency-seed ❌)",
+      "source": "quality-oracle",
+      "file": "portal/Backend/src/database/seed.ts (absent)",
+      "recommendation": "Create idempotent seed.ts that inserts 4 known dependency relationships on startup",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-P3-Express",
+      "severity": "P3",
+      "category": "outdated",
+      "title": "Express 4.x — 2 major versions behind (latest: 5.3.0)",
+      "source": "dependency-auditor",
+      "files": ["Source/Backend", "platform/orchestrator", "portal/Backend"],
+      "recommendation": "Plan Express 5.x upgrade — breaking middleware API changes require coordination",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-P3-React",
+      "severity": "P3",
+      "category": "outdated",
+      "title": "React 18.x — 1 major version behind (latest: 19.3.1)",
+      "source": "dependency-auditor",
+      "files": ["Source/Frontend", "portal/Frontend"],
+      "recommendation": "Plan React 19.x upgrade",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-P3-OTel",
+      "severity": "P3",
+      "category": "outdated",
+      "title": "OpenTelemetry exporter 0.47 → 0.303 (256 versions behind)",
+      "source": "dependency-auditor",
+      "file": "portal/Backend",
+      "recommendation": "Coordinated upgrade of all OTel packages; required to close DEP-004 prototype pollution chain",
+      "route_to": "TheFixer",
+      "status": "NEW",
+      "cross_ref": ["DEP-004"]
+    },
+    {
+      "id": "DEP-P3-UUID",
+      "severity": "P3",
+      "category": "outdated",
+      "title": "UUID 9.x → 14.x (5 major versions behind)",
+      "source": "dependency-auditor",
+      "file": "Source/Backend",
+      "recommendation": "npm update uuid to >=14.x (review API changes)",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p4_findings": [
+    {
+      "id": "QO-008",
+      "severity": "P4",
+      "category": "pattern-violation",
+      "title": "eslint-disable-next-line react-hooks/exhaustive-deps in production source",
+      "source": "quality-oracle",
+      "files": ["Source/Frontend/src/components/DependencyPicker.tsx:82", "Source/Frontend/src/hooks/useWorkItems.ts:63"],
+      "recommendation": "Audit each suppression — fix dependency array or add justification comment",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-009",
+      "severity": "P4",
+      "category": "pattern-violation",
+      "title": "Silenced search errors without logging in DependencyPicker",
+      "source": "quality-oracle",
+      "file": "Source/Frontend/src/components/DependencyPicker.tsx:56-58",
+      "recommendation": "Add logger.warn() before setting empty results so search failures are observable",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-P4-Supply",
+      "severity": "P4",
+      "category": "supply-chain",
+      "title": "High transitive dependency count — 1,807 total (portal/Backend: 578)",
+      "source": "dependency-auditor",
+      "file": "all modules",
+      "recommendation": "Set up weekly npm audit in CI + Dependabot for automated patch PRs",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "cross_references": [
+    {
+      "root_cause": "Unbounded request handling in Express",
+      "findings": ["DEP-006", "QO-003", "QO-004"],
+      "single_fix": "Update body-parser >=1.20.3 + create WorkItemService.ts",
+      "fix_impact": "Resolves 3 findings across 2 specialists"
+    },
+    {
+      "root_cause": "Severely outdated OpenTelemetry in portal/Backend",
+      "findings": ["DEP-004", "DEP-005"],
+      "single_fix": "Coordinated OpenTelemetry upgrade across all packages in portal/Backend",
+      "fix_impact": "Resolves 2 P1/P2 findings; also closes 45-256-version gap"
+    },
+    {
+      "root_cause": "Traceability enforcement blind to 7 plans",
+      "findings": ["QO-001", "QO-002"],
+      "single_fix": "Add --all-plans flag + adopt plan-scoped FR prefixes",
+      "fix_impact": "Resolves 2 P2 findings; gates all 124 requirements in CI"
+    },
+    {
+      "root_cause": "Frontend routing library outdated + open redirect",
+      "findings": ["DEP-007", "DEP-P3-ReactRouter"],
+      "single_fix": "npm update react-router-dom to >=6.23.3 or upgrade to v7",
+      "fix_impact": "Resolves CVE + closes major version gap in one operation"
+    }
+  ],
+  "report_path": "Teams/TheInspector/findings/audit-2026-12-18-D.html",
+  "prior_audit": null,
+  "next_target_grade": "C"
+}

@@ -1,0 +1,382 @@
+{
+  "audit_date": "2026-12-19",
+  "project": "dev-crew Source App",
+  "tech_stack": ["Node.js", "npm"],
+  "summary": {
+    "total_cves": 32,
+    "critical": 7,
+    "high": 13,
+    "moderate": 11,
+    "low": 1,
+    "total_dependencies": 538,
+    "direct_dependencies": 23,
+    "outdated_majors": 11
+  },
+  "critical_findings": [
+    {
+      "id": "DEP-001",
+      "package": "vite",
+      "version_current": "5.4.0",
+      "version_latest": "6.4.6",
+      "cve": "GHSA-p4f5-76q4-ffq7",
+      "severity": "P1",
+      "category": "Remote Code Execution",
+      "affected_versions": ">=4.0.0 <6.4.6",
+      "impact": "Network-exposed dev server permits arbitrary code execution",
+      "file": "Source/Frontend/package.json",
+      "fix": "npm update vite@6.4.6+",
+      "timeline": "Immediate (Day 1)"
+    },
+    {
+      "id": "DEP-002",
+      "package": "vitest",
+      "version_current": "2.0.5",
+      "version_latest": "5.1.2",
+      "cve": "GHSA-5xrq-8626-4rwp",
+      "severity": "P1",
+      "category": "Arbitrary File Read / RCE",
+      "affected_versions": "<3.2.6",
+      "impact": "Vitest UI server allows arbitrary file read and execution",
+      "cvss": 9.8,
+      "file": "Source/Frontend/package.json",
+      "fix": "npm update vitest@3.2.6+",
+      "timeline": "Immediate (Day 1)"
+    },
+    {
+      "id": "DEP-003",
+      "package": "tinypool",
+      "cve_ids": ["GHSA-5gmw-xhrv-c9v3", "GHSA-85c8-ppgw-ccpr"],
+      "severity": "P1",
+      "category": "Prototype Pollution / RCE",
+      "affected_versions": "<=2.1.1",
+      "impact": "Prototype pollution gadget allows code execution in worker process",
+      "file": "Source/Frontend/node_modules/vitest/node_modules/tinypool",
+      "fix": "npm update vitest@5.1.2+",
+      "timeline": "Immediate (Day 1)"
+    },
+    {
+      "id": "DEP-004",
+      "package": "protobufjs",
+      "version_current": "7.x (via @grpc/grpc-js)",
+      "version_latest": "7.5.5+",
+      "cve": "GHSA-xq3m-2v4x-88gg",
+      "severity": "P1",
+      "category": "Remote Code Execution",
+      "affected_versions": ">=7.0.0 <7.5.5",
+      "impact": "Code generation gadget in generated message code allows arbitrary code execution",
+      "cvss": 9.8,
+      "file": "platform/orchestrator/node_modules/protobufjs",
+      "fix": "npm update protobufjs@7.5.5+ or @grpc/grpc-js@1.14.5+",
+      "timeline": "Immediate (Day 1)"
+    },
+    {
+      "id": "DEP-005",
+      "package": "proxy-addr",
+      "version_current": "1.1.0 - 2.0.7",
+      "version_latest": "2.0.8+",
+      "cve": "GHSA-jqcg-44mw-7w3h",
+      "severity": "P1",
+      "category": "IP Spoofing / Access Control Bypass",
+      "affected_versions": ">=1.1.0 <2.0.8",
+      "impact": "IPv4-mapped IPv6 addresses bypass IP-based access controls",
+      "cvss": 9.1,
+      "file": "platform/orchestrator/node_modules/proxy-addr",
+      "fix": "npm update express@4.21.0+",
+      "timeline": "Immediate (Day 1)"
+    }
+  ],
+  "high_severity_findings": [
+    {
+      "id": "DEP-006",
+      "package": "react-router-dom",
+      "version_current": "6.26.0",
+      "version_latest": "7.18.8",
+      "cves": ["GHSA-2j2x-hqr9-3h42", "GHSA-wrjc-x8rr-h8h6", "GHSA-337j-9hxr-rhxg", "GHSA-7m2v-44vx-v55w", "GHSA-jjmj-jmhj-qwj2", "GHSA-x8j4-g9rr-8j87"],
+      "severity": "P2",
+      "category": "Open Redirect / ReDoS",
+      "affected_versions": ">=6.0.0 <7.18.3",
+      "impact": "Multiple open redirect bypasses and polynomial-time ReDoS in route matching",
+      "file": "Source/Frontend/package.json",
+      "fix": "npm update react-router-dom@7.18.3+",
+      "breaking_changes": true,
+      "timeline": "Week 1"
+    },
+    {
+      "id": "DEP-007",
+      "package": "browserslist",
+      "cves": ["GHSA-c83g-rgw3-j3cx", "GHSA-73wf-gq98-2v4g"],
+      "severity": "P2",
+      "category": "Memory Exhaustion / DoS",
+      "affected_versions": "<=4.28.6",
+      "impact": "Unbounded cache causes Out-of-Memory DoS",
+      "cvss": 7.5,
+      "file": "Source/Frontend/node_modules/browserslist",
+      "fix": "npm update browserslist@4.28.7+ or vite@6.4.6+",
+      "timeline": "Week 1"
+    },
+    {
+      "id": "DEP-008",
+      "package": "postcss",
+      "cves": ["GHSA-6g55-p6wh-862q", "GHSA-r28c-9q8g-f849", "GHSA-fxqj-rqcc-2cmp", "GHSA-qx2v-qp2m-jg93"],
+      "severity": "P2",
+      "category": "Path Traversal / File Read",
+      "affected_versions": "<=8.5.22",
+      "impact": "Arbitrary file read via sourceMappingURL, path traversal to .map files",
+      "cvss": 7.5,
+      "file": "Source/Frontend/node_modules/postcss",
+      "fix": "npm update postcss@8.5.23+ or vite@6.4.6+",
+      "timeline": "Week 1"
+    },
+    {
+      "id": "DEP-009",
+      "package": "form-data",
+      "affected_versions": ">=4.0.0 <4.0.6",
+      "severity": "P2",
+      "category": "CRLF Injection",
+      "cvss": 7.5,
+      "file": "platform/orchestrator/node_modules/form-data",
+      "fix": "npm update form-data@4.0.6+",
+      "timeline": "Week 1"
+    },
+    {
+      "id": "DEP-010",
+      "package": "nanoid",
+      "cves": ["GHSA-28wg-ghj8-5hjv", "GHSA-2v37-7h3g-55p8", "GHSA-xwg4-73v4-xw9w"],
+      "severity": "P2",
+      "category": "Infinite Loop / Integer Overflow",
+      "affected_versions": "<=3.3.17",
+      "impact": "DoS via infinite loops with certain input conditions",
+      "cvss": 7.4,
+      "file": "Source/Frontend/node_modules/nanoid",
+      "fix": "npm update vite@6.4.6+",
+      "timeline": "Week 1"
+    },
+    {
+      "id": "DEP-011",
+      "package": "body-parser",
+      "cve": "GHSA-27r3-jxmh-p828",
+      "severity": "P2",
+      "category": "Denial of Service",
+      "affected_versions": "<1.20.9",
+      "impact": "DoS via trailing bytes in compressed requests",
+      "cvss": 7.5,
+      "file": "platform/orchestrator/node_modules/body-parser",
+      "fix": "npm update express@4.21.0+",
+      "timeline": "Week 1"
+    },
+    {
+      "id": "DEP-012",
+      "package": "source-map-js",
+      "cve": "GHSA-68fv-2mgg-jv7q",
+      "severity": "P2",
+      "category": "Event-Loop DoS",
+      "affected_versions": ">=1.0.0 <1.2.2",
+      "impact": "Event-loop DoS via malformed source map offsets",
+      "cvss": 7.5,
+      "file": "Source/Frontend/node_modules/source-map-js",
+      "fix": "npm update source-map-js@1.2.2+",
+      "timeline": "Week 1"
+    },
+    {
+      "id": "DEP-013",
+      "package": "ws",
+      "cves": ["GHSA-96hv-2xvq-fx4p", "GHSA-37g9-w4hg-h9qr", "GHSA-58qx-3vcg-4xpx"],
+      "severity": "P2",
+      "category": "Memory Exhaustion / Info Disclosure",
+      "affected_versions": "8.0.0 - 8.22.2",
+      "impact": "Memory DoS via fragmented messages, unbounded pong responses",
+      "cvss": 7.5,
+      "file": "platform/orchestrator/node_modules/ws",
+      "fix": "npm update ws@8.23.0+",
+      "timeline": "Week 1"
+    },
+    {
+      "id": "DEP-014",
+      "package": "@grpc/grpc-js",
+      "cves": ["GHSA-5375-pq7m-f5r2", "GHSA-99f4-grh7-6pcq", "GHSA-m9gg-hp2v-232j"],
+      "severity": "P2",
+      "category": "Denial of Service / Access Control",
+      "affected_versions": ">=1.14.0 <1.14.5",
+      "impact": "Server crashes via malformed/compressed gRPC, certificate auth bypass",
+      "cvss": 7.5,
+      "file": "platform/orchestrator/node_modules/@grpc/grpc-js",
+      "fix": "npm update @grpc/grpc-js@1.14.5+",
+      "timeline": "Week 1"
+    },
+    {
+      "id": "DEP-015",
+      "package": "path-to-regexp",
+      "cve": "GHSA-37ch-88jc-xwx2",
+      "severity": "P2",
+      "category": "Regular Expression DoS",
+      "affected_versions": "<0.1.13",
+      "impact": "ReDoS with multiple route parameters",
+      "cvss": 7.5,
+      "file": "platform/orchestrator/node_modules/path-to-regexp",
+      "fix": "npm update express@4.21.0+",
+      "timeline": "Week 1"
+    }
+  ],
+  "moderate_severity_findings": 11,
+  "outdated_majors": [
+    {
+      "package": "vite",
+      "current": "5.4.0",
+      "latest": "8.4.4",
+      "majors_behind": 3,
+      "risk": "CRITICAL — multiple RCE patches"
+    },
+    {
+      "package": "vitest",
+      "current": "2.0.5",
+      "latest": "5.1.2",
+      "majors_behind": 3,
+      "risk": "CRITICAL — RCE and file access patches"
+    },
+    {
+      "package": "uuid",
+      "current": "9.0.0",
+      "latest": "14.0.3",
+      "majors_behind": 5,
+      "risk": "Multiple CVEs fixed (bounds check, etc.)"
+    },
+    {
+      "package": "pino",
+      "current": "8.17.0",
+      "latest": "10.4.0",
+      "majors_behind": 2,
+      "risk": "Missing 2 major security patches"
+    },
+    {
+      "package": "react-router-dom",
+      "current": "6.26.0",
+      "latest": "7.18.8",
+      "majors_behind": 1,
+      "risk": "Multiple security fixes + ReDoS patch"
+    },
+    {
+      "package": "react",
+      "current": "18.3.1",
+      "latest": "19.3.1",
+      "majors_behind": 1,
+      "risk": "Performance improvements, some breaking changes"
+    },
+    {
+      "package": "react-dom",
+      "current": "18.3.1",
+      "latest": "19.3.1",
+      "majors_behind": 1,
+      "risk": "Keep in sync with React"
+    },
+    {
+      "package": "express",
+      "current": "4.18.2",
+      "latest": "5.3.0",
+      "majors_behind": 1,
+      "risk": "No security regressions in 4.x; v5.x has API changes"
+    },
+    {
+      "package": "dockerode",
+      "current": "4.0.4",
+      "latest": "5.0.1",
+      "majors_behind": 1,
+      "risk": "Missing dependency fixes"
+    },
+    {
+      "package": "multer",
+      "current": "1.4.5-lts.1",
+      "latest": "2.5.0",
+      "majors_behind": 1,
+      "risk": "LTS track; v2 available but breaking"
+    }
+  ],
+  "dependency_tree": {
+    "Source/Backend": {
+      "direct": 4,
+      "total": 230,
+      "risk": "Moderate"
+    },
+    "Source/Frontend": {
+      "direct": 3,
+      "total": 230,
+      "risk": "Moderate-High (dev tools with network exposure)"
+    },
+    "platform/orchestrator": {
+      "direct": 3,
+      "total": 155,
+      "risk": "HIGH (privileged Docker orchestration)"
+    },
+    "Source/E2E": {
+      "direct": 2,
+      "total": 75,
+      "risk": "Low"
+    }
+  },
+  "supply_chain_risk": {
+    "network_exposed_dev_tools": "🔴 HIGH (vite dev server, vitest UI)",
+    "privileged_orchestration": "🔴 HIGH (dockerode, gRPC exposure)",
+    "transitive_dependencies": "🟡 MODERATE (538 total)",
+    "post_install_scripts": "🟢 LOW (none detected)",
+    "abandoned_packages": "🟢 LOW (none detected)",
+    "known_exploited_cves": "🔴 HIGH (7 critical + 3 moderate)"
+  },
+  "remediation_plan": {
+    "immediate": {
+      "timeline": "Day 1",
+      "tasks": [
+        "Upgrade vite to 6.4.6+",
+        "Upgrade vitest to 5.1.2+",
+        "Upgrade express to 4.21.0+ (covers proxy-addr)",
+        "Upgrade protobufjs to 7.5.5+ or @grpc/grpc-js to 1.14.5+",
+        "Restrict vite dev server to localhost only",
+        "Disable vitest --ui in CI/team environments"
+      ]
+    },
+    "short_term": {
+      "timeline": "Week 1",
+      "tasks": [
+        "Upgrade react-router-dom to 7.18.3+ and test navigation",
+        "Upgrade remaining P2 CVE packages",
+        "Run full test suite",
+        "Manual smoke testing"
+      ]
+    },
+    "medium_term": {
+      "timeline": "Month 1",
+      "tasks": [
+        "Plan React 18→19 upgrade",
+        "Review license compliance (run license-checker)",
+        "Evaluate Vite 5→8 upgrade (performance review)",
+        "Add npm audit to CI/CD pipeline"
+      ]
+    }
+  },
+  "verification_steps": [
+    "npm audit in each directory",
+    "npm test --workspaces",
+    "Manual app startup and navigation",
+    "Vite dev server localhost binding verification",
+    "Docker orchestration functional test",
+    "Security port scanning"
+  ],
+  "audit_tools": {
+    "npm_audit": {
+      "installed": true,
+      "output_format": "json"
+    },
+    "npm_outdated": {
+      "installed": true,
+      "output_format": "json"
+    },
+    "license_checker": {
+      "installed": false,
+      "note": "Recommend installation for CI policy enforcement"
+    }
+  },
+  "escalation_notes": [
+    "No application-level security findings (not in scope for dependency auditor)",
+    "All critical CVEs are infrastructure/supply-chain (dev tooling + orchestration)",
+    "If exploited by malicious code, escalate to TheGuardians"
+  ],
+  "next_audit": "2027-01-19 (quarterly baseline)"
+}

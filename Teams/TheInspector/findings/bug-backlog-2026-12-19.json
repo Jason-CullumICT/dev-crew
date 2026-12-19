@@ -1,0 +1,420 @@
+{
+  "audit_id": "inspector-2026-12-19",
+  "audit_date": "2026-12-19",
+  "branch": "audit/inspector-2026-12-19-201d5f",
+  "grade": "D",
+  "generated_by": "TheInspector Team Leader",
+  "summary": {
+    "p1_total": 5,
+    "p2_total": 12,
+    "p3_total": 13,
+    "p4_total": 0,
+    "spec_coverage_pct": 96,
+    "escalations_to_guardians": 2,
+    "fixes_to_fixer": 15,
+    "first_audit": true
+  },
+  "escalations": [
+    {
+      "id": "DEP-004",
+      "severity": "P1",
+      "trigger": "injection",
+      "category": "Remote Code Execution / Code Injection",
+      "title": "Protobufjs Arbitrary Code Execution in Orchestrator",
+      "package": "protobufjs <=7.5.4 (via @grpc/grpc-js)",
+      "file": "platform/orchestrator",
+      "cve": "GHSA-xq3m-2v4x-88gg",
+      "cvss": 9.8,
+      "impact": "Code generation gadget in generated protobuf message code allows arbitrary code execution. Orchestrator runs privileged Docker operations — full system compromise possible.",
+      "fix": "npm update @grpc/grpc-js@1.14.5+ (which pins safe protobufjs)",
+      "escalate_to": "TheGuardians",
+      "escalation_reason": "Matches 'injection' security trigger; orchestrator executes privileged Docker operations"
+    },
+    {
+      "id": "DEP-005",
+      "severity": "P1",
+      "trigger": "auth bypass / missing access control",
+      "category": "IP Spoofing / Access Control Bypass",
+      "title": "Proxy-Addr IPv6-Mapped IPv4 Access Control Bypass in Orchestrator",
+      "package": "proxy-addr 1.1.0–2.0.7 (via express)",
+      "file": "platform/orchestrator",
+      "cve": "GHSA-jqcg-44mw-7w3h",
+      "cvss": 9.1,
+      "impact": "IPv4-mapped IPv6 addresses (e.g. ::ffff:127.0.0.1) bypass IP-based access controls. If orchestrator exposes admin endpoints with IP restrictions, attackers can forge requests to appear as localhost.",
+      "fix": "npm update express@4.21.0+ (pins proxy-addr@2.0.8+)",
+      "escalate_to": "TheGuardians",
+      "escalation_reason": "Matches 'auth bypass' and 'missing access control' security triggers"
+    }
+  ],
+  "p1_findings": [
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "category": "Remote Code Execution",
+      "title": "Vite Network-Exposed Dev Server RCE",
+      "package": "vite ~5.4.0",
+      "file": "Source/Frontend/package.json",
+      "cve": "GHSA-p4f5-76q4-ffq7",
+      "impact": "Attacker on same network can execute arbitrary code with dev server process privileges. Entry point: port 5173.",
+      "fix": "cd Source/Frontend && npm update vite@6.4.6+",
+      "timeline": "Immediate (Day 1)",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-002",
+      "severity": "P1",
+      "category": "Arbitrary File Read / RCE",
+      "title": "Vitest UI Server Arbitrary File Read and Code Execution",
+      "package": "vitest ~2.0.5",
+      "file": "Source/Frontend/package.json",
+      "cve": "GHSA-5xrq-8626-4rwp",
+      "cvss": 9.8,
+      "impact": "Vitest UI server exposes unauthenticated file read and execution. No auth required; any network peer can exploit.",
+      "fix": "cd Source/Frontend && npm update vitest@3.2.6+ (or 5.1.2+ to also fix DEP-003)",
+      "timeline": "Immediate (Day 1)",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-003",
+      "severity": "P1",
+      "category": "Prototype Pollution / RCE",
+      "title": "Tinypool Prototype Pollution → Code Execution in Test Workers",
+      "package": "tinypool <=2.1.1 (transitive via vitest)",
+      "file": "Source/Frontend/node_modules/vitest",
+      "cve_ids": ["GHSA-5gmw-xhrv-c9v3", "GHSA-85c8-ppgw-ccpr"],
+      "impact": "Worker pool options can be polluted to inject arbitrary code executed in worker process.",
+      "fix": "cd Source/Frontend && npm update vitest@5.1.2+ (pins tinypool@2.1.2+)",
+      "timeline": "Immediate (Day 1)",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-004",
+      "severity": "P1",
+      "category": "Remote Code Execution / Code Injection",
+      "title": "Protobufjs Arbitrary Code Execution in Orchestrator",
+      "package": "protobufjs <=7.5.4 (via @grpc/grpc-js)",
+      "file": "platform/orchestrator",
+      "cve": "GHSA-xq3m-2v4x-88gg",
+      "cvss": 9.8,
+      "impact": "Code injection via generated protobuf message code. Orchestrator runs privileged Docker operations.",
+      "fix": "cd platform/orchestrator && npm update @grpc/grpc-js@1.14.5+",
+      "timeline": "Immediate (Day 1)",
+      "route_to": "TheFixer",
+      "escalate_to": "TheGuardians",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-005",
+      "severity": "P1",
+      "category": "IP Spoofing / Access Control Bypass",
+      "title": "Proxy-Addr IPv6-Mapped IPv4 Access Control Bypass",
+      "package": "proxy-addr 1.1.0–2.0.7 (via express)",
+      "file": "platform/orchestrator",
+      "cve": "GHSA-jqcg-44mw-7w3h",
+      "cvss": 9.1,
+      "impact": "Attacker forges IPv6 representation of localhost to bypass IP-based access controls in orchestrator.",
+      "fix": "cd platform/orchestrator && npm update express@4.21.0+",
+      "timeline": "Immediate (Day 1)",
+      "route_to": "TheFixer",
+      "escalate_to": "TheGuardians",
+      "status": "NEW"
+    }
+  ],
+  "p2_findings": [
+    {
+      "id": "QO-001",
+      "severity": "P2",
+      "category": "architecture-violation",
+      "title": "Route handlers call store directly — bypasses service layer",
+      "files": [
+        "Source/Backend/src/routes/workItems.ts",
+        "Source/Backend/src/routes/workflow.ts",
+        "Source/Backend/src/routes/intake.ts"
+      ],
+      "detail": "CLAUDE.md rule violated: 'No direct DB calls from route handlers — use the service layer.' Affects CRUD in workItems, workflow, and intake routes.",
+      "recommendation": "Extract WorkItemService; route handlers call service; service calls store.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-002",
+      "severity": "P2",
+      "category": "correctness",
+      "title": "playwright.pipeline.config.ts references non-existent testDir and wrong baseURL",
+      "files": ["Source/E2E/playwright.pipeline.config.ts"],
+      "detail": "testDir points to a deleted cycle-run directory; baseURL hardcoded to localhost:5105 instead of 5173. E2E pipeline will fail immediately.",
+      "recommendation": "Reference stable testDir; use env var for baseURL; add Verifies: FR-TMP-003 comment.",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-006",
+      "severity": "P2",
+      "category": "CVE / ReDoS + Open Redirect",
+      "title": "React-Router Polynomial-Time ReDoS + Multiple Open Redirects",
+      "package": "react-router-dom 6.26.0",
+      "file": "Source/Frontend/package.json",
+      "cve": "GHSA-x8j4-g9rr-8j87 (ReDoS HIGH) + 5 open redirect CVEs",
+      "fix": "cd Source/Frontend && npm update react-router-dom@7.18.3+",
+      "note": "Major version bump — test for breaking changes",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-007",
+      "severity": "P2",
+      "category": "CVE / Memory DoS",
+      "title": "Browserslist Unbounded Cache → OOM Denial of Service",
+      "package": "browserslist <=4.28.6 (transitive)",
+      "file": "Source/Frontend",
+      "cve_ids": ["GHSA-c83g-rgw3-j3cx", "GHSA-73wf-gq98-2v4g"],
+      "cvss": 7.5,
+      "fix": "npm update browserslist@4.28.7+ or update vite@6.4.6+",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-008",
+      "severity": "P2",
+      "category": "CVE / Path Traversal / Info Disclosure",
+      "title": "PostCSS Path Traversal and Arbitrary File Read via sourceMappingURL",
+      "package": "postcss <=8.5.22 (transitive)",
+      "file": "Source/Frontend",
+      "cve_ids": ["GHSA-6g55-p6wh-862q", "GHSA-r28c-9q8g-f849"],
+      "cvss": 7.5,
+      "fix": "npm update postcss@8.5.23+ or update vite@6.4.6+",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-009",
+      "severity": "P2",
+      "category": "CVE / CRLF Injection",
+      "title": "Form-Data CRLF Injection → HTTP Header Injection",
+      "package": "form-data 4.0.0–4.0.5 (transitive)",
+      "file": "platform/orchestrator",
+      "cve": "GHSA-hmw2-7cc7-3qxx",
+      "cvss": 7.5,
+      "fix": "npm update form-data@4.0.6+",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-010",
+      "severity": "P2",
+      "category": "CVE / DoS / Crypto Bypass",
+      "title": "Nanoid Infinite Loop + Integer Overflow (3 CVEs)",
+      "package": "nanoid <=3.3.17 (transitive via vite)",
+      "file": "Source/Frontend",
+      "cve_ids": ["GHSA-28wg-ghj8-5hjv", "GHSA-2v37-7h3g-55p8", "GHSA-xwg4-73v4-xw9w"],
+      "cvss": 7.4,
+      "fix": "npm update nanoid@3.3.18+ or update vite@6.4.6+",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-011",
+      "severity": "P2",
+      "category": "CVE / DoS",
+      "title": "Body-Parser Crash on Compressed Request with Trailing Bytes",
+      "package": "body-parser <=1.20.8 (transitive via express)",
+      "file": "platform/orchestrator",
+      "cve": "GHSA-27r3-jxmh-p828",
+      "cvss": 7.5,
+      "fix": "npm update express@4.21.0+ (includes body-parser@1.20.9+)",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-012",
+      "severity": "P2",
+      "category": "CVE / DoS",
+      "title": "Source-Map-JS Event-Loop Denial of Service",
+      "package": "source-map-js 1.0.0–1.2.1 (transitive)",
+      "file": "Source/Frontend",
+      "cve": "GHSA-68fv-2mgg-jv7q",
+      "cvss": 7.5,
+      "fix": "npm update source-map-js@1.2.2+",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-013",
+      "severity": "P2",
+      "category": "CVE / Memory DoS / Info Disclosure",
+      "title": "WebSocket Memory Exhaustion + Uninitialized Memory Disclosure (3 CVEs)",
+      "package": "ws 8.0.0–8.22.2 (transitive)",
+      "file": "platform/orchestrator",
+      "cve_ids": ["GHSA-96hv-2xvq-fx4p", "GHSA-37g9-w4hg-h9qr", "GHSA-58qx-3vcg-4xpx"],
+      "cvss": 7.5,
+      "fix": "npm update ws@8.23.0+",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-014",
+      "severity": "P2",
+      "category": "CVE / DoS",
+      "title": "gRPC Server Crash via Malformed or Compressed Requests",
+      "package": "@grpc/grpc-js 1.14.0–1.14.4",
+      "file": "platform/orchestrator",
+      "cve_ids": ["GHSA-5375-pq7m-f5r2", "GHSA-99f4-grh7-6pcq"],
+      "cvss": 7.5,
+      "fix": "npm update @grpc/grpc-js@1.14.5+",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-015",
+      "severity": "P2",
+      "category": "CVE / ReDoS",
+      "title": "Path-To-Regexp ReDoS via Multiple Route Parameters",
+      "package": "path-to-regexp <0.1.13 (transitive via express)",
+      "file": "platform/orchestrator",
+      "cve": "GHSA-37ch-88jc-xwx2",
+      "cvss": 7.5,
+      "fix": "npm update express@4.21.0+",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-003",
+      "severity": "P3",
+      "category": "spec-drift",
+      "title": "FR-TMP-008 implemented but no Verifies traceability comment",
+      "file": "platform/Dockerfile.worker",
+      "fix": "Add '# Verifies: FR-TMP-008' comment at relevant lines (32-40)",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-004",
+      "severity": "P3",
+      "category": "pattern-violation",
+      "title": "eslint-disable-next-line in DependencyPicker.tsx and useWorkItems.ts",
+      "files": [
+        "Source/Frontend/src/components/DependencyPicker.tsx:82",
+        "Source/Frontend/src/hooks/useWorkItems.ts:63"
+      ],
+      "fix": "Replace eslint-disable with proper useCallback/useMemo or add semantic comment, then remove suppression.",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-016",
+      "severity": "P3",
+      "category": "CVE / Info Disclosure",
+      "title": "@babel/core Arbitrary File Read via sourceMappingURL",
+      "cve": "GHSA-4x5r-pxfx-6jf8",
+      "cvss": 3.2,
+      "fix": "Update babel dependencies"
+    },
+    {
+      "id": "DEP-017",
+      "severity": "P3",
+      "category": "CVE / Open Redirect",
+      "title": "@remix-run/router Protocol-Relative URL Open Redirect",
+      "cve": "GHSA-2j2x-hqr9-3h42",
+      "fix": "Update react-router-dom to 7.18.3+"
+    },
+    {
+      "id": "DEP-018",
+      "severity": "P3",
+      "category": "CVE / Path Traversal",
+      "title": "@vitest/mocker Path Traversal via Redirect Mock",
+      "cve": "GHSA-82fw-gwwq-j7x9",
+      "cvss": 5.9,
+      "fix": "Update vitest to 4.1.11+"
+    },
+    {
+      "id": "DEP-019",
+      "severity": "P3",
+      "category": "CVE / Code Injection",
+      "title": "@vitest/mocker Code Injection via Manual Mock",
+      "cve": "GHSA-qxg6-89mg-rqv8",
+      "cvss": 4.7,
+      "fix": "Update vitest to 4.1.12+"
+    },
+    {
+      "id": "DEP-020",
+      "severity": "P3",
+      "category": "CVE / Data Corruption",
+      "title": "@protobufjs/utf8 Overlong UTF-8 Decoding",
+      "cve": "GHSA-q6x5-8v7m-xcrf",
+      "cvss": 5.3,
+      "fix": "Update protobufjs to 7.5.5+"
+    },
+    {
+      "id": "DEP-021",
+      "severity": "P3",
+      "category": "CVE / DoS",
+      "title": "baseline-browser-mapping Process Termination DoS",
+      "cve": "GHSA-w5vr-8v7q-w6rv",
+      "fix": "Update baseline-browser-mapping to 2.11.0+"
+    },
+    {
+      "id": "DEP-022",
+      "severity": "P3",
+      "category": "CVE / SSRF",
+      "title": "esbuild Dev Server Allows Arbitrary Requests",
+      "cve": "GHSA-67mh-4wv8-2f99",
+      "cvss": 5.3,
+      "fix": "Update vite to 8.4.4+"
+    },
+    {
+      "id": "DEP-023",
+      "severity": "P3",
+      "category": "CVE / Runtime Issues",
+      "title": "jest Snap File and Runtime CVEs via Transitive Dependencies",
+      "fix": "Update jest to 25+ or migrate to vitest"
+    },
+    {
+      "id": "DEP-024",
+      "severity": "P3",
+      "category": "CVE / DoS",
+      "title": "qs Multiple DoS Vectors via Parsing",
+      "cvss": 5.3,
+      "fix": "Update qs to 6.16.0+"
+    },
+    {
+      "id": "DEP-025",
+      "severity": "P3",
+      "category": "CVE / ReDoS",
+      "title": "semver ReDoS in Range Parsing",
+      "cve": "GHSA-rfgr-cjwv-66j6",
+      "cvss": 6.2,
+      "fix": "Update semver to 6.3.2+"
+    },
+    {
+      "id": "DEP-026",
+      "severity": "P3",
+      "category": "CVE / Bounds Check",
+      "title": "dockerode Missing Bounds Check in uuid Transitive Dependency",
+      "cvss": 7.5,
+      "fix": "Update dockerode to 5.0.1+"
+    }
+  ],
+  "cross_reference_map": [
+    {
+      "root_cause": "Frontend test tooling pinned to vulnerable vite/vitest 5.x/2.x",
+      "findings": ["DEP-001", "DEP-002", "DEP-003", "DEP-007", "DEP-008", "DEP-010", "DEP-012"],
+      "single_fix": "cd Source/Frontend && npm update vite@6.4.6+ vitest@5.1.2+ nanoid@3.3.18+ postcss@8.5.23+ source-map-js@1.2.2+ browserslist@4.28.7+",
+      "fix_impact": "Resolves 7 findings (3 P1, 4 P2)"
+    },
+    {
+      "root_cause": "Orchestrator express@4.18.x not updated — transitive DoS chain",
+      "findings": ["DEP-005", "DEP-009", "DEP-011", "DEP-015"],
+      "single_fix": "cd platform/orchestrator && npm update express@4.21.0+",
+      "fix_impact": "Resolves 4 findings (1 P1, 3 P2)"
+    },
+    {
+      "root_cause": "Orchestrator @grpc/grpc-js outdated — protobuf + gRPC crash chain",
+      "findings": ["DEP-004", "DEP-014"],
+      "single_fix": "cd platform/orchestrator && npm update @grpc/grpc-js@1.14.5+",
+      "fix_impact": "Resolves 2 findings (1 P1 escalated, 1 P2)"
+    }
+  ]
+}

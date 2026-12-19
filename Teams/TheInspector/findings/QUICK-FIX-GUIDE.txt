@@ -1,0 +1,121 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                     🔴 CRITICAL FIXES — DO THIS NOW 🔴                   ║
+║                                                                          ║
+║  7 Critical CVEs found. Apply these patches within 24 hours.             ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STEP 1: FRONTEND VITE + VITEST RCE (Vite Dev Server + Test Runner)      │
+└──────────────────────────────────────────────────────────────────────────┘
+
+cd Source/Frontend
+npm update vite@6.4.6+
+npm update vitest@5.1.2+
+npm update nanoid@3.3.18+
+npm test                        # Verify all tests pass
+
+✓ Fixes:
+  - Vite network-exposed RCE (GHSA-p4f5-76q4-ffq7)
+  - Vitest UI arbitrary file read (GHSA-5xrq-8626-4rwp)
+  - Tinypool prototype pollution RCE (GHSA-5gmw-xhrv-c9v3)
+  - Nanoid infinite loop DoS (3 CVEs)
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STEP 2: ORCHESTRATOR PROTOBUFJS + PROXY-ADDR (Privileged Docker Ops)    │
+└──────────────────────────────────────────────────────────────────────────┘
+
+cd platform/orchestrator
+npm update express@4.21.0+                      # Includes proxy-addr fix
+npm update @grpc/grpc-js@1.14.5+               # Includes protobufjs fix
+npm audit                                       # Confirm zero high/critical
+
+✓ Fixes:
+  - Proxy-addr IPv6-mapped IPv4 IP spoofing (GHSA-jqcg-44mw-7w3h)
+  - Protobufjs code injection RCE (GHSA-xq3m-2v4x-88gg)
+  - gRPC server crash DoS (2 CVEs)
+  - Body-parser trailing bytes DoS
+  - Path-to-regexp ReDoS
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STEP 3: VERIFY ALL SERVICES WORK                                         │
+└──────────────────────────────────────────────────────────────────────────┘
+
+npm test --workspaces                  # Run all tests
+npm run build --workspaces             # Rebuild all packages
+# Manual: Start each service and verify it runs
+
+✓ Verification:
+  - No test failures
+  - No build errors
+  - Services start successfully
+  - No startup error messages
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STEP 4: NETWORK ISOLATION (Temporary Mitigation)                         │
+└──────────────────────────────────────────────────────────────────────────┘
+
+✓ Vite Dev Server
+  - Ensure VITE_HOST=127.0.0.1 or vite.config.ts has server.host = '127.0.0.1'
+  - Test: npm run dev | grep "5173" (should show localhost, not 0.0.0.0)
+
+✓ Vitest UI
+  - Disable --ui flag in CI/CD scripts
+  - Remove from npm scripts if present
+  - Only use locally on trusted machine
+
+✓ Orchestrator
+  - Restrict gRPC port (9090?) to internal network only
+  - Add firewall rule: only allow Docker socket access
+
+═════════════════════════════════════════════════════════════════════════════
+
+🎯 Timeline: All steps above should take < 1 hour
+📋 Checklist: Mark off as you go
+✅ Confirm: npm audit reports zero high/critical after patches
+
+═════════════════════════════════════════════════════════════════════════════
+
+PHASE 2: HIGH-SEVERITY FIXES (Do This Week)
+─────────────────────────────────────────────
+
+cd Source/Frontend
+npm update react-router-dom@7.18.3+     # ReDoS + open redirect patches
+npm test                                 # Test navigation thoroughly
+npm audit                                # Confirm high/critical gone
+
+cd Source/Backend
+npm update pino@10.4.0+                 # Security patches
+npm test
+
+cd platform/orchestrator
+npm update ws@8.23.0+                   # WebSocket memory DoS fixes
+npm update qs@6.16.0+                   # Parser DoS fixes
+npm update semver@6.3.2+                # ReDoS fixes
+npm audit
+
+═════════════════════════════════════════════════════════════════════════════
+
+CRITICAL CVE SUMMARY
+────────────────────
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║ CVE-ID               │ Package      │ Risk              │ Fixed By         ║
+╠════════════════════════════════════════════════════════════════════════════╣
+║ GHSA-p4f5-76q4-ffq7  │ vite         │ Network RCE       │ npm update vite  ║
+║ GHSA-5xrq-8626-4rwp  │ vitest       │ File Read + RCE   │ npm update test  ║
+║ GHSA-5gmw-xhrv-c9v3  │ tinypool     │ Prototype Poll RCE│ npm update test  ║
+║ GHSA-xq3m-2v4x-88gg  │ protobufjs   │ Code Injection    │ npm update grpc  ║
+║ GHSA-jqcg-44mw-7w3h  │ proxy-addr   │ IP Spoofing       │ npm update exp   ║
+║ + 2 more critical CVEs (gRPC, body-parser issues)                         ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+═════════════════════════════════════════════════════════════════════════════
+
+QUESTIONS?
+──────────
+
+📄 Full report: Teams/TheInspector/findings/dependency-audit-2026-12-19.md
+📊 JSON data:   Teams/TheInspector/findings/dependency-audit-2026-12-19.json
+📚 Learnings:   Teams/TheInspector/learnings/dependency-auditor.md
+
+═════════════════════════════════════════════════════════════════════════════

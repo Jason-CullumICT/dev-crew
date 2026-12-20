@@ -1,0 +1,210 @@
+{
+  "audit_date": "2026-12-20",
+  "auditor": "dependency-auditor (Haiku 4.5)",
+  "status": "complete",
+  "overall_grade": "D",
+  "projects": {
+    "Source/Backend": {
+      "grade": "D",
+      "direct_dependencies": 9,
+      "transitive_dependencies": 412,
+      "vulnerabilities": {
+        "critical": 3,
+        "high": 5,
+        "moderate": 23,
+        "low": 1,
+        "total": 32
+      },
+      "risk_level": "HIGH"
+    },
+    "Source/Frontend": {
+      "grade": "D",
+      "direct_dependencies": 7,
+      "transitive_dependencies": 231,
+      "vulnerabilities": {
+        "critical": 3,
+        "high": 7,
+        "moderate": 7,
+        "low": 1,
+        "total": 18
+      },
+      "risk_level": "HIGH"
+    },
+    "Source/E2E": {
+      "grade": "A",
+      "direct_dependencies": 4,
+      "transitive_dependencies": 0,
+      "vulnerabilities": {
+        "critical": 0,
+        "high": 0,
+        "moderate": 0,
+        "low": 0,
+        "total": 0
+      },
+      "risk_level": "LOW"
+    }
+  },
+  "critical_vulnerabilities": [
+    {
+      "id": "DEP-001",
+      "package": "vite",
+      "type": "direct_dependency",
+      "severity": "CRITICAL",
+      "cve": "GHSA-p4f5-76q4-ffq7",
+      "title": "Network-exposed dev server RCE",
+      "current_version": "5.4.0",
+      "fixed_version": "6.4.6",
+      "affected_range": ">=4.0.0 <6.4.6",
+      "impact": "Arbitrary code execution during development",
+      "exploitable": true,
+      "escalation": "TheGuardians"
+    },
+    {
+      "id": "DEP-002",
+      "package": "vitest",
+      "type": "direct_dependency",
+      "severity": "CRITICAL",
+      "cve": "GHSA-5xrq-8626-4rwp",
+      "title": "UI server arbitrary file read and execution",
+      "current_version": "2.0.5",
+      "fixed_version": "3.2.6",
+      "affected_range": "<3.2.6",
+      "impact": "File exfiltration and test execution RCE",
+      "exploitable": true,
+      "escalation": "TheGuardians"
+    },
+    {
+      "id": "DEP-003",
+      "package": "tinypool",
+      "type": "transitive_dependency",
+      "severity": "CRITICAL",
+      "cves": ["GHSA-5gmw-xhrv-c9v3", "GHSA-85c8-ppgw-ccpr"],
+      "title": "Prototype pollution to RCE in worker threads",
+      "current_version": "<2.1.2",
+      "fixed_version": "2.1.2",
+      "impact": "Worker thread breakout via options injection",
+      "escalation": "TheGuardians"
+    },
+    {
+      "id": "DEP-004",
+      "package": "handlebars",
+      "type": "transitive_dependency",
+      "severity": "CRITICAL",
+      "cves": ["GHSA-2w6w-674q-4c4q", "GHSA-xhpv-hc6g-r9c6", "GHSA-3mfm-83xf-c92r", "GHSA-xjpj-3mr7-gcpf", "GHSA-8r5x-fm3f-whwj", "GHSA-p8wg-vrv2-v86f"],
+      "title": "AST type confusion JavaScript injection (6 chained CVEs)",
+      "current_version": "<=4.7.9",
+      "fixed_version": ">=4.7.10",
+      "impact": "Code injection during template compilation",
+      "escalation": "TheGuardians"
+    },
+    {
+      "id": "DEP-005",
+      "package": "proxy-addr",
+      "type": "transitive_dependency",
+      "severity": "CRITICAL",
+      "cve": "GHSA-jqcg-44mw-7w3h",
+      "title": "IPv4-mapped IPv6 spoofing enables IP trust bypass",
+      "current_version": "<2.0.8",
+      "fixed_version": "2.0.8",
+      "affected_range": ">=1.1.0 <2.0.8",
+      "impact": "Authentication/authorization bypass",
+      "exploitable": true,
+      "escalation": "TheGuardians"
+    },
+    {
+      "id": "DEP-006",
+      "package": "cross-spawn",
+      "type": "transitive_dependency",
+      "severity": "CRITICAL",
+      "cves": ["GHSA-ghv9-86vm-4v8m", "GHSA-m6qr-m48x-3xhh", "GHSA-w3gc-668g-rf8f"],
+      "title": "Windows batch file command injection RCE",
+      "current_version": ">=7.0.0 <7.1.1",
+      "fixed_version": "7.1.1",
+      "impact": "RCE via unescaped arguments on Windows",
+      "platform_specific": "Windows",
+      "escalation": "TheGuardians"
+    }
+  ],
+  "high_severity_vulnerabilities_summary": {
+    "count": 20,
+    "top_packages": [
+      "brace-expansion (5 CVEs - DoS)",
+      "browserslist (2 CVEs - memory + proto pollution)",
+      "js-yaml (3 CVEs - quadratic CPU DoS)",
+      "nanoid (3 CVEs - loop + overflow)",
+      "postcss (2 CVEs - path traversal)",
+      "ws (2 CVEs - memory exhaustion)",
+      "form-data, body-parser, react-router, source-map-js (1 each)"
+    ]
+  },
+  "moderate_severity_vulnerabilities": {
+    "count": 30,
+    "note": "Schedule patching in next sprint cycle"
+  },
+  "remediation_plan": {
+    "phase_1": {
+      "timeline": "TODAY",
+      "severity": "CRITICAL",
+      "tasks": [
+        "npm install vite@^6.4.6 (Backend: requires major version testing)",
+        "npm install vitest@^3.2.6 (Backend: breaking changes in v3)",
+        "npm install proxy-addr@^2.0.8 (Backend)",
+        "Full test suite regression testing"
+      ]
+    },
+    "phase_2": {
+      "timeline": "THIS WEEK",
+      "severity": "HIGH",
+      "tasks": [
+        "Patch brace-expansion → ^1.1.20",
+        "Patch browserslist → ^4.28.7",
+        "Patch form-data, nanoid, postcss, ws",
+        "Test on Windows if cross-spawn is used"
+      ]
+    },
+    "phase_3": {
+      "timeline": "NEXT SPRINT",
+      "severity": "MODERATE",
+      "tasks": [
+        "Patch @jest/core, @remix-run/router, @vitest/mocker",
+        "Re-run npm audit",
+        "Enable npm audit in CI/CD (fail on critical/high)"
+      ]
+    },
+    "phase_4": {
+      "timeline": "ONGOING",
+      "tasks": [
+        "Add npm audit to CI/CD pipeline",
+        "Set up Dependabot automation",
+        "Weekly scans + auto-patch PRs",
+        "Quarterly license reviews"
+      ]
+    }
+  },
+  "escalations": {
+    "TheGuardians": [
+      "DEP-001: Vite RCE",
+      "DEP-002: Vitest file read + RCE",
+      "DEP-004: Handlebars code injection",
+      "DEP-005: proxy-addr IP spoofing",
+      "DEP-006: cross-spawn Windows RCE"
+    ],
+    "TheFixer": [
+      "DEP-007 onwards: Medium-term DoS/ReDoS fixes"
+    ]
+  },
+  "metrics": {
+    "cves_critical": 10,
+    "cves_high": 20,
+    "cves_moderate": 30,
+    "cves_low": 2,
+    "cves_total": 62,
+    "direct_deps_vulnerable": 5,
+    "transitive_deps_vulnerable": 15,
+    "npm_projects_scanned": 3,
+    "projects_at_risk": 2,
+    "projects_clean": 1
+  },
+  "next_audit": "2027-01-20",
+  "audit_interval_days": 30
+}

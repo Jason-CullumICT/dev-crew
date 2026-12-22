@@ -1,0 +1,223 @@
+{
+  "audit_date": "2026-12-22",
+  "audit_id": "run-20261222-084752",
+  "branch": "audit/inspector-2026-12-22-9eecb0",
+  "grade": "D",
+  "synthesizer": "team-leader",
+  "summary": {
+    "p1_total": 9,
+    "p2_total": 19,
+    "p3_total": 17,
+    "p4_total": 2,
+    "spec_coverage_pct": 22,
+    "source_own_spec_coverage_pct": 89,
+    "specialists_run": ["quality-oracle", "dependency-auditor"],
+    "specialists_skipped": ["performance-profiler", "chaos-monkey"],
+    "skip_reason": "Services offline (backend:3001, frontend:5173 not reachable in CI)"
+  },
+  "escalations": [
+    {
+      "id": "ESC-001",
+      "source_finding": "DEP-001",
+      "package": "handlebars",
+      "cves": ["GHSA-8r5x-fm3f-whwj", "GHSA-p8wg-vrv2-v86f", "GHSA-2w6w-674q-4c4q"],
+      "type": "JavaScript Injection via AST Type Confusion → RCE",
+      "escalate_to": "TheGuardians",
+      "severity": "P1",
+      "trigger": "injection"
+    },
+    {
+      "id": "ESC-002",
+      "source_finding": "DEP-002",
+      "package": "vite",
+      "cves": ["GHSA-c24v-8rfc-w8vw"],
+      "type": "Development Server Remote Code Execution",
+      "escalate_to": "TheGuardians",
+      "severity": "P1",
+      "trigger": "injection"
+    },
+    {
+      "id": "ESC-003",
+      "source_finding": "DEP-003",
+      "package": "vitest",
+      "cves": ["GHSA-884y-93f2-w53c"],
+      "type": "Arbitrary File Read via UI Server",
+      "escalate_to": "TheGuardians",
+      "severity": "P1",
+      "trigger": "sensitive data exposed"
+    },
+    {
+      "id": "ESC-004",
+      "source_finding": "DEP-004",
+      "package": "tinypool",
+      "cves": ["GHSA-cr2h-qqhc-wh3v", "GHSA-wf7x-m9h4-m2v9"],
+      "type": "Prototype Pollution to RCE",
+      "escalate_to": "TheGuardians",
+      "severity": "P1",
+      "trigger": "injection"
+    },
+    {
+      "id": "ESC-005",
+      "source_finding": "DEP-005",
+      "package": "proxy-addr",
+      "cves": ["GHSA-jqcg-44mw-7w3h"],
+      "type": "IP Spoofing via IPv4-mapped IPv6 → Access Control Bypass",
+      "escalate_to": "TheGuardians",
+      "severity": "P1",
+      "trigger": "missing access control"
+    },
+    {
+      "id": "ESC-006",
+      "source_finding": "DEP-006",
+      "package": "protobufjs",
+      "cves": ["GHSA-4f9q-cgpw-6h37"],
+      "type": "Arbitrary Code Execution via Deserialization",
+      "escalate_to": "TheGuardians",
+      "severity": "P1",
+      "trigger": "injection"
+    }
+  ],
+  "backlog": [
+    {
+      "id": "QO-001",
+      "severity": "P1",
+      "category": "tool-misconfiguration",
+      "title": "Traceability Enforcer silently misses 90% of specifications",
+      "file": "tools/traceability-enforcer.py",
+      "line": "49-57",
+      "status": "NEW",
+      "escalate_to": "TheFixer",
+      "description": "Enforcer auto-detects most-recently-modified requirements.md in Plans/, ignoring Specifications/*.md. Reports false green on 86 untraced requirements. All pipeline agents are affected.",
+      "recommendation": "Update CLAUDE.md gate to `python3 tools/traceability-enforcer.py --plan self-judging-workflow` or extend enforcer to scan all Specifications/*.md"
+    },
+    {
+      "id": "QO-002",
+      "severity": "P1",
+      "category": "spec-drift",
+      "title": "dev-workflow-platform.md: 76 FRs (FR-001–FR-069+) untraced in Source/",
+      "file": "Specifications/dev-workflow-platform.md",
+      "line": null,
+      "status": "NEW",
+      "escalate_to": "TheFixer",
+      "description": "Entire platform spec has zero // Verifies: references. Source/ implements workflow-engine.md instead. Critical ambiguity in Specifications/ as domain truth.",
+      "recommendation": "Mark as Future spec or split Specifications/ into active/ and planned/ subdirs"
+    },
+    {
+      "id": "QO-003",
+      "severity": "P1",
+      "category": "spec-drift",
+      "title": "tiered-merge-pipeline.md: 10 FR-TMP-* untraced in Source/ or E2E/",
+      "file": "Specifications/tiered-merge-pipeline.md",
+      "line": null,
+      "status": "NEW",
+      "escalate_to": "TheFixer",
+      "description": "FR-TMP-001 through FR-TMP-010 have no Verifies references. Implementation likely in platform/ which enforcer never scans.",
+      "recommendation": "Extend enforcer to scan platform/, or annotate spec with implementation location"
+    },
+    {
+      "id": "QO-004",
+      "severity": "P2",
+      "category": "architecture-violation",
+      "title": "Direct store imports in 3 route handlers (bypasses service layer)",
+      "file": "Source/Backend/src/routes/",
+      "affected_files": [
+        "Source/Backend/src/routes/workflow.ts:15",
+        "Source/Backend/src/routes/workItems.ts:12",
+        "Source/Backend/src/routes/intake.ts:4"
+      ],
+      "status": "NEW",
+      "escalate_to": "TheFixer",
+      "description": "Three route files import workItemStore directly, violating CLAUDE.md 'No direct DB calls from route handlers — use the service layer'. Business logic mixed with store access.",
+      "recommendation": "Extract store-touching logic into service functions; routes call services only"
+    },
+    {
+      "id": "QO-005",
+      "severity": "P2",
+      "category": "spec-drift",
+      "title": "3 dependency-linking FRs explicitly open and untested",
+      "file": "Plans/dependency-linking/requirements.md",
+      "line": null,
+      "status": "NEW",
+      "escalate_to": "TheFixer",
+      "description": "FR-dependency-api-types (unsafe `as any` cast), FR-dependency-seed (no seed.ts), FR-dependency-frontend-tests (no test files). Self-documented as missing in plan.",
+      "recommendation": "Dispatch to TheFixer; all S/M weight per plan"
+    },
+    {
+      "id": "QO-006",
+      "severity": "P3",
+      "category": "pattern-violation",
+      "title": "eslint-disable for react-hooks/exhaustive-deps in 2 frontend files",
+      "affected_files": [
+        "Source/Frontend/src/components/DependencyPicker.tsx:82",
+        "Source/Frontend/src/hooks/useWorkItems.ts:63"
+      ],
+      "status": "NEW",
+      "escalate_to": "TheFixer",
+      "description": "Inline suppression of react-hooks/exhaustive-deps without documented rationale. Risk of stale closure bugs.",
+      "recommendation": "Fix hook dependency arrays or add explicit rationale comments"
+    },
+    {
+      "id": "QO-007",
+      "severity": "P3",
+      "category": "spec-drift",
+      "title": "DebugPortalPage.tsx has non-standard Verifies comment (not an FR-XXX ID)",
+      "file": "Source/Frontend/src/pages/DebugPortalPage.tsx",
+      "line": 1,
+      "status": "NEW",
+      "escalate_to": "TheFixer",
+      "description": "Comment reads '// Verifies: dev-crew debug portal — embedded container-test viewer' — not an FR-XXX ID. Invisible to traceability enforcer.",
+      "recommendation": "Replace with proper FR-XXX traceability comment"
+    },
+    {
+      "id": "DEP-HIGH-001",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "title": "17 high-severity CVEs across Backend, Frontend, Orchestrator modules",
+      "affected_packages": ["brace-expansion", "browserslist", "ws", "parse5", "postcss", "react-router", "cross-spawn", "@grpc/grpc-js", "form-data", "body-parser", "nanoid", "path-to-regexp", "source-map-js"],
+      "status": "NEW",
+      "escalate_to": "TheFixer",
+      "description": "DoS via brace-expansion (5 vectors), path traversal in postcss, ReDoS in react-router, command injection in cross-spawn (Windows), certificate validation bypass in @grpc/grpc-js, CRLF injection in form-data.",
+      "recommendation": "Batch update affected packages; run full test suite post-update"
+    },
+    {
+      "id": "DEP-MOD-001",
+      "severity": "P3",
+      "category": "dependency-vulnerability",
+      "title": "15 moderate-severity CVEs across modules",
+      "status": "NEW",
+      "escalate_to": "TheFixer",
+      "description": "15 moderate CVEs across Backend (4), Frontend (7), Orchestrator (4). Details in dependency-audit-2026-12-22.md.",
+      "recommendation": "Address within 2 weeks; run SCA in CI to track"
+    },
+    {
+      "id": "DEP-LOW-001",
+      "severity": "P4",
+      "category": "dependency-vulnerability",
+      "title": "2 low-severity CVEs in Backend and Frontend",
+      "status": "NEW",
+      "escalate_to": "TheFixer",
+      "description": "2 low CVEs, low exploitability. Address in next dependency refresh cycle.",
+      "recommendation": "Address in quarterly dependency refresh"
+    }
+  ],
+  "cross_references": [
+    {
+      "root_cause": "Traceability tooling gap",
+      "affected_findings": ["QO-001", "QO-002", "QO-003"],
+      "single_fix": "Fix traceability-enforcer.py to scan all Specifications/*.md and platform/; update CLAUDE.md gate command",
+      "fix_impact": "Resolves all 3 P1 quality findings; enables accurate coverage metrics going forward"
+    },
+    {
+      "root_cause": "Missing service layer abstraction in route handlers",
+      "affected_findings": ["QO-004", "QO-005"],
+      "single_fix": "Extract store-touching logic into service functions; complete the service-layer pattern already partially used in workItems.ts",
+      "fix_impact": "Resolves P2 architecture violation; unblocks safe addition of dependency seed data"
+    },
+    {
+      "root_cause": "Outdated transitive dependencies (npm packages not refreshed)",
+      "affected_findings": ["DEP-001", "DEP-002", "DEP-003", "DEP-004", "DEP-005", "DEP-006", "DEP-HIGH-001", "DEP-MOD-001"],
+      "single_fix": "npm audit fix --force across all modules; pin critical packages to minimum safe versions",
+      "fix_impact": "Resolves all 6 P1 CVE findings and 17 P2 CVE findings (23 total findings reduced to 0)"
+    }
+  ]
+}

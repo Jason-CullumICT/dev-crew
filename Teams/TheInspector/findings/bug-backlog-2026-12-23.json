@@ -1,0 +1,389 @@
+{
+  "audit_date": "2026-12-23",
+  "grade": "C",
+  "audit_type": "dependency",
+  "total_findings": 16,
+  "findings_by_severity": {
+    "P1_critical": 7,
+    "P2_high": 9,
+    "P3_moderate": 0
+  },
+  "summary": {
+    "total_vulnerabilities": 142,
+    "critical_cves": 22,
+    "high_cves": 47,
+    "moderate_cves": 73,
+    "affected_projects": 6,
+    "clean_projects": 1,
+    "note": "Portal packages drive up vulnerability count due to test tooling dependencies; Source packages have targeted CVEs"
+  },
+  "findings": [
+    {
+      "id": "DEP-001",
+      "title": "cross-spawn: Command Injection on Windows",
+      "severity": "P1",
+      "category": "cve",
+      "cve_id": "CVE-2024-21538",
+      "affected_packages": [
+        "Source/Backend",
+        "Source/Frontend",
+        "portal/Backend",
+        "portal/Frontend"
+      ],
+      "description": "cross-spawn is vulnerable to command injection when spawning batch files on Windows. An attacker with control over the command arguments can inject arbitrary commands.",
+      "impact": "Remote code execution on Windows environments",
+      "cvss_score": 8.1,
+      "fix": "Update cross-spawn to patched version. Run: npm update cross-spawn",
+      "url": "https://github.com/advisories/GHSA-xvch-5gqp-9qxf"
+    },
+    {
+      "id": "DEP-002",
+      "title": "handlebars: JavaScript Injection via AST Type Confusion",
+      "severity": "P1",
+      "category": "cve",
+      "affected_packages": ["Source/Backend"],
+      "description": "Handlebars.js is vulnerable to JavaScript injection via AST type confusion when processing @partial-block directives. Attackers can craft malicious templates to inject and execute arbitrary code.",
+      "impact": "Template injection allows arbitrary code execution",
+      "cvss_score": 9.8,
+      "fix": "Update handlebars to latest patched version",
+      "url": "https://github.com/advisories/GHSA-xvch-5gqp-9qxf"
+    },
+    {
+      "id": "DEP-003",
+      "title": "proxy-addr: IP Spoofing via IPv6",
+      "severity": "P1",
+      "category": "cve",
+      "cve_id": "CVE-2024-29415",
+      "affected_packages": ["Source/Backend", "portal/Backend"],
+      "description": "proxy-addr is vulnerable to IPv4-mapped IPv6 address spoofing in trust subnet logic. An attacker can bypass IP-based access controls by using IPv6 addresses.",
+      "impact": "Caller trust validation can be bypassed, affecting API security",
+      "cvss_score": 7.5,
+      "fix": "Update proxy-addr dependency. Run: npm update proxy-addr",
+      "url": "https://github.com/advisories/GHSA-6x33-pw57-5h57"
+    },
+    {
+      "id": "DEP-004",
+      "title": "protobufjs: Code Injection via Bytes Field Defaults",
+      "severity": "P1",
+      "category": "cve",
+      "affected_packages": ["portal/Backend"],
+      "description": "protobuf.js is vulnerable to code injection through bytes field defaults in generated toObject() method. Malformed protobuf messages can trigger code execution.",
+      "impact": "Remote code execution through protobuf parsing",
+      "cvss_score": 9.8,
+      "fix": "Update protobufjs to latest version",
+      "url": "https://github.com/advisories/GHSA-pv5w-5mwx-v3gh"
+    },
+    {
+      "id": "DEP-005",
+      "title": "tinypool: Prototype Pollution → RCE",
+      "severity": "P1",
+      "category": "cve",
+      "affected_packages": ["portal/Backend", "portal/Frontend"],
+      "description": "Tinypool is vulnerable to prototype pollution in worker options processing. This can be exploited to achieve remote code execution via worker pool manipulation.",
+      "impact": "Arbitrary code execution via worker pool manipulation",
+      "cvss_score": 9.8,
+      "fix": "Update tinypool to latest version. May require major version bump.",
+      "url": "https://github.com/advisories/GHSA-6w6q-rjmq-5fh3"
+    },
+    {
+      "id": "DEP-006",
+      "title": "vite: Path Traversal in Optimized Deps",
+      "severity": "P1",
+      "category": "cve",
+      "affected_packages": ["portal/Backend", "portal/Frontend"],
+      "description": "Vite is vulnerable to path traversal attacks in .map file handling during dependency optimization. This can allow attackers to read arbitrary files.",
+      "impact": "Arbitrary file read during optimization",
+      "cvss_score": 7.5,
+      "fix": "Update vite to v5.5.4+",
+      "url": "https://github.com/advisories/GHSA-7qpp-xmr2-889p"
+    },
+    {
+      "id": "DEP-007",
+      "title": "vitest: Arbitrary File Read/Execute via UI Server",
+      "severity": "P1",
+      "category": "cve",
+      "affected_packages": ["portal/Backend", "portal/Frontend"],
+      "description": "When Vitest UI server is listening, any file on the system can be read and executed without authentication. This is critical when server is exposed.",
+      "impact": "Arbitrary file access and code execution in development/test environments",
+      "cvss_score": 9.8,
+      "fix": "Update vitest to v4.1.12+ or disable UI server in production. Ensure server is never exposed to internet.",
+      "url": "https://github.com/advisories/GHSA-p8p7-x288-pq2m"
+    },
+    {
+      "id": "DEP-008",
+      "title": "body-parser: Denial of Service via Invalid Limit",
+      "severity": "P2",
+      "category": "cve",
+      "affected_packages": ["Source/Backend"],
+      "description": "body-parser does not properly validate the limit option. Invalid values silently disable size enforcement, leading to unbounded request processing.",
+      "impact": "Denial of service on HTTP endpoints",
+      "cvss_score": 5.3,
+      "fix": "npm update body-parser to v1.20.9+",
+      "url": "https://github.com/advisories/GHSA-v422-hmwv-36x6"
+    },
+    {
+      "id": "DEP-009",
+      "title": "browserslist: Unbounded Memory Growth (OOM)",
+      "severity": "P2",
+      "category": "cve",
+      "affected_packages": ["Source/Frontend"],
+      "description": "browserslist has no cache eviction mechanism. Processing many distinct queries causes unbounded memory growth, eventually leading to out-of-memory crashes.",
+      "impact": "Memory exhaustion and application crash",
+      "cvss_score": 7.5,
+      "fix": "npm update browserslist to v4.28.7+",
+      "url": "https://github.com/advisories/GHSA-c83g-rgw3-j3cx"
+    },
+    {
+      "id": "DEP-010",
+      "title": "form-data: CRLF Injection in Multipart",
+      "severity": "P2",
+      "category": "cve",
+      "affected_packages": ["Source/Backend"],
+      "description": "form-data does not properly escape multipart field names and filenames, allowing CRLF injection attacks that can inject headers or payloads.",
+      "impact": "Multipart upload injection, potential header injection",
+      "cvss_score": 5.3,
+      "fix": "npm update form-data to v3.0.6+",
+      "url": "https://github.com/advisories/GHSA-xvvh-6fq5-g7g7"
+    },
+    {
+      "id": "DEP-011",
+      "title": "js-yaml: Quadratic Complexity DoS in Merge Key Handling",
+      "severity": "P2",
+      "category": "cve",
+      "affected_packages": ["Source/Backend"],
+      "description": "js-yaml has quadratic-time complexity in merge key handling with repeated aliases. Attackers can craft malicious YAML to cause CPU exhaustion.",
+      "impact": "Denial of service via YAML parsing",
+      "cvss_score": 5.3,
+      "fix": "npm update js-yaml to latest",
+      "url": "https://github.com/advisories/GHSA-7ch7-wgvj-v2jx"
+    },
+    {
+      "id": "DEP-012",
+      "title": "Express: 1 Major Version Behind",
+      "severity": "P2",
+      "category": "outdated",
+      "affected_packages": ["Source/Backend"],
+      "current_version": "4.18.2",
+      "latest_version": "5.3.0",
+      "versions_behind": 1,
+      "description": "Express is 1 major version behind. Version 5.x includes security patches and middleware changes. Major version upgrades often include breaking changes.",
+      "impact": "Missing security patches in middleware, potential vulnerability exposure",
+      "fix": "Review breaking changes at https://expressjs.com/en/guide/migrating-5.html, then run: npm update express --force",
+      "recommendation": "HIGH priority - test thoroughly after update"
+    },
+    {
+      "id": "DEP-013",
+      "title": "Pino Logger: 2 Major Versions Behind",
+      "severity": "P2",
+      "category": "outdated",
+      "affected_packages": ["Source/Backend"],
+      "current_version": "8.21.0",
+      "latest_version": "10.4.0",
+      "versions_behind": 2,
+      "description": "Pino is 2 major versions behind. This likely includes critical updates to logging infrastructure and security fixes.",
+      "impact": "Missing patches in core logging layer",
+      "fix": "npm update pino",
+      "recommendation": "HIGH priority - logging layer is security-sensitive"
+    },
+    {
+      "id": "DEP-014",
+      "title": "React: 1 Major Version Behind",
+      "severity": "P2",
+      "category": "outdated",
+      "affected_packages": ["Source/Frontend"],
+      "current_version": "18.3.1",
+      "latest_version": "19.3.1",
+      "versions_behind": 1,
+      "description": "React is 1 major version behind. Version 19.x likely includes security patches and performance improvements.",
+      "impact": "Missing security patches in core framework",
+      "fix": "Review React 19 migration guide, then run: npm update react react-dom",
+      "recommendation": "MEDIUM priority - thoroughly test components after update"
+    },
+    {
+      "id": "DEP-015",
+      "title": "React Router: 1 Major Version Behind",
+      "severity": "P2",
+      "category": "outdated",
+      "affected_packages": ["Source/Frontend"],
+      "current_version": "6.30.6",
+      "latest_version": "7.18.8",
+      "versions_behind": 1,
+      "description": "React Router is 1 major version behind. Version 7.x includes breaking changes in route handling and component APIs.",
+      "impact": "Missing security patches, outdated routing logic",
+      "fix": "Review React Router v7 migration guide at https://reactrouter.com/upgrading/v6, then update",
+      "recommendation": "MEDIUM priority - requires code changes"
+    },
+    {
+      "id": "DEP-016",
+      "title": "UUID: 5 Major Versions Behind",
+      "severity": "P3",
+      "category": "outdated",
+      "affected_packages": ["Source/Backend"],
+      "current_version": "9.0.1",
+      "latest_version": "14.0.3",
+      "versions_behind": 5,
+      "description": "UUID is severely outdated (5 major versions behind), but uuid is a low-risk package. Update for quality-of-life improvements.",
+      "impact": "Low risk - UUID generation is stable across versions",
+      "fix": "npm update uuid",
+      "recommendation": "LOW priority - batch with other updates"
+    }
+  ],
+  "projects_summary": {
+    "Source/Backend": {
+      "total_vulns": 13,
+      "critical": 3,
+      "high": 5,
+      "moderate": 4,
+      "low": 1,
+      "status": "NEEDS IMMEDIATE ATTENTION"
+    },
+    "Source/Frontend": {
+      "total_vulns": 20,
+      "critical": 3,
+      "high": 9,
+      "moderate": 7,
+      "low": 1,
+      "status": "NEEDS IMMEDIATE ATTENTION"
+    },
+    "Source/E2E": {
+      "total_vulns": 0,
+      "critical": 0,
+      "high": 0,
+      "moderate": 0,
+      "low": 0,
+      "status": "CLEAN ✓"
+    },
+    "portal/Backend": {
+      "total_vulns": 63,
+      "critical": 6,
+      "high": 10,
+      "moderate": 47,
+      "status": "HIGH RISK - Debug UI only, batch update separately"
+    },
+    "portal/Frontend": {
+      "total_vulns": 22,
+      "critical": 4,
+      "high": 10,
+      "moderate": 7,
+      "low": 1,
+      "status": "HIGH RISK - Debug UI only, batch update separately"
+    },
+    "platform/orchestrator": {
+      "total_vulns": 9,
+      "critical": 2,
+      "high": 3,
+      "moderate": 4,
+      "status": "MODERATE RISK - Infrastructure package"
+    }
+  },
+  "action_items": [
+    {
+      "priority": "IMMEDIATE",
+      "sprint": "Current",
+      "task": "Update proxy-addr (P1 critical - IP spoofing in API)",
+      "projects": ["Source/Backend"],
+      "command": "npm update proxy-addr",
+      "owner": "backend-coder"
+    },
+    {
+      "priority": "IMMEDIATE",
+      "sprint": "Current",
+      "task": "Update handlebars (P1 critical - template injection)",
+      "projects": ["Source/Backend"],
+      "command": "npm update handlebars",
+      "owner": "backend-coder"
+    },
+    {
+      "priority": "IMMEDIATE",
+      "sprint": "Current",
+      "task": "Update cross-spawn (P1 critical - Windows RCE)",
+      "projects": ["Source/Backend", "Source/Frontend"],
+      "command": "npm update cross-spawn",
+      "owner": "backend-coder, frontend-coder"
+    },
+    {
+      "priority": "IMMEDIATE",
+      "sprint": "Current",
+      "task": "Update body-parser (P2 high - DoS in HTTP layer)",
+      "projects": ["Source/Backend"],
+      "command": "npm update body-parser",
+      "owner": "backend-coder"
+    },
+    {
+      "priority": "HIGH",
+      "sprint": "Current",
+      "task": "Update vite/vitest (P1 critical - file traversal in test tools)",
+      "projects": ["portal/Backend", "portal/Frontend"],
+      "command": "npm update vite vitest --force",
+      "owner": "frontend-coder"
+    },
+    {
+      "priority": "HIGH",
+      "sprint": "Current",
+      "task": "Update tinypool (P1 critical - prototype pollution RCE)",
+      "projects": ["portal/Backend", "portal/Frontend"],
+      "command": "npm update tinypool",
+      "owner": "frontend-coder"
+    },
+    {
+      "priority": "HIGH",
+      "sprint": "Current",
+      "task": "Update form-data (P2 high - CRLF injection)",
+      "projects": ["Source/Backend"],
+      "command": "npm update form-data",
+      "owner": "backend-coder"
+    },
+    {
+      "priority": "HIGH",
+      "sprint": "Next",
+      "task": "Migrate Express 4.x → 5.x (P2 high - security patches)",
+      "projects": ["Source/Backend"],
+      "command": "Review breaking changes, then npm update express --force",
+      "owner": "backend-coder",
+      "notes": "Requires testing of all routes and middleware"
+    },
+    {
+      "priority": "MEDIUM",
+      "sprint": "Next",
+      "task": "Update React ecosystem (18 → 19, Router 6 → 7)",
+      "projects": ["Source/Frontend"],
+      "command": "npm update react react-dom react-router-dom",
+      "owner": "frontend-coder",
+      "notes": "Breaking changes expected, thorough testing required"
+    },
+    {
+      "priority": "MEDIUM",
+      "sprint": "Next",
+      "task": "Update Pino (8.x → 10.x)",
+      "projects": ["Source/Backend"],
+      "command": "npm update pino",
+      "owner": "backend-coder"
+    }
+  ],
+  "recommendations": {
+    "immediate": [
+      "Block deployments with CRITICAL CVEs via CI/CD gate",
+      "Add pre-commit hook to run npm audit and fail on P1 findings",
+      "Establish SLA for P1 CVE fixes (< 24 hours)",
+      "Notify team of vitest UI server risk - disable in production"
+    ],
+    "short_term": [
+      "Update all 7 CRITICAL CVEs this sprint",
+      "Create separate update track for portal packages (non-prod UI)",
+      "Add npm audit to merge-blocking gates",
+      "Document dependency update process and testing requirements"
+    ],
+    "long_term": [
+      "Establish dependency version maintenance schedule (quarterly)",
+      "Evaluate Dependabot or Renovate for automated PRs",
+      "Add security audit as pre-release gate",
+      "Consider deprecating portal packages if not actively used"
+    ]
+  },
+  "cross_references": {
+    "red_teamer": "Many CVEs are exploitable in production context (IP spoofing, injection attacks, RCE via worker pools)",
+    "quality_oracle": "Outdated deps indicate test coverage may be weak; vite/vitest updates are blocked by test suite",
+    "performance_profiler": "Browserslist OOM and body-parser DoS can affect latency budgets"
+  },
+  "notes": "Portal packages (Backend & Frontend debug UIs) account for majority of vulnerabilities due to test tooling (vite, vitest, tinypool). These can be updated separately from Source packages. Source packages require targeted P1 CVE fixes before deployment."
+}

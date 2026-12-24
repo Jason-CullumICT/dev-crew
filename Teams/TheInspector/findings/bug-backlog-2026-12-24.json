@@ -1,0 +1,320 @@
+{
+  "audit_date": "2026-12-24",
+  "audit_id": "run-20261224-084313",
+  "branch": "main",
+  "grade": "D",
+  "grade_rationale": "19 P1 findings (1 spec-drift + 18 critical CVEs) exceeds C threshold (max_p1: 2). Spec coverage 93% is strong. Grade capped at D by dependency vulnerability count. No exploitable auth bypass so F does not apply.",
+  "summary": {
+    "p1_total": 19,
+    "p2_total": 39,
+    "p3_total": 74,
+    "p4_total": 3,
+    "spec_coverage_pct": 93,
+    "escalations_to_guardians": 9,
+    "specialists_run": ["quality-oracle", "dependency-auditor"],
+    "specialists_skipped": ["performance-profiler", "chaos-monkey"],
+    "skip_reason": "Services offline — static analysis only"
+  },
+  "escalations": [
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "package": "cross-spawn",
+      "cve": "GHSA-ghv9-86vm-4v8m",
+      "title": "Command injection on Windows when spawning batch files",
+      "affected": ["Source/Backend", "portal/Backend", "portal/Frontend"],
+      "escalate_to": "TheGuardians",
+      "reason": "Windows command injection — assess CI/CD and production OS exposure",
+      "fix": "npm update cross-spawn"
+    },
+    {
+      "id": "DEP-002",
+      "severity": "P1",
+      "package": "handlebars",
+      "cve": "GHSA-3mfm-83xf-c92r",
+      "title": "JavaScript injection via AST Type Confusion in handlebars",
+      "affected": ["Source/Backend"],
+      "escalate_to": "TheGuardians",
+      "reason": "Template injection — determine if user-controlled input renders through handlebars",
+      "fix": "npm update handlebars to >= 4.7.8"
+    },
+    {
+      "id": "DEP-003",
+      "severity": "P1",
+      "package": "proxy-addr",
+      "cve": "GHSA-jqcg-44mw-7w3h",
+      "title": "IPv4-mapped IPv6 spoofing bypasses Express trust proxy security model",
+      "affected": ["Source/Backend", "portal/Backend"],
+      "escalate_to": "TheGuardians",
+      "reason": "Reverse proxy trust bypass — assess production network topology",
+      "fix": "npm update proxy-addr"
+    },
+    {
+      "id": "DEP-004",
+      "severity": "P1",
+      "package": "tinypool",
+      "cve": "GHSA-5gmw-xhrv-c9v3",
+      "title": "Prototype pollution in worker options leads to RCE",
+      "affected": ["Source/Frontend", "portal/Backend", "portal/Frontend"],
+      "escalate_to": "TheGuardians",
+      "reason": "RCE in development toolchain — assess test infrastructure exposure",
+      "fix": "npm update tinypool"
+    },
+    {
+      "id": "DEP-005",
+      "severity": "P1",
+      "package": "vite",
+      "cve": "GHSA-4w7w-66w2-5vf9",
+      "title": "Path traversal via .map file handling in optimized deps",
+      "affected": ["Source/Frontend", "portal/Backend", "portal/Frontend"],
+      "escalate_to": "TheGuardians",
+      "reason": "Dev server path traversal — assess network exposure of dev server",
+      "fix": "npm update vite"
+    },
+    {
+      "id": "DEP-006",
+      "severity": "P1",
+      "package": "vitest",
+      "cve": "GHSA-pending-vitest-ui",
+      "title": "Arbitrary file read/execute via Vitest UI server",
+      "affected": ["portal/Backend", "portal/Frontend"],
+      "escalate_to": "TheGuardians",
+      "reason": "RCE if Vitest UI server is network-exposed — assess port exposure",
+      "fix": "Update vitest; disable UI server in production builds"
+    },
+    {
+      "id": "DEP-007",
+      "severity": "P1",
+      "package": "protobufjs",
+      "cve": "GHSA-pending-protobufjs",
+      "title": "Code injection via bytes field defaults in generated toObject code",
+      "affected": ["portal/Backend"],
+      "escalate_to": "TheGuardians",
+      "reason": "Code injection — determine if untrusted protobuf messages are processed",
+      "fix": "Update protobufjs"
+    },
+    {
+      "id": "DEP-009",
+      "severity": "P2",
+      "package": "form-data",
+      "cve": "GHSA-pending-formdata",
+      "title": "CRLF injection in multipart field names/filenames",
+      "affected": ["Source/Backend", "portal/Backend"],
+      "escalate_to": "TheGuardians",
+      "reason": "CRLF injection — assess multipart upload attack surface",
+      "fix": "npm update form-data"
+    },
+    {
+      "id": "DEP-011",
+      "severity": "P2",
+      "package": "@remix-run/router",
+      "cve": "GHSA-2j2x-hqr9-3h42",
+      "title": "Protocol-relative URL open redirect via react-router-dom",
+      "affected": ["Source/Frontend"],
+      "escalate_to": "TheGuardians",
+      "reason": "Open redirect — assess attacker-controlled navigation paths",
+      "fix": "npm update react-router-dom to >= 6.26.1"
+    }
+  ],
+  "p1_findings": [
+    {
+      "id": "QO-001",
+      "severity": "P1",
+      "category": "spec-drift",
+      "source": "quality-oracle",
+      "title": "GET /api/search not wired — FR-dependency-search unimplemented",
+      "file": "Source/Backend/src/app.ts",
+      "detail": "FR-dependency-search requires GET /api/search?q= for DependencyPicker modal. Test file explicitly notes the route is not registered. No handler exists in Source/Backend/src/.",
+      "recommendation": "Create Source/Backend/src/routes/search.ts implementing GET /api/search?q= and register in app.ts. Add // Verifies: FR-dependency-search.",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "category": "dependency-cve",
+      "source": "dependency-auditor",
+      "title": "cross-spawn: Command injection on Windows (GHSA-ghv9-86vm-4v8m)",
+      "file": "Source/Backend/package.json, portal/Backend/package.json",
+      "detail": "Command injection when spawning batch files on Windows. Exploitability HIGH if running on Windows CI/CD or Windows Server.",
+      "recommendation": "npm update cross-spawn in all affected projects",
+      "route_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-002",
+      "severity": "P1",
+      "category": "dependency-cve",
+      "source": "dependency-auditor",
+      "title": "handlebars: JavaScript injection via AST confusion (GHSA-3mfm-83xf-c92r)",
+      "file": "Source/Backend/package.json",
+      "detail": "JavaScript injection via AST Type Confusion by tampering @partial-block. HIGH if templates render user-controlled input.",
+      "recommendation": "npm update handlebars to >= 4.7.8",
+      "route_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-003",
+      "severity": "P1",
+      "category": "dependency-cve",
+      "source": "dependency-auditor",
+      "title": "proxy-addr: IPv4-mapped IPv6 spoofing bypasses Express trust proxy (GHSA-jqcg-44mw-7w3h)",
+      "file": "Source/Backend/package.json, portal/Backend/package.json",
+      "detail": "IPv4-mapped IPv6 addresses bypass proxy trust validation. HIGH in production with reverse proxy.",
+      "recommendation": "npm update proxy-addr",
+      "route_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-004",
+      "severity": "P1",
+      "category": "dependency-cve",
+      "source": "dependency-auditor",
+      "title": "tinypool: Prototype pollution → RCE in test infrastructure (GHSA-5gmw-xhrv-c9v3)",
+      "file": "Source/Frontend/package.json, portal/Backend/package.json",
+      "detail": "Prototype pollution gadget in worker options leads to RCE. Used via vitest dev dependency.",
+      "recommendation": "npm update tinypool",
+      "route_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-005",
+      "severity": "P1",
+      "category": "dependency-cve",
+      "source": "dependency-auditor",
+      "title": "vite: Path traversal in optimized deps (GHSA-4w7w-66w2-5vf9)",
+      "file": "Source/Frontend/package.json",
+      "detail": "Path traversal via .map file handling. MEDIUM — requires crafted source map file.",
+      "recommendation": "npm update vite",
+      "route_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-006",
+      "severity": "P1",
+      "category": "dependency-cve",
+      "source": "dependency-auditor",
+      "title": "vitest: Arbitrary file read/execute via UI server",
+      "file": "portal/Backend/package.json, portal/Frontend/package.json",
+      "detail": "When Vitest UI server is listening, arbitrary files can be read and executed. HIGH if UI server is network-exposed.",
+      "recommendation": "Update vitest; disable UI server outside development",
+      "route_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-007",
+      "severity": "P1",
+      "category": "dependency-cve",
+      "source": "dependency-auditor",
+      "title": "protobufjs: Code injection via generated code",
+      "file": "portal/Backend/package.json",
+      "detail": "Code injection through bytes field defaults in generated toObject code. HIGH if processing untrusted protobuf messages.",
+      "recommendation": "Update protobufjs",
+      "route_to": "TheGuardians"
+    }
+  ],
+  "p2_findings": [
+    {
+      "id": "QO-002",
+      "severity": "P2",
+      "category": "spec-drift",
+      "source": "quality-oracle",
+      "title": "dependencyCheckDuration histogram missing — partial FR-dependency-metrics",
+      "file": "Source/Backend/src/metrics.ts:63",
+      "recommendation": "Add Histogram named dependency_check_duration_seconds and instrument hasUnresolvedBlockers/isReady calls",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-003",
+      "severity": "P2",
+      "category": "spec-drift",
+      "source": "quality-oracle",
+      "title": "FR-dependency-seed — no implementation in Source/",
+      "file": "Specifications/dev-workflow-platform.md:475",
+      "recommendation": "Confirm scope: add out-of-scope marker or create seed script. Route to requirements-reviewer.",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-008",
+      "severity": "P2",
+      "category": "dependency-cve",
+      "source": "dependency-auditor",
+      "title": "body-parser: DoS via invalid limit values and trailing bytes in compressed requests",
+      "file": "Source/Backend/package.json",
+      "recommendation": "npm update body-parser to >= 1.20.9",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-009",
+      "severity": "P2",
+      "category": "dependency-cve",
+      "source": "dependency-auditor",
+      "title": "form-data: CRLF injection in multipart field names",
+      "file": "Source/Backend/package.json",
+      "recommendation": "npm update form-data",
+      "route_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-010",
+      "severity": "P2",
+      "category": "dependency-cve",
+      "source": "dependency-auditor",
+      "title": "esbuild: Dev server CORS bypass — any website can send requests",
+      "file": "Source/Frontend/package.json",
+      "recommendation": "Update esbuild; never expose dev server to untrusted networks",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-011",
+      "severity": "P2",
+      "category": "dependency-cve",
+      "source": "dependency-auditor",
+      "title": "@remix-run/router: Protocol-relative URL open redirect (GHSA-2j2x-hqr9-3h42)",
+      "file": "Source/Frontend/package.json",
+      "recommendation": "npm update react-router-dom to >= 6.26.1",
+      "route_to": "TheGuardians"
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-004",
+      "severity": "P3",
+      "category": "pattern-violation",
+      "source": "quality-oracle",
+      "title": "eslint-disable in production source (2 occurrences)",
+      "file": "Source/Frontend/src/components/DependencyPicker.tsx:82",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-005",
+      "severity": "P3",
+      "category": "architecture-violation",
+      "source": "quality-oracle",
+      "title": "Silent .catch(() => {}) swallows JSON parse errors without explanatory comment",
+      "file": "Source/Frontend/src/api/client.ts:26",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-006",
+      "severity": "P3",
+      "category": "spec-drift",
+      "source": "quality-oracle",
+      "title": "DebugPortalPage uses non-FR-XXX traceability comment",
+      "file": "Source/Frontend/src/pages/DebugPortalPage.tsx:1",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-007",
+      "severity": "P3",
+      "category": "test-coverage",
+      "source": "quality-oracle",
+      "title": "Duplicate test files for WorkItemDetailPage and WorkItemListPage",
+      "file": "Source/Frontend/tests/",
+      "route_to": "TheFixer"
+    }
+  ],
+  "p4_findings": [
+    {
+      "id": "DEP-P4-001",
+      "severity": "P4",
+      "category": "dependency-cve",
+      "source": "dependency-auditor",
+      "title": "@babel/core: Arbitrary file read via sourceMappingURL comment (CVSS 3.2)",
+      "recommendation": "Update @babel/core",
+      "route_to": "TheFixer"
+    }
+  ]
+}

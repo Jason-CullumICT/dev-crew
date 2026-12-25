@@ -1,0 +1,368 @@
+{
+  "meta": {
+    "audit_id": "run-20261225-085911",
+    "audit_date": "2026-12-25",
+    "branch": "audit/inspector-2026-12-25-eceb2f",
+    "grade": "D",
+    "synthesized_by": "team_leader",
+    "specialists": ["quality-oracle", "dependency-auditor"],
+    "dynamic_specialists_skipped": ["performance-profiler", "chaos-monkey"],
+    "dynamic_skip_reason": "Services offline (backend: http://localhost:3001, frontend: http://localhost:5173 not reachable)"
+  },
+  "summary": {
+    "p1_total": 4,
+    "p2_total": 13,
+    "p3_total": 7,
+    "p4_total": 0,
+    "total_findings": 24,
+    "spec_coverage_pct": 83,
+    "new_findings": 24,
+    "fixed_findings": 0,
+    "regressed_findings": 0,
+    "still_open_findings": 0,
+    "first_audit": true
+  },
+  "p1_findings": [
+    {
+      "id": "QO-001",
+      "severity": "P1",
+      "category": "spec-drift",
+      "title": "Traceability enforcer does not scan portal/ — CI gate gives false pass on primary app",
+      "specialist": "quality-oracle",
+      "file": "tools/traceability-enforcer.py:70",
+      "exploit_scenario": "Developer merges code with missing FR traceability; enforcer silently passes because portal/ is not scanned. Spec drift accumulates undetected.",
+      "impact": "Spec-to-code traceability guarantee is broken for the main application. 34 FRs appear missing on CI even though they are implemented.",
+      "recommendation": "Extend enforcer to accept --scan-dirs; add portal/ to the scan list; update inspector.config.yml source.dirs to include portal/.",
+      "status": "NEW",
+      "escalation": null,
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "cross-spawn command injection — Windows CI/CD pipeline exploitation",
+      "specialist": "dependency-auditor",
+      "cve": "GHSA-ghv9-86vm-4v8m",
+      "cvss": 8.1,
+      "file": "Source/Backend/package.json",
+      "package": "cross-spawn 7.0.0 - 7.1.0",
+      "exploit_scenario": "Attacker with write access to build scripts injects commands via crafted batch file arguments on Windows CI runners. Full command execution in build context.",
+      "impact": "Remote code execution on Windows CI/CD nodes. Full build environment compromise.",
+      "fix": "npm install cross-spawn@7.1.1+ in Source/Backend",
+      "status": "NEW",
+      "escalation": null,
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-002",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "Handlebars JavaScript injection (10 CVEs, CVSS 9.8) — arbitrary code execution",
+      "specialist": "dependency-auditor",
+      "cve": "GHSA-2w6w-674q-4c4q",
+      "cvss": 9.8,
+      "file": "Source/Backend/package.json",
+      "package": "handlebars <=4.7.9",
+      "exploit_scenario": "Attacker controls template input (via user-supplied data passed to handlebars template processing). Multiple paths: AST type confusion, property access bypass, prototype pollution — all lead to arbitrary JavaScript execution in server context.",
+      "impact": "Full server-side code execution. Data exfiltration, privilege escalation, persistent backdoor.",
+      "fix": "npm install handlebars@4.7.10+ in Source/Backend",
+      "status": "NEW",
+      "escalation": "ESCALATE → TheGuardians",
+      "route_to": "TheGuardians"
+    },
+    {
+      "id": "DEP-003",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "proxy-addr IPv4-mapped IPv6 spoofing — auth bypass in no-auth app (CVSS 9.1)",
+      "specialist": "dependency-auditor",
+      "cve": "GHSA-jqcg-44mw-7w3h",
+      "cvss": 9.1,
+      "file": "Source/Backend/package.json",
+      "package": "proxy-addr 1.1.0 - 2.0.7",
+      "exploit_scenario": "Attacker crafts IPv4-mapped IPv6 address (e.g. ::ffff:192.168.1.1) to bypass IP-based subnet trust checks. With no authentication layer (confirmed by inspector.config.yml), all work-item access control relies on trust subnet logic — this bypass defeats it entirely.",
+      "impact": "Complete bypass of IP-based access control. Attacker can read, modify, delete any work item by spoofing a trusted IP.",
+      "fix": "npm install proxy-addr@2.0.8+ in Source/Backend",
+      "status": "NEW",
+      "escalation": "ESCALATE → TheGuardians",
+      "route_to": "TheGuardians"
+    }
+  ],
+  "p2_findings": [
+    {
+      "id": "QO-002",
+      "severity": "P2",
+      "category": "spec-drift",
+      "title": "FR-dependency-* traceability IDs in portal don't match spec (15/16 untraced)",
+      "specialist": "quality-oracle",
+      "file": "portal/Backend/src/services/dependencyService.ts",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-003",
+      "severity": "P2",
+      "category": "architecture-violation",
+      "title": "Direct DB calls in teamDispatches.ts route handler — service layer bypassed",
+      "specialist": "quality-oracle",
+      "file": "portal/Backend/src/routes/teamDispatches.ts:37,41,72",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-004",
+      "severity": "P2",
+      "category": "untested",
+      "title": "votingService, dependencyService, teamDispatches have zero test coverage",
+      "specialist": "quality-oracle",
+      "file": "portal/Backend/src/services/votingService.ts",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-005",
+      "severity": "P2",
+      "category": "test-coverage",
+      "title": "Duplicate test files for WorkItemDetailPage and WorkItemListPage",
+      "specialist": "quality-oracle",
+      "file": "Source/Frontend/tests/WorkItemDetailPage.test.tsx",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-004",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "title": "form-data CRLF injection via unescaped multipart field names",
+      "specialist": "dependency-auditor",
+      "cve": "GHSA-hmw2-7cc7-3qxx",
+      "package": "form-data 4.0.0 - 4.0.5",
+      "fix": "npm install form-data@4.0.6+",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-005",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "title": "brace-expansion DoS via exponential-time expansion (7 CVEs)",
+      "specialist": "dependency-auditor",
+      "cve": "GHSA-f886-m6hf-6m8v",
+      "cves_count": 7,
+      "package": "brace-expansion <=1.1.20",
+      "fix": "npm install brace-expansion@1.1.21+",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-006",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "title": "browserslist memory exhaustion (OOM) via unbounded cache growth",
+      "specialist": "dependency-auditor",
+      "cve": "GHSA-c83g-rgw3-j3cx",
+      "cves_count": 2,
+      "package": "browserslist <=4.28.6",
+      "fix": "npm install browserslist@4.28.7+",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-007",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "title": "body-parser DoS via silent limit bypass and trailing byte injection",
+      "specialist": "dependency-auditor",
+      "cve": "GHSA-v422-hmwv-36x6",
+      "cves_count": 2,
+      "package": "body-parser <=1.20.8",
+      "fix": "npm install body-parser@1.20.9+",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-008",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "title": "js-yaml quadratic CPU consumption via merge-key chains",
+      "specialist": "dependency-auditor",
+      "cve": "GHSA-h67p-54hq-rp68",
+      "cves_count": 4,
+      "package": "js-yaml <=3.15.1",
+      "fix": "npm install js-yaml@4.1.0+",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-009",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "title": "nanoid integer overflow and infinite generator loops",
+      "specialist": "dependency-auditor",
+      "cve": "GHSA-28wg-ghj8-5hjv",
+      "cves_count": 3,
+      "package": "nanoid <=3.3.17",
+      "fix": "npm install nanoid@3.3.18+",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-010",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "title": "postcss .map file disclosure and XSS via unescaped </style>",
+      "specialist": "dependency-auditor",
+      "cve": "GHSA-qx2v-qp2m-jg93",
+      "cves_count": 4,
+      "package": "postcss <=8.5.22",
+      "fix": "npm install postcss@8.5.23+",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-011",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "title": "parse5 DoS via incorrect low-surrogate pairing in HTML parsing",
+      "specialist": "dependency-auditor",
+      "cve": "GHSA-wp8c-jm64-5g84",
+      "package": "parse5 7.0.0 - 8.1.0",
+      "fix": "npm install parse5@8.1.1+",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-012",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "title": "@grpc/grpc-js server crash, auth bypass, and error message leakage",
+      "specialist": "dependency-auditor",
+      "cve": "GHSA-5375-pq7m-f5r2",
+      "cves_count": 4,
+      "package": "@grpc/grpc-js 1.14.0 - 1.14.4",
+      "fix": "npm install @grpc/grpc-js@1.14.5+",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-006",
+      "severity": "P3",
+      "category": "spec-drift",
+      "title": "FR-TMP-008 untraced in platform/Dockerfile.worker",
+      "specialist": "quality-oracle",
+      "file": "platform/Dockerfile.worker:39-40",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-007",
+      "severity": "P3",
+      "category": "untested",
+      "title": "TeamsPage (406 lines) has no test file and no spec linkage",
+      "specialist": "quality-oracle",
+      "file": "portal/Frontend/src/pages/TeamsPage.tsx",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-008",
+      "severity": "P3",
+      "category": "pattern-violation",
+      "title": "eslint-disable-next-line suppresses react-hooks/exhaustive-deps in 2 production files",
+      "specialist": "quality-oracle",
+      "file": "Source/Frontend/src/components/DependencyPicker.tsx:82",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-009",
+      "severity": "P3",
+      "category": "spec-drift",
+      "title": "playwright.pipeline.config.ts committed with zero traceability comments",
+      "specialist": "quality-oracle",
+      "file": "Source/E2E/playwright.pipeline.config.ts",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-010",
+      "severity": "P3",
+      "category": "pattern-violation",
+      "title": "cycleService.ts (526 lines) and featureRequestService.ts (506 lines) exceed 500-line threshold",
+      "specialist": "quality-oracle",
+      "file": "portal/Backend/src/services/cycleService.ts",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-P3-001",
+      "severity": "P3",
+      "category": "dependency-maintenance",
+      "title": "Source/Frontend packages severely outdated: Vite 3+, vitest 3+, jsdom 7+ major versions behind",
+      "specialist": "dependency-auditor",
+      "packages": ["Vite 5.4.21→8.4.6", "vitest 2.1.9→5.1.2", "jsdom 24.1.3→31.3.0", "React 18→19", "TypeScript 5→7"],
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-P3-002",
+      "severity": "P3",
+      "category": "dependency-maintenance",
+      "title": "semver appears 5+ times across monorepo — npm deduplication failure",
+      "specialist": "dependency-auditor",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    }
+  ],
+  "escalations": [
+    {
+      "id": "ESC-001",
+      "source_finding": "DEP-002",
+      "escalate_to": "TheGuardians",
+      "reason": "Handlebars JavaScript injection (CVSS 9.8) — arbitrary code execution via template processing. Requires security-focused exploit analysis and hardening review.",
+      "urgency": "Before next deployment"
+    },
+    {
+      "id": "ESC-002",
+      "source_finding": "DEP-003",
+      "escalate_to": "TheGuardians",
+      "reason": "proxy-addr IP spoofing (CVSS 9.1) — auth bypass in a no-authentication application. All work-item access control relies on trust subnet logic that this vulnerability defeats.",
+      "urgency": "Before next deployment"
+    }
+  ],
+  "cross_references": [
+    {
+      "root_cause": "Outdated Source/Backend npm dependencies",
+      "findings": ["DEP-001", "DEP-002", "DEP-003", "DEP-004", "DEP-005", "DEP-007", "DEP-008"],
+      "single_fix": "cd Source/Backend && npm audit fix --force",
+      "fix_impact": "Resolves 7 findings across P1 and P2"
+    },
+    {
+      "root_cause": "Traceability enforcer not configured for full project scope",
+      "findings": ["QO-001", "QO-002"],
+      "single_fix": "Extend tools/traceability-enforcer.py --scan-dirs to include portal/; reconcile FR-dependency-* IDs",
+      "fix_impact": "Resolves 2 P1/P2 spec-drift findings; unblocks CI gate for primary app"
+    },
+    {
+      "root_cause": "Missing test coverage policy enforcement",
+      "findings": ["QO-004", "QO-005", "QO-007"],
+      "single_fix": "Create missing test files; establish and enforce test coverage threshold in CI",
+      "fix_impact": "Resolves 3 P2/P3 findings across portal/ and Source/"
+    },
+    {
+      "root_cause": "Request-layer access control weaknesses",
+      "findings": ["DEP-003", "QO-003"],
+      "single_fix": "Fix proxy-addr version + extract DB calls from teamDispatches into service layer",
+      "fix_impact": "Closes auth bypass vector and architecture violation in request handling chain"
+    }
+  ],
+  "timeline": {
+    "audit_date": "2026-12-25",
+    "p1_deadline": "2026-12-27",
+    "p2_deadline": "2027-01-01",
+    "follow_up_audit": "2026-12-31"
+  }
+}

@@ -1,0 +1,348 @@
+{
+  "audit": {
+    "date": "2026-12-26",
+    "run_id": "run-20261226-083452",
+    "branch": "audit/inspector-2026-12-26-557f4b",
+    "grade": "D",
+    "specialists_run": ["quality-oracle", "dependency-auditor"],
+    "specialists_static_only": ["performance-profiler", "chaos-monkey"],
+    "prior_audit": null,
+    "first_audit": true
+  },
+  "summary": {
+    "p1_total": 11,
+    "p2_total": 27,
+    "p3_total": 3,
+    "p4_total": 1,
+    "escalations_total": 4,
+    "spec_coverage_pct": 15.2,
+    "total_cves": 59,
+    "critical_cves": 9,
+    "high_cves": 25
+  },
+  "escalations": [
+    {
+      "id": "DEP-001",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "escalation_target": "TheGuardians",
+      "trigger": "injection",
+      "title": "Vitest UI Server Arbitrary File Read & Code Execution",
+      "cvss": 9.8,
+      "cves": ["GHSA-5xrq-8626-4rwp", "GHSA-82fw-gwwq-j7x9", "GHSA-qxg6-89mg-rqv8"],
+      "files": ["Source/Frontend/package.json"],
+      "description": "Attackers who can reach the Vitest UI server can read and execute arbitrary files. Includes path traversal and unauthenticated mock registration for code injection.",
+      "fix": "npm install vitest@^5.1.2",
+      "in_production": false,
+      "exploit_difficulty": "low"
+    },
+    {
+      "id": "DEP-002",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "escalation_target": "TheGuardians",
+      "trigger": "injection",
+      "title": "Vite Development Server Remote Code Execution",
+      "cvss": 9.8,
+      "cves": ["GHSA-p4f5-76q4-ffq7"],
+      "files": ["Source/Frontend/package.json"],
+      "description": "Network-exposed Vite dev server permits remote code execution without authentication.",
+      "fix": "npm install vite@^6.4.6",
+      "in_production": false,
+      "exploit_difficulty": "low"
+    },
+    {
+      "id": "DEP-004",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "escalation_target": "TheGuardians",
+      "trigger": "injection",
+      "title": "Protobufjs Arbitrary Code Execution via Field Defaults",
+      "cvss": 9.8,
+      "cves": ["GHSA-xq3m-2v4x-88gg", "GHSA-66ff-xgx4-vchm"],
+      "files": ["platform/orchestrator/package.json"],
+      "description": "Multiple code injection vulnerabilities in protobufjs including arbitrary code execution via field defaults and prototype pollution. Used via @grpc/grpc-js transitive dependency.",
+      "fix": "npm install protobufjs@^7.6.6",
+      "in_production": true,
+      "exploit_difficulty": "medium"
+    },
+    {
+      "id": "DEP-005",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "escalation_target": "TheGuardians",
+      "trigger": "auth bypass",
+      "title": "proxy-addr IPv4-mapped IPv6 IP Spoofing — Access Control Bypass",
+      "cvss": 9.1,
+      "cves": ["GHSA-jqcg-44mw-7w3h"],
+      "files": ["platform/orchestrator/package.json"],
+      "description": "IPv4-mapped IPv6 addresses bypass proxy-addr subnet trust filtering, allowing attackers to spoof their IP address and bypass IP-based access controls.",
+      "fix": "npm install proxy-addr@^2.0.8",
+      "in_production": true,
+      "exploit_difficulty": "medium"
+    }
+  ],
+  "p1_findings": [
+    {
+      "id": "QO-001",
+      "source": "quality-oracle",
+      "severity": "P1",
+      "category": "architecture-violation",
+      "title": "Routes call store directly — service layer bypassed",
+      "files": [
+        "Source/Backend/src/routes/workItems.ts",
+        "Source/Backend/src/routes/workflow.ts",
+        "Source/Backend/src/routes/intake.ts"
+      ],
+      "description": "Three route files call workItemStore methods directly in handlers, violating CLAUDE.md rule: no direct DB calls from route handlers. No WorkItemService exists.",
+      "recommendation": "Create Source/Backend/src/services/workItem.ts wrapping all workItemStore calls. Route handlers import only service functions.",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-002",
+      "source": "quality-oracle",
+      "severity": "P1",
+      "category": "spec-drift",
+      "title": "dev-workflow-platform.md FR-001–FR-069 entirely unimplemented (74 FRs)",
+      "files": ["Specifications/dev-workflow-platform.md"],
+      "description": "The primary spec document contains 74 FRs with zero traceability comments in source. The implementation covers only 13 FR-WF-NNN requirements from Plans/. CLAUDE.md states specs are source of truth.",
+      "recommendation": "Classify dev-workflow-platform.md as [PLANNED] or [ARCHIVED]. If active, all 74 FRs are P1 unimplemented requirements.",
+      "route": "requirements-reviewer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-001",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "critical-cve",
+      "escalation": "TheGuardians",
+      "title": "Vitest UI Server Arbitrary File Read & Code Execution (CVSS 9.8)",
+      "files": ["Source/Frontend/package.json"],
+      "cves": ["GHSA-5xrq-8626-4rwp", "GHSA-82fw-gwwq-j7x9", "GHSA-qxg6-89mg-rqv8"],
+      "recommendation": "npm install vitest@^5.1.2 (major version bump required)",
+      "route": "TheGuardians",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-002",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "critical-cve",
+      "escalation": "TheGuardians",
+      "title": "Vite Development Server Remote Code Execution (CVSS 9.8)",
+      "files": ["Source/Frontend/package.json"],
+      "cves": ["GHSA-p4f5-76q4-ffq7"],
+      "recommendation": "npm install vite@^6.4.6 (major version bump required)",
+      "route": "TheGuardians",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-003",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "critical-cve",
+      "title": "Browserslist Memory Exhaustion DoS (CVSS 7.5) — PRODUCTION",
+      "files": ["Source/Frontend/package.json", "portal/Frontend/package.json"],
+      "cves": ["GHSA-c83g-rgw3-j3cx", "GHSA-73wf-gq98-2v4g"],
+      "in_production": true,
+      "recommendation": "npm install browserslist@^4.28.7",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-004",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "critical-cve",
+      "escalation": "TheGuardians",
+      "title": "Protobufjs Arbitrary Code Execution (CVSS 9.8) — PRODUCTION",
+      "files": ["platform/orchestrator/package.json"],
+      "cves": ["GHSA-xq3m-2v4x-88gg", "GHSA-66ff-xgx4-vchm"],
+      "in_production": true,
+      "recommendation": "npm install protobufjs@^7.6.6",
+      "route": "TheGuardians",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-005",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "critical-cve",
+      "escalation": "TheGuardians",
+      "title": "proxy-addr IP Spoofing — Access Control Bypass (CVSS 9.1) — PRODUCTION",
+      "files": ["platform/orchestrator/package.json"],
+      "cves": ["GHSA-jqcg-44mw-7w3h"],
+      "in_production": true,
+      "recommendation": "npm install proxy-addr@^2.0.8",
+      "route": "TheGuardians",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-006",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "critical-cve",
+      "title": "cross-spawn Windows Command Injection",
+      "files": ["portal/Frontend/package.json"],
+      "cves": ["GHSA-ghv9-86vm-4v8m", "GHSA-m6qr-m48x-3xhh", "GHSA-w3gc-668g-rf8f"],
+      "in_production": false,
+      "recommendation": "npm install cross-spawn@^7.1.0",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-HIGH-01",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "high-cve",
+      "title": "body-parser ReDoS / Prototype Pollution (2 CVEs)",
+      "files": ["Source/Backend/package.json", "platform/orchestrator/package.json"],
+      "cves": ["GHSA-v422-hmwv-36x6", "GHSA-27r3-jxmh-p828"],
+      "recommendation": "npm install express@>=4.21.0",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-HIGH-02",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "high-cve",
+      "title": "ws WebSocket Memory Exhaustion DoS (3 CVEs)",
+      "files": ["Source/Frontend/package.json", "portal/Frontend/package.json"],
+      "cves": ["GHSA-96hv-2xvq-fx4p", "GHSA-37g9-w4hg-h9qr", "GHSA-58qx-3vcg-4xpx"],
+      "recommendation": "npm install ws@^8.23.0",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-HIGH-03",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "high-cve",
+      "title": "@grpc/grpc-js Server Crash / Certificate Validation Bypass (3 CVEs)",
+      "files": ["platform/orchestrator/package.json"],
+      "cves": ["GHSA-5375-pq7m-f5r2", "GHSA-99f4-grh7-6pcq", "GHSA-m9gg-hp2v-232j"],
+      "in_production": true,
+      "recommendation": "Upgrade @grpc/grpc-js to latest patched version",
+      "route": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p2_findings": [
+    {
+      "id": "QO-003",
+      "source": "quality-oracle",
+      "severity": "P2",
+      "category": "spec-drift",
+      "title": "Traceability enforcer never scans Specifications/ directory",
+      "files": ["tools/traceability-enforcer.py"],
+      "recommendation": "Add --specs flag to scan Specifications/*.md. Add CI step.",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-006",
+      "source": "quality-oracle",
+      "severity": "P2",
+      "category": "untested",
+      "title": "Custom hooks useDashboard / useWorkItems lack dedicated unit tests",
+      "files": ["Source/Frontend/src/hooks/useDashboard.ts", "Source/Frontend/src/hooks/useWorkItems.ts"],
+      "recommendation": "Add renderHook unit tests for both hooks.",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-MOD-01",
+      "source": "dependency-auditor",
+      "severity": "P2",
+      "category": "moderate-cve",
+      "title": "uuid Buffer Bounds Check Missing (major version bump to 14.x required)",
+      "files": ["Source/Backend/package.json"],
+      "cves": ["GHSA-w5hq-g745-h8pq"],
+      "recommendation": "Upgrade to uuid@^14.0.3 (major version bump — test thoroughly)",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-MOD-02",
+      "source": "dependency-auditor",
+      "severity": "P2",
+      "category": "moderate-cve",
+      "title": "semver ReDoS in range parsing (5+ transitive locations)",
+      "cves": ["GHSA-rfgr-cjwv-66j6"],
+      "recommendation": "Update all semver consumers to latest patched versions",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-MOD-03",
+      "source": "dependency-auditor",
+      "severity": "P2",
+      "category": "moderate-cve",
+      "title": "@opentelemetry/core Unbounded Memory Allocation via W3C Baggage",
+      "cves": ["GHSA-8988-4f7v-96qf"],
+      "recommendation": "Upgrade @opentelemetry/core to patched version",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DEP-HIGH-04-TO-25",
+      "source": "dependency-auditor",
+      "severity": "P2",
+      "category": "high-cve",
+      "title": "Remaining 22 high-severity CVEs across brace-expansion, qs, and other packages",
+      "recommendation": "See Teams/TheInspector/findings/dependency-audit-2026-12-26.md for full list",
+      "route": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-004",
+      "source": "quality-oracle",
+      "severity": "P3",
+      "category": "architecture-violation",
+      "title": "Duplicate logger abstraction (utils/logger + compatibility shim)",
+      "files": ["Source/Backend/src/logger.ts", "Source/Backend/src/utils/logger.ts"],
+      "recommendation": "Consolidate to utils/logger.ts; remove shim; update all imports.",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-005",
+      "source": "quality-oracle",
+      "severity": "P3",
+      "category": "pattern-violation",
+      "title": "ESLint exhaustive-deps suppressions in production source",
+      "files": ["Source/Frontend/src/hooks/useWorkItems.ts", "Source/Frontend/src/components/DependencyPicker.tsx"],
+      "recommendation": "Wrap values in useCallback/useMemo; remove eslint-disable comments.",
+      "route": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-007",
+      "source": "quality-oracle",
+      "severity": "P3",
+      "category": "untested",
+      "title": "api-client.test.ts only covers dependency API methods",
+      "files": ["Source/Frontend/tests/api-client.test.ts"],
+      "recommendation": "Add tests for core CRUD and workflow API methods.",
+      "route": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p4_findings": [
+    {
+      "id": "QO-008",
+      "source": "quality-oracle",
+      "severity": "P4",
+      "category": "untested",
+      "title": "DebugPortalPage has no tests",
+      "files": ["Source/Frontend/src/pages/DebugPortalPage.tsx"],
+      "recommendation": "Add minimal smoke test for iframe src attribute.",
+      "route": "TheFixer",
+      "status": "NEW"
+    }
+  ]
+}

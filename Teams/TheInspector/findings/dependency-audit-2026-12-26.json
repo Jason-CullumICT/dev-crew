@@ -1,0 +1,291 @@
+{
+  "audit": {
+    "date": "2026-12-26",
+    "auditor": "dependency-auditor",
+    "version": "1.0",
+    "scope": "dev-crew project"
+  },
+  "summary": {
+    "total_vulnerabilities": 59,
+    "critical": 9,
+    "high": 25,
+    "moderate": 23,
+    "low": 2,
+    "packages_scanned": 10,
+    "total_dependencies": {
+      "prod": 115,
+      "dev": 532,
+      "total": 647
+    },
+    "grade": "D",
+    "risk_level": "HIGH"
+  },
+  "critical_findings": [
+    {
+      "id": "DEP-001",
+      "title": "Vitest UI Server Arbitrary File Read & Execution",
+      "severity": "CRITICAL",
+      "package": "vitest",
+      "affected_version": "<=4.1.10",
+      "current_version": "2.0.5",
+      "cves": [
+        "GHSA-5xrq-8626-4rwp",
+        "GHSA-82fw-gwwq-j7x9",
+        "GHSA-qxg6-89mg-rqv8"
+      ],
+      "cwe": ["CWE-22", "CWE-862", "CWE-94", "CWE-116", "CWE-306"],
+      "cvss_score": 9.8,
+      "description": "When Vitest UI server is listening, attackers can read and execute arbitrary files. Includes path traversal via @vitest/mocker and code injection via unauthenticated manual mock registration.",
+      "files": ["Source/Frontend/package.json"],
+      "fix": "npm install vitest@^5.1.2",
+      "fix_requires_major_bump": true,
+      "exploit_difficulty": "low",
+      "in_production": false,
+      "notes": "Dev dependency only, but critical if dev server exposed to network"
+    },
+    {
+      "id": "DEP-002",
+      "title": "Vite Development Server Remote Code Execution",
+      "severity": "CRITICAL",
+      "package": "vite",
+      "affected_version": ">=4.0.0,<=6.4.5",
+      "current_version": "5.4.0",
+      "cves": ["GHSA-p4f5-76q4-ffq7"],
+      "cwe": ["CWE-116"],
+      "description": "Network-exposed development server permits remote code execution.",
+      "files": ["Source/Frontend/package.json"],
+      "fix": "npm install vite@^6.4.6",
+      "fix_requires_major_bump": true,
+      "exploit_difficulty": "low",
+      "in_production": false,
+      "notes": "Critical if dev server is exposed to network or untrusted network"
+    },
+    {
+      "id": "DEP-003",
+      "title": "Browserslist Memory Exhaustion DoS",
+      "severity": "CRITICAL",
+      "package": "browserslist",
+      "affected_version": "<=4.28.6",
+      "current_version": "unknown",
+      "cves": ["GHSA-c83g-rgw3-j3cx", "GHSA-73wf-gq98-2v4g"],
+      "cwe": ["CWE-770", "CWE-248", "CWE-1321"],
+      "cvss_score": 7.5,
+      "description": "Unbounded memory growth via distinct query results leading to OOM. Also vulnerable to prototype write via untrusted browserslist-stats.json.",
+      "files": ["Source/Frontend/package.json", "portal/Frontend/package.json"],
+      "fix": "npm install browserslist@^4.28.7",
+      "fix_requires_major_bump": false,
+      "exploit_difficulty": "medium",
+      "in_production": true,
+      "impact": "Application crash via memory exhaustion in production"
+    },
+    {
+      "id": "DEP-004",
+      "title": "Protobufjs Arbitrary Code Execution",
+      "severity": "CRITICAL",
+      "package": "protobufjs",
+      "affected_version": ">=7.0.0,<7.5.5",
+      "current_version": "unknown",
+      "cves": ["GHSA-xq3m-2v4x-88gg", "GHSA-66ff-xgx4-vchm"],
+      "cwe": ["CWE-94", "CWE-1321"],
+      "cvss_score": 9.8,
+      "description": "Multiple code injection vulnerabilities including arbitrary code execution via field defaults and prototype pollution.",
+      "files": ["platform/orchestrator/package.json"],
+      "fix": "npm install protobufjs@^7.6.6",
+      "fix_requires_major_bump": false,
+      "exploit_difficulty": "medium",
+      "in_production": true,
+      "notes": "Transitive dependency through @grpc/grpc-js; requires testing of gRPC integration"
+    },
+    {
+      "id": "DEP-005",
+      "title": "proxy-addr IPv4-mapped IPv6 IP Spoofing",
+      "severity": "CRITICAL",
+      "package": "proxy-addr",
+      "affected_version": ">=1.1.0,<2.0.8",
+      "current_version": "unknown",
+      "cves": ["GHSA-jqcg-44mw-7w3h"],
+      "cwe": ["CWE-290", "CWE-348", "CWE-697"],
+      "cvss_score": 9.1,
+      "description": "IPv4-mapped IPv6 addresses can be used to bypass trust subnet filtering, allowing attackers to spoof IP addresses.",
+      "files": ["platform/orchestrator/package.json"],
+      "fix": "npm install proxy-addr@^2.0.8",
+      "fix_requires_major_bump": false,
+      "exploit_difficulty": "medium",
+      "in_production": true,
+      "impact": "Bypass of IP-based access controls; potential unauthorized access"
+    },
+    {
+      "id": "DEP-006",
+      "title": "cross-spawn Windows Command Injection",
+      "severity": "CRITICAL",
+      "package": "cross-spawn",
+      "affected_version": ">=7.0.0,<7.1.1",
+      "current_version": "unknown",
+      "cves": [
+        "GHSA-ghv9-86vm-4v8m",
+        "GHSA-m6qr-m48x-3xhh",
+        "GHSA-w3gc-668g-rf8f"
+      ],
+      "cwe": ["CWE-78", "CWE-88"],
+      "description": "Command injection vulnerabilities on Windows when spawning batch files or via backslash escaping.",
+      "files": ["portal/Frontend/package.json"],
+      "fix": "npm install cross-spawn@^7.1.0",
+      "fix_requires_major_bump": false,
+      "exploit_difficulty": "low",
+      "in_production": false,
+      "notes": "Windows-specific threat; affects CI if Windows runners are used. Dev dependency used in build toolchain."
+    }
+  ],
+  "high_severity_issues": {
+    "count": 25,
+    "top_packages": [
+      {
+        "package": "body-parser",
+        "count": 2,
+        "cves": ["GHSA-v422-hmwv-36x6", "GHSA-27r3-jxmh-p828"],
+        "fix": "npm install express@>=4.21.0"
+      },
+      {
+        "package": "ws",
+        "count": 3,
+        "cves": ["GHSA-96hv-2xvq-fx4p", "GHSA-37g9-w4hg-h9qr", "GHSA-58qx-3vcg-4xpx"],
+        "description": "Memory exhaustion DoS from tiny fragments and unbounded automatic pong responses"
+      },
+      {
+        "package": "brace-expansion",
+        "count": 3,
+        "cves": ["GHSA-f886-m6hf-6m8v", "GHSA-3jxr-9vmj-r5cp", "GHSA-mh99-v99m-4gvg"],
+        "description": "DoS via zero-step sequences, exponential expansion, and unbounded length"
+      },
+      {
+        "package": "@grpc/grpc-js",
+        "count": 3,
+        "cves": ["GHSA-5375-pq7m-f5r2", "GHSA-99f4-grh7-6pcq", "GHSA-m9gg-hp2v-232j"],
+        "description": "Server crash on malformed requests, compressed message crash, certificate validation bypass"
+      },
+      {
+        "package": "qs",
+        "count": 5,
+        "cves": ["GHSA-q8mj-m7cp-5q26", "GHSA-x5fp-wj9c-mxmx", "GHSA-4mjr-xmp4-gh2g", "GHSA-6pq8-jhm2-2vcw"],
+        "description": "Multiple DoS via attacker-controlled input (array limits, toString, comma format)"
+      }
+    ]
+  },
+  "moderate_severity_issues": {
+    "count": 23,
+    "examples": [
+      {
+        "package": "uuid",
+        "current_version": "9.0.0",
+        "cves": ["GHSA-w5hq-g745-h8pq"],
+        "description": "Missing buffer bounds check in v3/v5/v6; requires major version bump to 14.0.3+"
+      },
+      {
+        "package": "semver",
+        "cves": ["GHSA-rfgr-cjwv-66j6"],
+        "description": "ReDoS via regular expression in range parsing; found in 5+ transitive locations"
+      },
+      {
+        "package": "@opentelemetry/core",
+        "cves": ["GHSA-8988-4f7v-96qf"],
+        "description": "Unbounded memory allocation in W3C Baggage propagation"
+      }
+    ]
+  },
+  "package_breakdown": {
+    "Source/Backend": {
+      "total_vulns": 13,
+      "critical": 0,
+      "high": 5,
+      "moderate": 4,
+      "low": 1,
+      "prod_deps": 102,
+      "dev_deps": 310,
+      "total_deps": 412
+    },
+    "Source/Frontend": {
+      "total_vulns": 20,
+      "critical": 3,
+      "high": 9,
+      "moderate": 7,
+      "low": 1,
+      "prod_deps": 9,
+      "dev_deps": 222,
+      "total_deps": 231
+    },
+    "Source/E2E": {
+      "total_vulns": 0,
+      "critical": 0,
+      "high": 0,
+      "moderate": 0,
+      "low": 0,
+      "prod_deps": 4,
+      "dev_deps": 0,
+      "total_deps": 4
+    },
+    "platform/orchestrator": {
+      "total_vulns": 20,
+      "critical": 3,
+      "high": 8,
+      "moderate": 9,
+      "low": 0,
+      "status": "critical gRPC + OpenTelemetry chain vulnerabilities"
+    },
+    "portal/Backend": {
+      "total_vulns": 20,
+      "critical": 0,
+      "high": 8,
+      "moderate": 12,
+      "status": "inherits orchestrator vulnerabilities"
+    },
+    "portal/Frontend": {
+      "total_vulns": 15,
+      "critical": 2,
+      "high": 7,
+      "moderate": 6,
+      "status": "critical cross-spawn Windows RCE + build toolchain issues"
+    }
+  },
+  "recommendations": {
+    "immediate": [
+      "Upgrade vitest@^5.1.2 (Frontend)",
+      "Upgrade vite@^6.4.6 (Frontend)",
+      "Upgrade browserslist@^4.28.7 (Frontend, portal/Frontend)",
+      "Upgrade protobufjs@^7.6.6 (platform/orchestrator)",
+      "Upgrade proxy-addr@^2.0.8 (platform/orchestrator)",
+      "Upgrade cross-spawn@^7.1.0 (portal/Frontend)"
+    ],
+    "short_term": [
+      "Upgrade express@>=4.21.0 (Backend, platform/orchestrator) for body-parser fix",
+      "Upgrade uuid@^14.0.3 (Backend) - note major version bump",
+      "Upgrade ws@^8.23.0 (Frontend, portal/Frontend)",
+      "Update jest/ts-jest to fix brace-expansion (Backend)",
+      "Update semver across all locations"
+    ],
+    "prevention": [
+      "Enable Dependabot/Renovate with auto-merge for security patches",
+      "Add npm audit to CI/CD pipeline (pre-commit/pre-push hooks)",
+      "Establish SLA for security updates (critical: 24h, high: 1 week)",
+      "Monthly full dependency audits; weekly scans via CI",
+      "Create SECURITY.md with vulnerability reporting process"
+    ]
+  },
+  "audit_metadata": {
+    "npm_audit_version": 2,
+    "scan_method": "npm audit --json per package",
+    "limitations": [
+      "Cannot verify licenses without npm install",
+      "Cannot detect post-install scripts without node_modules/",
+      "Cannot measure install sizes without package-lock.json parsing",
+      "Cannot check for abandoned packages without npm registry queries"
+    ],
+    "next_steps": [
+      "Run audit again after npm install to get full dependency resolution",
+      "Coordinate with TheGuardians for exploitation/impact assessment",
+      "Create upgrade PRs and test on staging",
+      "Run full test suite + E2E after upgrades",
+      "Re-audit to verify all CVEs resolved",
+      "Update CLAUDE.md with approved dependency versions"
+    ]
+  }
+}

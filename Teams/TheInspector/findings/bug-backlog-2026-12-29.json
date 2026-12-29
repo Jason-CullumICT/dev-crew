@@ -1,0 +1,251 @@
+{
+  "audit_id": "run-20261229-092939",
+  "date": "2026-12-29",
+  "branch": "audit/inspector-2026-12-29-fca76e",
+  "grade": "D",
+  "summary": {
+    "p1_total": 19,
+    "p2_total": 40,
+    "p3_total": 72,
+    "p4_total": 3,
+    "spec_coverage_pct": 95,
+    "enforcer_coverage_pct": 12,
+    "escalations": 4
+  },
+  "escalations": [
+    {
+      "id": "ESC-001",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "auth-bypass",
+      "title": "proxy-addr IP spoofing — authentication bypass",
+      "packages": ["proxy-addr"],
+      "affected": ["Source/Backend", "platform/orchestrator"],
+      "trigger": "auth bypass",
+      "route": "[ESCALATE → TheGuardians]",
+      "description": "proxy-addr has a known IP spoofing vulnerability that can bypass IP-based access control. While the app has no auth layer, any future IP-based logic is at risk.",
+      "cve": "pending-lookup",
+      "remediation": "npm update proxy-addr in Source/Backend and platform/orchestrator"
+    },
+    {
+      "id": "ESC-002",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "injection",
+      "title": "handlebars — 11 JavaScript injection CVEs",
+      "packages": ["handlebars"],
+      "affected": ["Source/Backend"],
+      "trigger": "injection",
+      "route": "[ESCALATE → TheGuardians]",
+      "description": "Handlebars template engine has 11 CVEs including prototype pollution and code injection. Any template rendered from user input is exploitable.",
+      "cve": "multiple",
+      "remediation": "npm update handlebars in Source/Backend; audit all template call sites"
+    },
+    {
+      "id": "ESC-003",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "injection",
+      "title": "protobufjs — 14 code injection CVEs (Orchestrator RCE)",
+      "packages": ["protobufjs"],
+      "affected": ["platform/orchestrator"],
+      "trigger": "injection",
+      "route": "[ESCALATE → TheGuardians]",
+      "description": "protobufjs has 14 CVEs including prototype pollution and remote code execution. The orchestrator parses protobuf messages that could come from untrusted sources.",
+      "cve": "multiple",
+      "remediation": "npm update @grpc/grpc-js and protobufjs in platform/orchestrator"
+    },
+    {
+      "id": "ESC-004",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "injection",
+      "title": "cross-spawn — Windows command injection",
+      "packages": ["cross-spawn"],
+      "affected": ["Source/Backend"],
+      "trigger": "injection",
+      "route": "[ESCALATE → TheGuardians]",
+      "description": "cross-spawn has a command injection vulnerability on Windows. If CI/CD or dev machines run Windows, shell-argument sanitisation is bypassed.",
+      "cve": "pending-lookup",
+      "remediation": "npm update cross-spawn in Source/Backend"
+    }
+  ],
+  "p1_findings": [
+    {
+      "id": "QO-001",
+      "source": "quality-oracle",
+      "severity": "P1",
+      "category": "correctness",
+      "title": "GET /api/search unimplemented — 5 tests permanently failing",
+      "file": "Source/Backend/src/app.ts",
+      "test_file": "Source/Backend/tests/routes/search.test.ts",
+      "status": "NEW",
+      "description": "Route never registered; test file intentionally documents permanent failure. Corrupts CI pass-rate signal and blocks DependencyPicker frontend integration.",
+      "recommendation": "Implement GET /api/search?q= in workItems.ts with title+description fuzzy match, exclude soft-deleted, return {data:[]}. Mount in app.ts. Or .skip tests with tracking ref.",
+      "escalate": false
+    },
+    {
+      "id": "DA-P1-001",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "vite — Code execution via plugin system (Frontend)",
+      "file": "Source/Frontend/package.json",
+      "status": "NEW",
+      "description": "vite has known CVEs enabling code execution via its plugin system. Affects all developer machines and CI/CD environments.",
+      "recommendation": "npm update vite --save-dev in Source/Frontend && npm test",
+      "escalate": false
+    },
+    {
+      "id": "DA-P1-002",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "vitest — Prototype pollution RCE (Frontend)",
+      "file": "Source/Frontend/package.json",
+      "status": "NEW",
+      "description": "vitest has prototype pollution vulnerability leading to RCE. Affects CI/CD test runners.",
+      "recommendation": "npm update vitest --save-dev in Source/Frontend",
+      "escalate": false
+    },
+    {
+      "id": "DA-P1-003",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "handlebars — 11 JavaScript injection CVEs (Backend)",
+      "file": "Source/Backend/package.json",
+      "status": "NEW",
+      "escalate": true,
+      "escalation_ref": "ESC-002",
+      "description": "Template engine with 11 injection CVEs. Any user-supplied data reaching a template is exploitable.",
+      "recommendation": "npm update handlebars in Source/Backend; audit template call sites"
+    },
+    {
+      "id": "DA-P1-004",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "cross-spawn — Windows command injection (Backend)",
+      "file": "Source/Backend/package.json",
+      "status": "NEW",
+      "escalate": true,
+      "escalation_ref": "ESC-004",
+      "description": "Command injection on Windows CI/CD environments.",
+      "recommendation": "npm update cross-spawn in Source/Backend"
+    },
+    {
+      "id": "DA-P1-005",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "protobufjs — 14 code injection CVEs (Orchestrator RCE)",
+      "file": "platform/orchestrator/package.json",
+      "status": "NEW",
+      "escalate": true,
+      "escalation_ref": "ESC-003",
+      "description": "Orchestrator parses protobuf messages from potentially untrusted sources; 14 CVEs including RCE.",
+      "recommendation": "npm update @grpc/grpc-js and protobufjs in platform/orchestrator"
+    },
+    {
+      "id": "DA-P1-006",
+      "source": "dependency-auditor",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "proxy-addr — IP spoofing authentication bypass",
+      "file": "Source/Backend/package.json",
+      "status": "NEW",
+      "escalate": true,
+      "escalation_ref": "ESC-001",
+      "description": "IP spoofing via proxy-addr allows bypass of IP-based access control in Express apps.",
+      "recommendation": "npm update proxy-addr in Source/Backend and platform/orchestrator"
+    }
+  ],
+  "p2_findings": [
+    {
+      "id": "QO-002",
+      "source": "quality-oracle",
+      "severity": "P2",
+      "category": "traceability",
+      "title": "Traceability enforcer never validates portal/ — ~85 requirements invisible",
+      "file": "tools/traceability-enforcer.py",
+      "status": "NEW",
+      "recommendation": "Add portal/ to source.dirs in inspector.config.yml; create Plans/dev-workflow-platform/requirements.md"
+    },
+    {
+      "id": "QO-003",
+      "source": "quality-oracle",
+      "severity": "P2",
+      "category": "architecture",
+      "title": "Route handlers call store.* directly — 18 violations of service-layer rule",
+      "file": "Source/Backend/src/routes/workItems.ts",
+      "status": "NEW",
+      "recommendation": "Extract workItemService.ts with CRUD functions. Route handlers call service; service calls store."
+    },
+    {
+      "id": "QO-004",
+      "source": "quality-oracle",
+      "severity": "P2",
+      "category": "test-quality",
+      "title": "Duplicate test files for same requirements — coverage drift risk",
+      "files": ["tests/WorkItemDetailPage.test.tsx", "tests/pages/WorkItemDetailPage.test.tsx", "tests/WorkItemListPage.test.tsx", "tests/pages/WorkItemListPage.test.tsx"],
+      "status": "NEW",
+      "recommendation": "Consolidate to tests/pages/ (more complete set), delete root-level duplicates"
+    },
+    {
+      "id": "DA-P2-BATCH",
+      "source": "dependency-auditor",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "title": "37 high-severity CVEs across Frontend, Backend, Orchestrator",
+      "status": "NEW",
+      "recommendation": "Review REMEDIATION-PLAN.md in Teams/TheInspector/findings/ and apply updates this month"
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-005",
+      "source": "quality-oracle",
+      "severity": "P3",
+      "category": "code-quality",
+      "title": "eslint-disable suppresses react-hooks/exhaustive-deps in 2 production files",
+      "files": ["Source/Frontend/src/components/DependencyPicker.tsx", "Source/Frontend/src/hooks/useWorkItems.ts"]
+    },
+    {
+      "id": "QO-006",
+      "source": "quality-oracle",
+      "severity": "P3",
+      "category": "test-coverage",
+      "title": "FR-TMP-002 (QA E2E Prompt Injection) has no dedicated test"
+    },
+    {
+      "id": "QO-007",
+      "source": "quality-oracle",
+      "severity": "P3",
+      "category": "maintainability",
+      "title": "portal/ service files exceed 500-line threshold",
+      "files": ["portal/Backend/src/services/cycleService.ts", "portal/Backend/src/services/featureRequestService.ts"]
+    },
+    {
+      "id": "DA-P3-BATCH",
+      "source": "dependency-auditor",
+      "severity": "P3",
+      "category": "dependency-vulnerability",
+      "title": "69 medium-severity CVEs across all projects",
+      "status": "NEW"
+    }
+  ],
+  "p4_findings": [
+    {
+      "id": "DA-P4-BATCH",
+      "source": "dependency-auditor",
+      "severity": "P4",
+      "category": "dependency-vulnerability",
+      "title": "3 low-severity CVEs — track for next quarter",
+      "status": "NEW"
+    }
+  ],
+  "specialists_run": ["quality-oracle", "dependency-auditor"],
+  "specialists_skipped": ["performance-profiler", "chaos-monkey"],
+  "skip_reason": "Services offline — backend (localhost:3001) and frontend (localhost:5173) not reachable; specialists fell back to static analysis only"
+}

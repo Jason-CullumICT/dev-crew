@@ -1,0 +1,194 @@
+{
+  "timestamp": "2026-12-30T00:00:00Z",
+  "audit_type": "dependency",
+  "total_findings": 127,
+  "vulnerability_summary": {
+    "critical": 18,
+    "high": 37,
+    "moderate": 69,
+    "low": 3
+  },
+  "packages_audited": {
+    "Source/Backend": {
+      "critical": 3,
+      "high": 5,
+      "moderate": 4,
+      "low": 1,
+      "total": 13
+    },
+    "Source/Frontend": {
+      "critical": 3,
+      "high": 9,
+      "moderate": 7,
+      "low": 1,
+      "total": 20
+    },
+    "Source/E2E": {
+      "critical": 0,
+      "high": 0,
+      "moderate": 0,
+      "low": 0,
+      "total": 0
+    },
+    "portal/Backend": {
+      "critical": 6,
+      "high": 10,
+      "moderate": 47,
+      "low": 0,
+      "total": 63
+    },
+    "portal/Frontend": {
+      "critical": 4,
+      "high": 10,
+      "moderate": 7,
+      "low": 1,
+      "total": 22
+    },
+    "platform/orchestrator": {
+      "critical": 2,
+      "high": 3,
+      "moderate": 4,
+      "low": 0,
+      "total": 9
+    }
+  },
+  "top_critical_findings": [
+    {
+      "id": "DEP-001",
+      "package": "cross-spawn",
+      "severity": "critical",
+      "cve": "GHSA-ghv9-86vm-4v8m",
+      "title": "Command Injection on Windows",
+      "affected_packages": ["Source/Backend", "portal/Backend"],
+      "cvss_score": 9.8
+    },
+    {
+      "id": "DEP-002",
+      "package": "protobufjs",
+      "severity": "critical",
+      "cve": "protobuf.js CVE",
+      "title": "Code Injection via bytes field defaults",
+      "affected_packages": ["portal/Backend"],
+      "cvss_score": 9.8
+    },
+    {
+      "id": "DEP-003",
+      "package": "proxy-addr",
+      "severity": "critical",
+      "cve": "GHSA-jqcg-44mw-7w3h",
+      "title": "IPv4-mapped IPv6 spoofing bypass",
+      "affected_packages": ["Source/Backend", "portal/Backend"],
+      "cvss_score": 9.1
+    },
+    {
+      "id": "DEP-004",
+      "package": "tinypool",
+      "severity": "critical",
+      "cve": "tinypool RCE",
+      "title": "Prototype Pollution → RCE",
+      "affected_packages": ["portal/Backend"],
+      "cvss_score": 9.8
+    },
+    {
+      "id": "DEP-005",
+      "package": "vite",
+      "severity": "critical",
+      "cve": "vite path traversal",
+      "title": "Path Traversal in optimized deps",
+      "affected_packages": ["portal/Backend"],
+      "cvss_score": 8.5
+    },
+    {
+      "id": "DEP-006",
+      "package": "vitest",
+      "severity": "critical",
+      "cve": "GHSA-82fw-gwwq-j7x9, GHSA-qxg6-89mg-rqv8",
+      "title": "Arbitrary file read/execute in UI",
+      "affected_packages": ["portal/Backend", "Source/Frontend"],
+      "cvss_score": 8.6
+    },
+    {
+      "id": "DEP-007",
+      "package": "handlebars",
+      "severity": "critical",
+      "cve": "GHSA-3mfm-83xf-c92r",
+      "title": "JavaScript Injection via AST tampering",
+      "affected_packages": ["Source/Backend"],
+      "cvss_score": 8.0
+    }
+  ],
+  "escalations": [
+    {
+      "severity": "P1",
+      "escalate_to": "TheGuardians",
+      "reason": "RCE vulnerabilities in cross-spawn, protobufjs, tinypool"
+    },
+    {
+      "severity": "P1",
+      "escalate_to": "TheGuardians",
+      "reason": "Authentication bypass via proxy-addr IP spoofing"
+    },
+    {
+      "severity": "P1",
+      "escalate_to": "TheGuardians",
+      "reason": "Path traversal and arbitrary file disclosure in vite"
+    }
+  ],
+  "outdated_packages": [
+    {
+      "package": "express",
+      "current": "^4.18.2",
+      "latest": "5.3.0",
+      "versions_behind": 2,
+      "severity": "P3"
+    },
+    {
+      "package": "pino",
+      "current": "^8.17.0",
+      "latest": "10.4.0",
+      "versions_behind": 2,
+      "severity": "P3"
+    },
+    {
+      "package": "uuid",
+      "current": "^9.0.0",
+      "latest": "14.0.3",
+      "versions_behind": 5,
+      "severity": "P2",
+      "note": "Has security vulnerability GHSA-w5hq-g745-h8pq"
+    }
+  ],
+  "licenses": {
+    "status": "CLEAN",
+    "violations_found": 0,
+    "gpl_or_agpl": 0,
+    "unknown": 0
+  },
+  "dependency_metrics": {
+    "total_direct": 36,
+    "total_transitive": 1200,
+    "largest_workspace": "portal/Backend",
+    "largest_workspace_count": 411,
+    "duplicate_versions": "semver (6 versions)"
+  },
+  "recommendations": {
+    "immediate": [
+      "Update portal/Backend critical packages",
+      "Review proxy-addr trust subnet configuration",
+      "Disable Vitest UI in production"
+    ],
+    "short_term": [
+      "Run npm audit fix across all workspaces",
+      "Upgrade express/pino/uuid to latest major versions",
+      "Test React Router redirect behavior"
+    ],
+    "medium_term": [
+      "Integrate npm audit into CI/CD pipeline",
+      "Setup GitHub Dependabot for automated PRs",
+      "Establish vulnerability SLA"
+    ]
+  },
+  "report_location": "Teams/TheInspector/findings/dependency-audit-2026-12-30.md",
+  "generated_by": "dependency-auditor",
+  "confidence": "high"
+}

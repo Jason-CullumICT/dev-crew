@@ -1,0 +1,364 @@
+{
+  "audit_date": "2026-12-30",
+  "grade": "D",
+  "run_id": "inspector-2026-12-30",
+  "specialists_run": ["quality-oracle", "dependency-auditor"],
+  "specialists_skipped": ["performance-profiler", "chaos-monkey"],
+  "skip_reason": "Services offline (backend: http://localhost:3001, frontend: http://localhost:5173) — static-only audit",
+  "summary": {
+    "p1_total": 18,
+    "p2_total": 39,
+    "p3_total": 73,
+    "p4_total": 3,
+    "spec_coverage_pct": 14.4,
+    "escalations_count": 7
+  },
+  "escalations": [
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "category": "cve-rce",
+      "title": "Command Injection in cross-spawn (Windows RCE)",
+      "cvss": 9.8,
+      "advisory": "GHSA-ghv9-86vm-4v8m",
+      "affected": ["Source/Backend", "portal/Backend"],
+      "fix": "npm update cross-spawn",
+      "escalate_to": "TheGuardians",
+      "reason": "RCE vector — command injection via crafted batch file arguments"
+    },
+    {
+      "id": "DEP-002",
+      "severity": "P1",
+      "category": "cve-code-injection",
+      "title": "Code Injection in protobufjs",
+      "cvss": 9.8,
+      "advisory": "protobufjs-code-injection",
+      "affected": ["portal/Backend"],
+      "fix": "npm update protobufjs",
+      "escalate_to": "TheGuardians",
+      "reason": "Direct code execution via malformed protocol buffer messages"
+    },
+    {
+      "id": "DEP-003",
+      "severity": "P1",
+      "category": "cve-auth-bypass",
+      "title": "IP Spoofing via IPv4-mapped IPv6 in proxy-addr (Auth Bypass)",
+      "cvss": 9.1,
+      "advisory": "GHSA-jqcg-44mw-7w3h",
+      "affected": ["Source/Backend", "portal/Backend"],
+      "fix": "npm update proxy-addr; review trust subnet config",
+      "escalate_to": "TheGuardians",
+      "reason": "Authentication bypass — trust boundary violation via crafted IPv6 addresses"
+    },
+    {
+      "id": "DEP-004",
+      "severity": "P1",
+      "category": "cve-rce",
+      "title": "Prototype Pollution → RCE in tinypool",
+      "cvss": 9.8,
+      "advisory": "tinypool-rce",
+      "affected": ["portal/Backend"],
+      "fix": "npm update tinypool",
+      "escalate_to": "TheGuardians",
+      "reason": "RCE via prototype pollution in worker pool configuration"
+    },
+    {
+      "id": "DEP-005",
+      "severity": "P1",
+      "category": "cve-file-disclosure",
+      "title": "Path Traversal in Vite (Arbitrary File Read)",
+      "cvss": 8.8,
+      "advisory": "vite-path-traversal",
+      "affected": ["portal/Backend"],
+      "fix": "npm update vite",
+      "escalate_to": "TheGuardians",
+      "reason": "Arbitrary filesystem read via crafted .map file requests"
+    },
+    {
+      "id": "DEP-006",
+      "severity": "P1",
+      "category": "cve-arbitrary-exec",
+      "title": "Arbitrary File Read/Execute in Vitest UI",
+      "cvss": 8.6,
+      "advisory": "GHSA-82fw-gwwq-j7x9, GHSA-qxg6-89mg-rqv8",
+      "affected": ["portal/Backend", "Source/Frontend"],
+      "fix": "npm update vitest@^4.1.12 or ^5.1.2",
+      "escalate_to": "TheGuardians",
+      "reason": "Unauthenticated file access and code injection via manual mock registration"
+    },
+    {
+      "id": "DEP-007",
+      "severity": "P1",
+      "category": "cve-template-injection",
+      "title": "JavaScript Injection in Handlebars",
+      "cvss": 8.5,
+      "advisory": "GHSA-3mfm-83xf-c92r",
+      "affected": ["Source/Backend"],
+      "fix": "npm update handlebars",
+      "escalate_to": "TheGuardians",
+      "reason": "Template injection via AST type confusion in @partial-block"
+    }
+  ],
+  "p1_findings": [
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "source": "dependency-auditor",
+      "category": "cve-rce",
+      "title": "Command Injection in cross-spawn (Windows RCE)",
+      "status": "NEW",
+      "escalated": true
+    },
+    {
+      "id": "DEP-002",
+      "severity": "P1",
+      "source": "dependency-auditor",
+      "category": "cve-code-injection",
+      "title": "Code Injection in protobufjs",
+      "status": "NEW",
+      "escalated": true
+    },
+    {
+      "id": "DEP-003",
+      "severity": "P1",
+      "source": "dependency-auditor",
+      "category": "cve-auth-bypass",
+      "title": "IP Spoofing via IPv4-mapped IPv6 in proxy-addr",
+      "status": "NEW",
+      "escalated": true
+    },
+    {
+      "id": "DEP-004",
+      "severity": "P1",
+      "source": "dependency-auditor",
+      "category": "cve-rce",
+      "title": "Prototype Pollution → RCE in tinypool",
+      "status": "NEW",
+      "escalated": true
+    },
+    {
+      "id": "DEP-005",
+      "severity": "P1",
+      "source": "dependency-auditor",
+      "category": "cve-file-disclosure",
+      "title": "Path Traversal in Vite (Arbitrary File Read)",
+      "status": "NEW",
+      "escalated": true
+    },
+    {
+      "id": "DEP-006",
+      "severity": "P1",
+      "source": "dependency-auditor",
+      "category": "cve-arbitrary-exec",
+      "title": "Arbitrary File Read/Execute in Vitest UI",
+      "status": "NEW",
+      "escalated": true
+    },
+    {
+      "id": "DEP-007",
+      "severity": "P1",
+      "source": "dependency-auditor",
+      "category": "cve-template-injection",
+      "title": "JavaScript Injection in Handlebars",
+      "status": "NEW",
+      "escalated": true
+    },
+    {
+      "id": "DEP-P1-ROLLUP",
+      "severity": "P1",
+      "source": "dependency-auditor",
+      "category": "cve-rollup",
+      "title": "11 additional critical CVEs across 4 workspaces (workspace-level rollup)",
+      "detail": "Source/Backend: 3 critical, Source/Frontend: 3 critical, portal/Frontend: 4 critical, platform/orchestrator: 2 critical — not individually named in this audit cycle; run npm audit per workspace for full list",
+      "status": "NEW",
+      "escalated": true
+    }
+  ],
+  "p2_findings": [
+    {
+      "id": "QO-001",
+      "severity": "P2",
+      "source": "quality-oracle",
+      "category": "spec-drift",
+      "title": "Specifications/ FRs Have Zero Implementation Coverage",
+      "file": "Specifications/dev-workflow-platform.md",
+      "status": "NEW",
+      "escalated": false,
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-002",
+      "severity": "P2",
+      "source": "quality-oracle",
+      "category": "architecture-violation",
+      "title": "Route Handlers Access Store Directly (Bypass Service Layer)",
+      "files": [
+        "Source/Backend/src/routes/workItems.ts:12",
+        "Source/Backend/src/routes/workflow.ts:15",
+        "Source/Backend/src/routes/intake.ts:4"
+      ],
+      "status": "NEW",
+      "escalated": false,
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-008",
+      "severity": "P2",
+      "source": "dependency-auditor",
+      "category": "cve-dos",
+      "title": "Denial of Service in body-parser",
+      "advisory": "GHSA-v422-hmwv-36x6, GHSA-27r3-jxmh-p828",
+      "fix": "npm update body-parser@^1.20.9",
+      "status": "NEW",
+      "escalated": false,
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-009",
+      "severity": "P2",
+      "source": "dependency-auditor",
+      "category": "cve-dos",
+      "title": "Unbounded Memory Growth in browserslist (OOM/DoS)",
+      "advisory": "GHSA-c83g-rgw3-j3cx",
+      "fix": "npm update browserslist",
+      "status": "NEW",
+      "escalated": false,
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-010",
+      "severity": "P2",
+      "source": "dependency-auditor",
+      "category": "cve-header-injection",
+      "title": "CRLF Injection in form-data (HTTP Response Splitting)",
+      "advisory": "GHSA-hmw2-7cc7-3qxx",
+      "fix": "npm update form-data",
+      "status": "NEW",
+      "escalated": false,
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-011",
+      "severity": "P2",
+      "source": "dependency-auditor",
+      "category": "cve-open-redirect",
+      "title": "Open Redirect in React Router",
+      "advisory": "GHSA-2j2x-hqr9-3h42",
+      "fix": "npm update @remix-run/router@^1.23.3",
+      "status": "NEW",
+      "escalated": false,
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-014",
+      "severity": "P2",
+      "source": "dependency-auditor",
+      "category": "cve-buffer-overflow",
+      "title": "Buffer Bounds Check Vulnerability in uuid <11.1.1 (5 major versions behind)",
+      "advisory": "GHSA-w5hq-g745-h8pq",
+      "fix": "npm update uuid@^14",
+      "status": "NEW",
+      "escalated": false,
+      "route_to": "TheFixer"
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-003",
+      "severity": "P3",
+      "source": "quality-oracle",
+      "category": "test-coverage",
+      "title": "Duplicate Test Files for WorkItemDetailPage and WorkItemListPage",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-004",
+      "severity": "P3",
+      "source": "quality-oracle",
+      "category": "pattern-violation",
+      "title": "ESLint Suppressions Without Documented Rationale",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-005",
+      "severity": "P3",
+      "source": "quality-oracle",
+      "category": "pattern-violation",
+      "title": "Silent JSON Parse Error Swallowing in API Client",
+      "file": "Source/Frontend/src/api/client.ts:26",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "QO-006",
+      "severity": "P3",
+      "source": "quality-oracle",
+      "category": "spec-drift",
+      "title": "Traceability Enforcer Never Scans Specifications/ Directory",
+      "file": "tools/traceability-enforcer.py",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-012",
+      "severity": "P3",
+      "source": "dependency-auditor",
+      "category": "outdated-dependency",
+      "title": "Express 2 Major Versions Behind (4.x → 5.x)",
+      "fix": "npm update express@^5",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-013",
+      "severity": "P3",
+      "source": "dependency-auditor",
+      "category": "outdated-dependency",
+      "title": "Pino 2 Major Versions Behind (8.x → 10.x)",
+      "fix": "npm update pino@^10",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    },
+    {
+      "id": "DEP-P3-ROLLUP",
+      "severity": "P3",
+      "source": "dependency-auditor",
+      "category": "cve-rollup",
+      "title": "63 additional moderate CVEs across all workspaces",
+      "detail": "Full list via npm audit per workspace",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    }
+  ],
+  "p4_findings": [
+    {
+      "id": "DEP-P4-ROLLUP",
+      "severity": "P4",
+      "source": "dependency-auditor",
+      "category": "cve-low",
+      "title": "3 low-severity CVEs across workspaces",
+      "status": "NEW",
+      "route_to": "TheFixer"
+    }
+  ],
+  "fixed_findings": [],
+  "cross_references": [
+    {
+      "root_cause": "Traceability infrastructure gap",
+      "affected_findings": ["QO-001", "QO-006"],
+      "single_fix": "Extend tools/traceability-enforcer.py to scan Specifications/ — one change resolves both the gap (QO-001) and the enforcement blind spot (QO-006)"
+    },
+    {
+      "root_cause": "Layered security architecture absent",
+      "affected_findings": ["DEP-003", "QO-002"],
+      "single_fix": "Introduce service layer for all route handlers (QO-002); simultaneously add trust-subnet validation inside the service layer so proxy-addr misconfiguration cannot bypass it (DEP-003)"
+    },
+    {
+      "root_cause": "Test tooling not hardened for production exposure",
+      "affected_findings": ["DEP-006", "QO-003"],
+      "single_fix": "Audit test infrastructure: disable Vitest UI in non-dev environments (DEP-006) and canonicalize to tests/pages/ (QO-003) in one test-tooling cleanup task"
+    }
+  ]
+}

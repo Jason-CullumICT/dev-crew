@@ -1,0 +1,224 @@
+{
+  "audit_id": "inspector-2026-12-31",
+  "audit_date": "2026-12-31",
+  "branch": "audit/inspector-2026-12-31-1084dc",
+  "grade": "C",
+  "specialists_run": ["quality-oracle", "dependency-auditor"],
+  "specialists_skipped": ["performance-profiler", "chaos-monkey"],
+  "skip_reason": "Services offline in audit environment — static mode only",
+
+  "totals": {
+    "p1": 3,
+    "p2": 7,
+    "p3": 4,
+    "p4": 0,
+    "escalations": 2,
+    "new": 14,
+    "fixed": 0,
+    "still_open": 0,
+    "regressed": 0
+  },
+
+  "escalations": [
+    {
+      "id": "DA-001",
+      "severity": "P1",
+      "category": "auth-bypass",
+      "source": "dependency-auditor",
+      "title": "@grpc/grpc-js auth bypass — unauthorized TLS certs accepted",
+      "cve": "GHSA-m9gg-hp2v-232j",
+      "files": ["platform/orchestrator/package.json", "portal/Backend/package.json"],
+      "detail": "grpc/grpc-js versions 1.14.0–1.14.5 accept unauthorized TLS certificates, allowing any caller with a self-signed cert to impersonate a trusted client. Additional CVEs: GHSA-5375-pq7m-f5r2 (server crash), GHSA-99f4-grh7-6pcq (compressed message crash).",
+      "escalate_to": "TheGuardians",
+      "trigger": "auth bypass",
+      "fix": "npm update @grpc/grpc-js@latest in platform/orchestrator and portal/Backend",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-004",
+      "severity": "P2",
+      "category": "injection",
+      "source": "dependency-auditor",
+      "title": "qs prototype pollution — crafted query string injects onto Object.prototype",
+      "files": ["Source/Backend/package.json", "platform/orchestrator/package.json"],
+      "detail": "qs library prototype pollution via crafted query strings (e.g. ?__proto__[admin]=1). Can override built-in Object properties and affect application logic.",
+      "escalate_to": "TheGuardians",
+      "trigger": "injection",
+      "fix": "npm update qs@latest",
+      "status": "NEW"
+    }
+  ],
+
+  "p1_findings": [
+    {
+      "id": "QO-001",
+      "severity": "P1",
+      "category": "architecture-violation",
+      "source": "quality-oracle",
+      "title": "Routes bypass service layer — direct store imports in 3 route files",
+      "files": [
+        "Source/Backend/src/routes/workItems.ts:12",
+        "Source/Backend/src/routes/workflow.ts:15",
+        "Source/Backend/src/routes/intake.ts:4"
+      ],
+      "detail": "All three route files call store methods directly (store.createWorkItem, store.findById, store.updateWorkItem, store.softDelete, store.findAll), violating the CLAUDE.md architecture rule: 'No direct DB calls from route handlers — use the service layer.'",
+      "exploit_scenario": "Not directly exploitable today (in-memory store), but couples HTTP handling to storage, blocking testability improvements and store migrations. Sets a violated-pattern precedent for all future routes.",
+      "recommendation": "Introduce WorkItemService wrapping store operations. Route handlers call service only. Store becomes an internal service-layer detail.",
+      "action": "TheFixer",
+      "status": "NEW",
+      "cross_ref": null
+    },
+    {
+      "id": "DA-002",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "source": "dependency-auditor",
+      "title": "@opentelemetry/auto-instrumentations-node ≤0.78.0 — 48 cascading CVEs in portal/Backend",
+      "files": ["portal/Backend/package.json"],
+      "detail": "Single direct dependency pulls in 48+ transitive packages with CVEs. portal/Backend has 63 total CVEs, 6 critical — primarily sourced from this cascade. Fixing this reduces portal/Backend CVE count from 63 → ~15.",
+      "exploit_scenario": "Cascading transitive vulnerabilities across the observability stack expose portal/Backend to multiple attack surfaces including DoS, injection, and data exposure.",
+      "recommendation": "npm update @opentelemetry/auto-instrumentations-node@latest in portal/Backend",
+      "action": "TheFixer",
+      "status": "NEW",
+      "cross_ref": null
+    }
+  ],
+
+  "p2_findings": [
+    {
+      "id": "QO-002",
+      "severity": "P2",
+      "category": "spec-drift",
+      "source": "quality-oracle",
+      "title": "Traceability enforcer never checks dependency-linking plan; regex has false positives",
+      "files": ["tools/traceability-enforcer.py"],
+      "detail": "Enforcer always selects the most-recently-modified requirements.md (self-judging-workflow only). The dependency-linking plan (16 FRs) is never CI-enforced. Regex matches seed data IDs in prose, generating false positives.",
+      "recommendation": "Loop enforcer over all plans; fix regex to match only delimited boundaries (table cells/list items).",
+      "action": "solo-session",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-003",
+      "severity": "P2",
+      "category": "spec-drift",
+      "source": "quality-oracle",
+      "title": "dependency-linking requirements.md references stale portal/ paths",
+      "files": ["Plans/dependency-linking/requirements.md"],
+      "detail": "Every FR references portal/Backend/, portal/Frontend/, portal/Shared/ — the old layout. Implementation is in Source/. Delta table incorrectly marks 3 FRs as Missing that are already implemented in Source/Frontend/tests/.",
+      "recommendation": "Update paths to Source/; mark implemented items as Done; mark FR-dependency-seed as N/A.",
+      "action": "requirements-reviewer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-004",
+      "severity": "P2",
+      "category": "spec-drift",
+      "source": "quality-oracle",
+      "title": "workflow-engine.md domain spec has no FR-IDs — spec-to-plan chain broken",
+      "files": ["Specifications/workflow-engine.md"],
+      "detail": "13 requirements in prose tables without FR-XXX identifiers. Traceability chain is Plans→Source only; required chain is Specs→Plans→Source. No mechanism to detect when spec updates make plan requirements stale.",
+      "recommendation": "Add FR-IDs to Specifications/workflow-engine.md rows; link to plan requirements via Spec-ref: fields.",
+      "action": "requirements-reviewer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-003",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "source": "dependency-auditor",
+      "title": "body-parser DoS vulnerability (<1.20.9) in Source/Backend and platform/orchestrator",
+      "files": ["Source/Backend/package.json", "platform/orchestrator/package.json"],
+      "detail": "GHSA-27r3-jxmh-p828 (CVSS 7.5): compressed request DoS. GHSA-v422-hmwv-36x6: limit parsing bypass. Any caller can crash the server with a malformed gzip POST body.",
+      "recommendation": "npm update body-parser@^1.20.9 in Source/Backend and platform/orchestrator",
+      "action": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-004-UPDATE",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "source": "dependency-auditor",
+      "title": "qs prototype pollution update — also tracked for TheFixer (escalated to TheGuardians separately)",
+      "files": ["Source/Backend/package.json", "platform/orchestrator/package.json"],
+      "detail": "See escalations[DA-004]. Update task for TheFixer package bump.",
+      "recommendation": "npm update qs@latest",
+      "action": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-005",
+      "severity": "P2",
+      "category": "dependency-outdated",
+      "source": "dependency-auditor",
+      "title": "uuid 5+ major versions behind (9.0.1 → 14.0.3) in Source/Backend",
+      "files": ["Source/Backend/package.json"],
+      "detail": "uuid is 5 major versions behind latest; security patches accumulated across those releases.",
+      "recommendation": "npm update uuid@^14.0 in Source/Backend (verify API compatibility)",
+      "action": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-006",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "source": "dependency-auditor",
+      "title": "Build tool vulnerabilities — esbuild path traversal, vite directory traversal, vitest code injection",
+      "files": ["Source/Frontend/package.json", "portal/Frontend/package.json", "portal/Backend/package.json"],
+      "detail": "Build tool CVEs affect dev-time builds. esbuild: path traversal; vite: directory traversal; vitest: code injection. Dev-time risk could expose source or secrets during CI builds.",
+      "recommendation": "npm update esbuild vite vitest in all affected projects",
+      "action": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+
+  "p3_findings": [
+    {
+      "id": "QO-005",
+      "severity": "P3",
+      "category": "untested",
+      "source": "quality-oracle",
+      "title": "DebugPortalPage.tsx has no test file",
+      "files": ["Source/Frontend/src/pages/DebugPortalPage.tsx"],
+      "recommendation": "Create Source/Frontend/tests/pages/DebugPortalPage.test.tsx covering: renders iframe, sets correct src URL, renders page title.",
+      "action": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-006",
+      "severity": "P3",
+      "category": "pattern-violation",
+      "source": "quality-oracle",
+      "title": "eslint-disable without explanation in DependencyPicker.tsx and useWorkItems.ts",
+      "files": [
+        "Source/Frontend/src/components/DependencyPicker.tsx:82",
+        "Source/Frontend/src/hooks/useWorkItems.ts:63"
+      ],
+      "recommendation": "Add inline comment explaining intentional omission (e.g. 'omitting X — adding it causes infinite refetch').",
+      "action": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-007",
+      "severity": "P3",
+      "category": "pattern-violation",
+      "source": "quality-oracle",
+      "title": "Silent .catch(() => ({})) in api/client.ts not documented",
+      "files": ["Source/Frontend/src/api/client.ts:26"],
+      "recommendation": "Add comment: '// Intentional: non-JSON error bodies fall back to status code message'.",
+      "action": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-007",
+      "severity": "P3",
+      "category": "dependency-vulnerability",
+      "source": "dependency-auditor",
+      "title": "React Router open redirect (CWE-601) in Source/Frontend and portal/Frontend",
+      "files": ["Source/Frontend/package.json", "portal/Frontend/package.json"],
+      "detail": "GHSA-2j2x-hqr9-3h42: @remix-run/router open redirect exploitable for credential theft in auth flows.",
+      "recommendation": "npm update react-router-dom @remix-run/router to latest",
+      "action": "TheFixer",
+      "status": "NEW"
+    }
+  ]
+}

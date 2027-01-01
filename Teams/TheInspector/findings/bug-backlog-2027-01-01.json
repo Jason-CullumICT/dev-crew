@@ -1,0 +1,102 @@
+{
+  "generated": "2027-01-01T00:00:00Z",
+  "grade": "C",
+  "spec_coverage_pct": 91,
+  "specs_scanned": [
+    "Specifications/workflow-engine.md",
+    "Specifications/dev-workflow-platform.md",
+    "Specifications/tiered-merge-pipeline.md"
+  ],
+  "enforcer_note": "traceability-enforcer.py only scans Plans/self-judging-workflow/requirements.md (13 FRs). 94+ FRs from other specs are not enrolled — enforcer PASS gives false assurance.",
+  "findings": [
+    {
+      "id": "QO-001",
+      "severity": "P1",
+      "category": "spec-drift",
+      "title": "Traceability enforcer covers only 13 of 107+ active FRs",
+      "file": "tools/traceability-enforcer.py",
+      "detail": "The enforcer auto-selects Plans/self-judging-workflow/requirements.md (13 FR-WF-* IDs). It is blind to: 69 FRs in dev-workflow-platform.md (FR-001—FR-069), ~15 FR-dependency-* requirements, and 10 FR-TMP-* requirements from tiered-merge-pipeline.md. When the gate reports PASS it only proves 12% of total FRs are traced.",
+      "recommendation": "Expand traceability-enforcer.py to scan ALL specs under Specifications/ for requirement IDs (FR-\\d+, FR-WF-\\d+, FR-TMP-\\d+, FR-dependency-.*), or create per-spec enrollment files in Plans/ for each active spec.",
+      "cross_ref": "QO-002"
+    },
+    {
+      "id": "QO-002",
+      "severity": "P1",
+      "category": "spec-drift",
+      "title": "tiered-merge-pipeline.md spec (10 FRs) has zero implementation",
+      "file": "Specifications/tiered-merge-pipeline.md",
+      "detail": "FR-TMP-001 through FR-TMP-010 cover: risk classification, Playwright E2E generation, live E2E runner, auto-PR creation, AI PR review, auto-merge logic, env config, worker prerequisites, run JSON extensions, error handling. No '// Verifies: FR-TMP-*' comment exists anywhere in Source/ or portal/. Source/E2E/tests/ directory does not exist. The spec is signed and references a design doc (docs/superpowers/specs/2026-03-25-tiered-merge-pipeline-design.md) but no plan requirements.md exists for it.",
+      "recommendation": "Either (a) create Plans/tiered-merge-pipeline/requirements.md and implement the FRs, or (b) mark the spec as DEFERRED with an explicit status in the file header and remove it from active spec scanning.",
+      "cross_ref": "QO-001"
+    },
+    {
+      "id": "QO-003",
+      "severity": "P2",
+      "category": "spec-drift",
+      "title": "pending_dependencies status missing from WorkItemStatus in Source/",
+      "file": "Source/Shared/types/workflow.ts:5",
+      "detail": "FR-dependency-dispatch-gating specifies: 'unresolved blockers → set to pending_dependencies instead'. In portal/Shared/types.ts this status exists for BugStatus and FeatureRequestStatus. In Source/Shared/types/workflow.ts the WorkItemStatus enum has no pending_dependencies value. The Source/ implementation uses hasUnresolvedBlockers boolean flag instead — a behavioral divergence from the spec. The Verifies comment at line 213 claims support for pending_dependencies blocking but the enum value does not exist.",
+      "recommendation": "Add WorkItemStatus.PendingDependencies = 'pending-dependencies' to the enum, add it to VALID_STATUS_TRANSITIONS, and update the dispatch-gating logic in Source/Backend/src/routes/workflow.ts to set this status when blockers prevent dispatch.",
+      "cross_ref": null
+    },
+    {
+      "id": "QO-004",
+      "severity": "P2",
+      "category": "architecture-violation",
+      "title": "OpenTelemetry tracing absent from Source/ backend (CLAUDE.md + workflow-engine.md NFR)",
+      "file": "Source/Backend/src/utils/logger.ts",
+      "detail": "CLAUDE.md architecture rules mandate: 'Auto-inject trace/span IDs from OpenTelemetry where available' and 'Propagate W3C traceparent header across service boundaries'. The workflow-engine.md spec lists OTel as a non-functional requirement. Source/Backend has no @opentelemetry/* packages (confirmed via package.json). The logger emits timestamp+level+message but no trace_id or span_id. By contrast, portal/Backend correctly implements OTel via portal/Backend/src/lib/tracing.ts with @opentelemetry/sdk-node.",
+      "recommendation": "Add @opentelemetry/api, @opentelemetry/sdk-node, @opentelemetry/auto-instrumentations-node to Source/Backend. Create Source/Backend/src/tracing.ts (mirror portal's pattern). Inject trace/span IDs into LogEntry. Add FR-WF-013b or a new FR for OTel to Plans/self-judging-workflow/requirements.md.",
+      "cross_ref": null
+    },
+    {
+      "id": "QO-005",
+      "severity": "P3",
+      "category": "untested",
+      "title": "DebugPortalPage is an unlinked implementation — no spec requirement",
+      "file": "Source/Frontend/src/pages/DebugPortalPage.tsx:1",
+      "detail": "The file's only Verifies comment reads '// Verifies: dev-crew debug portal — embedded container-test viewer', which is not a valid FR-ID from any specification. No requirement in workflow-engine.md, dev-workflow-platform.md, or tiered-merge-pipeline.md mentions a debug portal iframe page. Per CLAUDE.md: 'Every decision and line of code must trace back to a specification.' This is scope creep with no spec anchor.",
+      "recommendation": "Either (a) add a formal FR for the debug portal to workflow-engine.md and Plans/self-judging-workflow/requirements.md, or (b) remove the page if it is infrastructure-only (no user-facing value) and not needed in the Source/ app.",
+      "cross_ref": null
+    },
+    {
+      "id": "QO-006",
+      "severity": "P3",
+      "category": "test-coverage",
+      "title": "Duplicate test files for WorkItemDetailPage and WorkItemListPage",
+      "file": "Source/Frontend/tests/",
+      "detail": "Two test files exist for each of these components: Source/Frontend/tests/WorkItemDetailPage.test.tsx (368 lines, FR-WF-011) and Source/Frontend/tests/pages/WorkItemDetailPage.test.tsx (393 lines, FR-WF-011). Similarly for WorkItemListPage (286 vs 262 lines). The tests cover the same components from different angles but they are not clearly delineated. This creates confusion about which file is canonical, potential CI double-run cost, and maintenance burden when the component changes.",
+      "recommendation": "Consolidate to a single test file per component in Source/Frontend/tests/pages/ (the more thorough version). Delete the older Source/Frontend/tests/*.test.tsx files for these components.",
+      "cross_ref": null
+    },
+    {
+      "id": "QO-007",
+      "severity": "P4",
+      "category": "pattern-violation",
+      "title": "eslint-disable-next-line react-hooks/exhaustive-deps in two production files",
+      "file": "Source/Frontend/src/hooks/useWorkItems.ts:63",
+      "detail": "Two eslint-disable-next-line react-hooks/exhaustive-deps comments exist in production code: Source/Frontend/src/hooks/useWorkItems.ts:63 and Source/Frontend/src/components/DependencyPicker.tsx:82. These suppress the exhaustive-deps rule, which guards against stale closures in useEffect/useCallback. Per CLAUDE.md architecture rules, linting suppressions should be avoided. No explanatory comment documents why the suppression is intentional.",
+      "recommendation": "Resolve the underlying dependency arrays (add the missing deps or restructure to avoid the need). If suppression is genuinely necessary, add an explanatory comment per the CLAUDE.md rule 'explicitly document why the error is intentionally suppressed'.",
+      "cross_ref": null
+    },
+    {
+      "id": "QO-008",
+      "severity": "P4",
+      "category": "test-coverage",
+      "title": "Source/Frontend/tests/setup.ts has zero Verifies traceability comments",
+      "file": "Source/Frontend/tests/setup.ts",
+      "detail": "The test setup file contains no '// Verifies: FR-XXX' comments. While test setup files are infrastructure, this is inconsistent with the project's zero-exceptions traceability policy applied to all other test files.",
+      "recommendation": "Add a Verifies comment referencing FR-WF-013 (observability/testing infrastructure) or an appropriate generic infrastructure FR.",
+      "cross_ref": null
+    }
+  ],
+  "summary": {
+    "total_p1": 2,
+    "total_p2": 2,
+    "total_p3": 2,
+    "total_p4": 2,
+    "grade": "C",
+    "grade_rationale": "2 P1 findings disqualify grades A and B. Spec coverage 91% meets C threshold (>=40%). Grade C.",
+    "escalations": []
+  }
+}

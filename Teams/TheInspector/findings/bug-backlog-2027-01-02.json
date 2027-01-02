@@ -1,0 +1,371 @@
+{
+  "audit_id": "inspector-2027-01-02",
+  "audit_date": "2027-01-02",
+  "grade": "D",
+  "branch": "audit/inspector-2027-01-02-becf03",
+  "specialists_run": ["quality-oracle", "dependency-auditor"],
+  "specialists_skipped": ["performance-profiler", "chaos-monkey"],
+  "skip_reason": "Services offline (backend: http://localhost:3001/, frontend: http://localhost:5173) — static mode only",
+  "summary": {
+    "p1_total": 4,
+    "p2_total": 9,
+    "p3_total": 5,
+    "p4_total": 5,
+    "spec_coverage_pct": 46,
+    "escalations": 3,
+    "fixed_since_prior": 0
+  },
+  "escalations": [
+    {
+      "id": "ESC-001",
+      "source_finding": "DA-P1-001",
+      "package": "handlebars",
+      "vulnerability_type": "JavaScript Injection / RCE",
+      "cvss_max": 9.8,
+      "cves": ["GHSA-3mfm-83xf-c92r", "GHSA-2w6w-674q-4c4q", "GHSA-8r5x-fm3f-whwj", "GHSA-p8wg-vrv2-v86f", "GHSA-2qvq-rjwj-gvw9"],
+      "trigger": "injection",
+      "route_to": "TheGuardians",
+      "affected_projects": ["Source/Backend", "Source/Frontend", "portal/Backend", "portal/Frontend"],
+      "action": "Immediate dependency update + TheGuardians audit of template usage patterns"
+    },
+    {
+      "id": "ESC-002",
+      "source_finding": "DA-P1-002",
+      "package": "proxy-addr",
+      "vulnerability_type": "Authentication Bypass / IP Spoofing",
+      "cvss_max": 9.1,
+      "cves": ["GHSA-jqcg-44mw-7w3h"],
+      "trigger": "auth bypass",
+      "route_to": "TheGuardians",
+      "affected_projects": ["Source/Backend", "platform/orchestrator"],
+      "action": "Immediate dependency update + TheGuardians audit of IP-based access control logic"
+    },
+    {
+      "id": "ESC-003",
+      "source_finding": "DA-P1-003",
+      "package": "cross-spawn",
+      "vulnerability_type": "Command Injection (Windows)",
+      "cvss_max": 8.1,
+      "cves": ["GHSA-ghv9-86vm-4v8m", "GHSA-w3gc-668g-rf8f", "GHSA-m6qr-m48x-3xhh"],
+      "trigger": "injection",
+      "route_to": "TheGuardians",
+      "affected_projects": ["Source/Frontend", "platform/orchestrator"],
+      "action": "Immediate dependency update + review shell command construction patterns"
+    }
+  ],
+  "p1_findings": [
+    {
+      "id": "DA-P1-001",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "handlebars JavaScript Injection / RCE — CVSS 9.8",
+      "package": "handlebars",
+      "version_range": "<=4.7.9",
+      "cvss_max": 9.8,
+      "cves": ["GHSA-3mfm-83xf-c92r", "GHSA-2w6w-674q-4c4q", "GHSA-8r5x-fm3f-whwj", "GHSA-p8wg-vrv2-v86f", "GHSA-2qvq-rjwj-gvw9"],
+      "affected_projects": ["Source/Backend", "Source/Frontend", "portal/Backend", "portal/Frontend"],
+      "exploit_scenario": "Attacker-controlled template input executes arbitrary JavaScript in server process via prototype pollution or unsafe eval path",
+      "impact": "Remote Code Execution on server, full application compromise",
+      "recommendation": "npm update handlebars@latest (4.7.10+)",
+      "escalate": "[ESCALATE → TheGuardians]",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-P1-002",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "proxy-addr Authentication Bypass / IP Spoofing — CVSS 9.1",
+      "package": "proxy-addr",
+      "version_range": "1.1.0 - 2.0.7",
+      "cvss_max": 9.1,
+      "cves": ["GHSA-jqcg-44mw-7w3h"],
+      "affected_projects": ["Source/Backend", "platform/orchestrator"],
+      "exploit_scenario": "Attacker crafts a request with spoofed X-Forwarded-For header to bypass IP-based access controls or rate limiting — proxy-addr resolves to attacker-chosen address",
+      "impact": "Authentication/authorisation bypass, request origin spoofing",
+      "recommendation": "npm update proxy-addr@2.0.8+",
+      "escalate": "[ESCALATE → TheGuardians]",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-P1-003",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "cross-spawn Command Injection (Windows) — CVSS 8.1",
+      "package": "cross-spawn",
+      "version_range": "7.0.0 - 7.1.0",
+      "cvss_max": 8.1,
+      "cves": ["GHSA-ghv9-86vm-4v8m", "GHSA-w3gc-668g-rf8f", "GHSA-m6qr-m48x-3xhh"],
+      "affected_projects": ["Source/Frontend", "platform/orchestrator"],
+      "exploit_scenario": "Attacker-controlled path argument injected into shell command via cross-spawn on Windows environments, enabling command execution",
+      "impact": "Command Injection → Remote Code Execution on Windows build/CI hosts",
+      "recommendation": "npm update cross-spawn@7.0.4+",
+      "escalate": "[ESCALATE → TheGuardians]",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-P1-004",
+      "severity": "P1",
+      "category": "dependency-vulnerability",
+      "title": "protobufjs Arbitrary Code Execution — CVSS 9.8",
+      "package": "protobufjs",
+      "version_range": "<=7.6.5",
+      "cvss_max": 9.8,
+      "cves": ["GHSA-xq3m-2v4x-88gg", "GHSA-66ff-xgx4-vchm", "GHSA-75px-5xx7-5xc7"],
+      "affected_projects": ["platform/orchestrator"],
+      "exploit_scenario": "Attacker provides a malicious .proto definition file (or crafted message) that triggers prototype pollution or unsafe eval, achieving arbitrary code execution",
+      "impact": "Arbitrary Code Execution in orchestrator process",
+      "recommendation": "npm update protobufjs@7.6.6+",
+      "escalate": null,
+      "note": "Does not match security_triggers exactly but RCE risk warrants immediate update",
+      "status": "NEW"
+    }
+  ],
+  "p2_findings": [
+    {
+      "id": "QO-001",
+      "severity": "P2",
+      "category": "architecture-violation",
+      "specialist": "quality-oracle",
+      "title": "Route handlers bypass service layer — direct store access",
+      "files": ["Source/Backend/src/routes/workItems.ts", "Source/Backend/src/routes/workflow.ts", "Source/Backend/src/routes/intake.ts"],
+      "detail": "6+10+1 direct store.* calls in route handlers; business logic in transport layer violates architecture rule",
+      "recommendation": "Create workItemService.ts wrapping all store operations; routes call service only",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-002",
+      "severity": "P2",
+      "category": "spec-drift",
+      "specialist": "quality-oracle",
+      "title": "Traceability enforcer regex cannot match FR-dependency-* IDs",
+      "files": ["tools/traceability-enforcer.py:63"],
+      "detail": "Regex FR-[A-Z0-9-]+ does not match lowercase FR-dependency-* IDs; 16 requirements invisible to enforcer",
+      "recommendation": "Change regex to re.compile(r'FR-[A-Za-z0-9-]+')",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-003",
+      "severity": "P2",
+      "category": "spec-drift",
+      "specialist": "quality-oracle",
+      "title": "Traceability enforcer covers only 46% of Source/ requirements by default",
+      "files": ["tools/traceability-enforcer.py:49-57"],
+      "detail": "Default run picks most-recently-modified plan; 15 FR-dependency-* requirements never checked — CLAUDE.md gate gives false-green",
+      "recommendation": "Extend gate to scan all Plans/**/requirements.md and union their IDs",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-004",
+      "severity": "P2",
+      "category": "spec-drift",
+      "specialist": "quality-oracle",
+      "title": "Specifications/workflow-engine.md has no machine-readable requirement IDs",
+      "files": ["Specifications/workflow-engine.md"],
+      "detail": "FR-WF-* IDs exist only in Plans/; domain specification is decorative — plan is effective source of truth, violating spec-first architecture",
+      "recommendation": "Add FR-WF-XXX IDs directly to Specifications/workflow-engine.md sections",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-P2-001",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "specialist": "dependency-auditor",
+      "title": "body-parser DoS — CVSS 7.5",
+      "package": "body-parser",
+      "version_range": "<=1.20.8",
+      "affected_projects": ["Source/Backend", "platform/orchestrator", "portal/Backend"],
+      "recommendation": "npm update body-parser@1.20.9+",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-P2-002",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "specialist": "dependency-auditor",
+      "title": "brace-expansion DoS (7 CVEs) — CVSS 7.5",
+      "package": "brace-expansion",
+      "version_range": "<=1.1.20",
+      "affected_projects": ["multiple workspaces"],
+      "recommendation": "npm update brace-expansion@1.1.21+",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-P2-003",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "specialist": "dependency-auditor",
+      "title": "browserslist memory growth / Prototype Pollution — CVSS 7.5",
+      "package": "browserslist",
+      "version_range": "<=4.28.6",
+      "affected_projects": ["Source/Frontend", "portal/Frontend"],
+      "recommendation": "npm update browserslist@4.28.7+",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-P2-004",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "specialist": "dependency-auditor",
+      "title": "form-data CRLF Injection — CVSS 7.5",
+      "package": "form-data",
+      "version_range": "4.0.0 - 4.0.5",
+      "affected_projects": ["multiple workspaces"],
+      "recommendation": "npm update form-data@4.0.6+",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-P2-005",
+      "severity": "P2",
+      "category": "dependency-vulnerability",
+      "specialist": "dependency-auditor",
+      "title": "js-yaml DoS (5 CVEs, merge key attacks) — CVSS 7.5",
+      "package": "js-yaml",
+      "version_range": "<=3.15.2",
+      "affected_projects": ["multiple workspaces"],
+      "recommendation": "npm update js-yaml@3.15.3+",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p3_findings": [
+    {
+      "id": "QO-005",
+      "severity": "P3",
+      "category": "spec-drift",
+      "specialist": "quality-oracle",
+      "title": "FR-dependency-seed not implemented in Source/",
+      "recommendation": "Implement seed data for work item dependencies; add // Verifies: FR-dependency-seed comment",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-006",
+      "severity": "P3",
+      "category": "architecture-violation",
+      "specialist": "quality-oracle",
+      "title": "AssessmentResult and RouteResult interfaces not in Shared types",
+      "files": ["Source/Backend/src/services/assessment.ts:141", "Source/Backend/src/services/router.ts:60"],
+      "recommendation": "Move interfaces to Source/Shared/types/workflow.ts",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-007",
+      "severity": "P3",
+      "category": "spec-drift",
+      "specialist": "quality-oracle",
+      "title": "Three documented open items in dependency-linking plan (portal/ scope)",
+      "files": ["Plans/dependency-linking/requirements.md:39,46,53"],
+      "recommendation": "Create TheFixer tasks for missing UpdateBugInput.blocked_by, portal seed, and portal tests; or record as out-of-scope decision",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "QO-008",
+      "severity": "P3",
+      "category": "pattern-violation",
+      "specialist": "quality-oracle",
+      "title": "Two eslint-disable-next-line react-hooks/exhaustive-deps suppressions",
+      "files": ["Source/Frontend/src/components/DependencyPicker.tsx:82", "Source/Frontend/src/hooks/useWorkItems.ts:63"],
+      "recommendation": "Audit both suppression sites; add explanatory comments or add missing deps",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-P3-001",
+      "severity": "P3",
+      "category": "supply-chain",
+      "specialist": "dependency-auditor",
+      "title": "No SCA tooling — 1,400+ transitive dependencies unmonitored",
+      "recommendation": "Enable npm audit --audit-level=moderate in CI/CD; set up Dependabot for continuous monitoring",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "p4_findings": [
+    {
+      "id": "DA-P4-001",
+      "severity": "P4",
+      "category": "outdated-dependency",
+      "specialist": "dependency-auditor",
+      "title": "uuid 9.0.1 — 5 major versions behind (latest: 14.0.3)",
+      "recommendation": "Update to uuid@14.x (breaking changes expected)",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-P4-002",
+      "severity": "P4",
+      "category": "outdated-dependency",
+      "specialist": "dependency-auditor",
+      "title": "pino 8.21.0 — 2 major versions behind (latest: 10.4.0)",
+      "recommendation": "Update to pino@10.x",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-P4-003",
+      "severity": "P4",
+      "category": "outdated-dependency",
+      "specialist": "dependency-auditor",
+      "title": "express 4.22.3 — 1 major version behind (latest: 5.3.0)",
+      "recommendation": "Plan migration to express@5.x (breaking changes)",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-P4-004",
+      "severity": "P4",
+      "category": "outdated-dependency",
+      "specialist": "dependency-auditor",
+      "title": "react / react-dom 18.3.1 — 1 major version behind (latest: 19.3.1)",
+      "recommendation": "Plan migration to react@19.x",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    },
+    {
+      "id": "DA-P4-005",
+      "severity": "P4",
+      "category": "outdated-dependency",
+      "specialist": "dependency-auditor",
+      "title": "react-router-dom 6.30.6 — 1 major version behind (latest: 7.18.8)",
+      "recommendation": "Plan migration to react-router-dom@7.x",
+      "route_to": "TheFixer",
+      "status": "NEW"
+    }
+  ],
+  "cross_reference_map": [
+    {
+      "root_cause": "No automated dependency scanning in CI/CD pipeline",
+      "affected_findings": ["DA-P1-001", "DA-P1-002", "DA-P1-003", "DA-P1-004", "DA-P2-001", "DA-P2-002", "DA-P2-003", "DA-P2-004", "DA-P2-005", "DA-P3-001", "DA-P4-001", "DA-P4-002", "DA-P4-003", "DA-P4-004", "DA-P4-005"],
+      "single_fix": "Add npm audit --audit-level=moderate to CI/CD; add Dependabot config",
+      "fix_impact": "Prevents all future P1/P2 dependency vulns from silently entering codebase — resolves 15 findings"
+    },
+    {
+      "root_cause": "Traceability enforcer regex mismatch (FR-[A-Z0-9-]+ vs FR-dependency-*)",
+      "affected_findings": ["QO-002", "QO-003"],
+      "single_fix": "Fix regex to FR-[A-Za-z0-9-]+ and extend default scan to all Plans/**/requirements.md",
+      "fix_impact": "Restores true traceability visibility for 54% of Source/ requirements — resolves 2 findings"
+    },
+    {
+      "root_cause": "Specs-first principle not fully operationalised (specs lack machine-readable IDs, plans are de-facto source of truth)",
+      "affected_findings": ["QO-003", "QO-004", "QO-005"],
+      "single_fix": "Add FR-WF-* IDs to Specifications/workflow-engine.md; enforce traceability to Specifications/, not just Plans/",
+      "fix_impact": "Closes spec-drift gap — 3 findings resolved with spec restructuring"
+    }
+  ],
+  "prior_audit_comparison": {
+    "prior_audit": "audit-2027-01-02-C.md (quality-oracle only)",
+    "prior_grade": "C",
+    "current_grade": "D",
+    "note": "Grade downgrade from C to D reflects addition of dependency audit revealing 4 P1 critical CVEs. Quality findings are unchanged — all QO findings carry over as NEW (no fixer sprint ran between audits). Performance and chaos data absent both audits (services offline)."
+  }
+}
